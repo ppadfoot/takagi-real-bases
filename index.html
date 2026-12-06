@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hausdorff dimension of Takagi graphs for real bases | Timofei Iuzhakov</title>
+  <meta name="author" content="Timofei Iuzhakov">
+  <meta name="description" content="A preprint on the Hausdorff dimension of Takagi graphs for every real base and prescribed phase sequence, and the phase spectrum of periodic polygonal profiles.">
+  <meta name="citation_title" content="Hausdorff dimension of Takagi graphs for real bases">
+  <meta name="citation_author" content="Iuzhakov, Timofei">
+  <meta name="citation_author_email" content="yuzhakovtimofei@gmail.com">
+  <meta name="citation_publication_date" content="2026/12/06">
+  <meta name="citation_language" content="en">
+  <meta name="citation_pdf_url" content="https://ppadfoot.github.io/takagi-real-bases/iuzhakov-takagi-real-bases.pdf">
+  <meta name="citation_keywords" content="Takagi function; Hausdorff dimension; non-integer bases; prescribed phases; exact-dimensional measures; polygonal profiles">
+  <link rel="canonical" href="https://ppadfoot.github.io/takagi-real-bases/">
+  <link rel="alternate" type="application/pdf" href="iuzhakov-takagi-real-bases.pdf" title="Preprint PDF">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Hausdorff dimension of Takagi graphs for real bases",
+    "author": {
+      "@type": "Person",
+      "name": "Timofei Iuzhakov",
+      "email": "yuzhakovtimofei@gmail.com"
+    },
+    "inLanguage": "en",
+    "datePublished": "2026-12-06",
+    "version": "1.0.0",
+    "genre": "Preprint",
+    "url": "https://ppadfoot.github.io/takagi-real-bases/",
+    "keywords": ["Takagi function", "Hausdorff dimension", "non-integer bases", "prescribed phases", "exact-dimensional measures", "polygonal profiles"],
+    "encoding": {
+      "@type": "MediaObject",
+      "encodingFormat": "application/pdf",
+      "contentUrl": "https://ppadfoot.github.io/takagi-real-bases/iuzhakov-takagi-real-bases.pdf"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #23221f;
+      --muted: #58554e;
+      --paper: #fcfbf7;
+      --rule: #cdc9bf;
+      --link: #17515c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #eeece5; --muted: #c4c0b9; --paper: #1d201f; --rule: #51564f; --link: #9aced5; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1.12rem/1.6 Georgia, "Times New Roman", serif; }
+    main { max-width: 46rem; margin: 0 auto; padding: clamp(2.5rem, 8vw, 6rem) 1.4rem 4rem; }
+    h1 { margin: 0 0 .7rem; font-size: clamp(2.15rem, 6vw, 3.35rem); line-height: 1.08; letter-spacing: -.025em; }
+    h2 { margin: 1.85rem 0 .55rem; font-size: 1.4rem; line-height: 1.25; }
+    p { margin: .55rem 0; }
+    a { color: var(--link); text-underline-offset: .15em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: .2em; }
+    .byline { margin: 0; font-size: 1.2rem; }
+    .edition { margin: .25rem 0 0; color: var(--muted); font: .95rem/1.5 system-ui, sans-serif; }
+    nav { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; padding: .8rem 0; margin: 1.5rem 0; border-block: 1px solid var(--rule); font: .98rem/1.5 system-ui, sans-serif; }
+    table { border-collapse: collapse; margin: .9rem 0; width: min(100%, 33rem); }
+    th, td { padding: .35rem .7rem .35rem 0; text-align: left; }
+    th { border-bottom: 1px solid var(--rule); font: 600 .95rem/1.5 system-ui, sans-serif; }
+    footer { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: .65rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>Hausdorff dimension of Takagi graphs for real bases</h1>
+        <p class="byline">Timofei Iuzhakov</p>
+        <p class="edition">Preprint v1.0.0 · <time datetime="2026-12-06">6 December 2026</time></p>
+      </header>
+      <nav aria-label="Manuscript and citation files">
+        <a href="iuzhakov-takagi-real-bases.pdf">Read the paper (PDF)</a>
+        <a href="iuzhakov-takagi-real-bases.tex">LaTeX source</a>
+        <a href="CITATION.bib">BibTeX</a>
+        <a href="CITATION.cff">Citation metadata</a>
+      </nav>
+      <section>
+        <h2>Abstract</h2>
+        <p>Consider a series of periodic tent waves with real frequency ratio <i>b</i> &gt; 1, amplitude ratio 0 &lt; λ &lt; 1, and a prescribed phase at each scale. The paper determines the Hausdorff dimension of its graph on every interval of positive length. On bounded intervals the image of normalized length on the graph is exact dimensional with the same exponent. A projection argument reduces the lower bound to the persistence of a two-sided increment. For the tent, its first Fourier harmonic gives a uniform noncancellation test.</p>
+        <p>For a nonconstant periodic profile with finitely many affine pieces, the paper characterizes the parameters admitting a cancelling phase. In the range <i>b</i><sup>−1</sup> &lt; λ &lt; 1, the graph dimensions attained by varying the phases form either a singleton or the entire interval from 1 to 2 + log(λ)/log(<i>b</i>). A finite test using slope jumps distinguishes the two cases.</p>
+      </section>
+      <section>
+        <h2>The dimension formula</h2>
+        <p>Let ϕ(<i>u</i>) be the distance from <i>u</i> to the nearest integer. The graph of <i>T</i>(<i>x</i>) = ∑<sub><i>j</i>≥0</sub> λ<sup><i>j</i></sup>ϕ(θ<sub><i>j</i></sub> + <i>b</i><sup><i>j</i></sup><i>x</i>) has the following Hausdorff dimension for every choice of θ<sub><i>j</i></sub>, including the all-zero sequence.</p>
+        <table aria-label="Hausdorff dimension on each interval of positive length">
+          <thead><tr><th scope="col">Amplitude range</th><th scope="col">Graph dimension</th></tr></thead>
+          <tbody>
+            <tr><td>0 &lt; λ ≤ <i>b</i><sup>−1</sup></td><td>1</td></tr>
+            <tr><td><i>b</i><sup>−1</sup> &lt; λ &lt; 1</td><td>2 + log(λ)/log(<i>b</i>)</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>The golden-ratio example</h2>
+        <p>Choose <i>b</i> = (1 + √5)/2 and λ = <i>b</i><sup>−3/4</sup>. The amplitude is above the threshold, so the graph dimension is 5/4. At frequency one, an additional scale could contribute only if a positive power of <i>b</i> were an integer. The algebraic conjugate −1/<i>b</i> would then have the same integer power, which is impossible since its modulus is less than one. The first coefficient thus has modulus 1/π² for this base and every phase sequence.</p>
+      </section>
+      <footer>
+        <p><a href="mailto:yuzhakovtimofei@gmail.com">Contact the author</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

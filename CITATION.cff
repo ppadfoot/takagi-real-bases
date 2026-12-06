@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the preferred citation below."
+title: "Hausdorff dimension of Takagi graphs for real bases"
+authors:
+  - family-names: "Iuzhakov"
+    given-names: "Timofei"
+    email: "yuzhakovtimofei@gmail.com"
+version: "1.0.0"
+date-released: "2026-12-06"
+url: "https://github.com/ppadfoot/takagi-real-bases"
+keywords:
+  - Takagi function
+  - Hausdorff dimension
+  - non-integer bases
+  - prescribed phases
+  - exact-dimensional measures
+  - polygonal profiles
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: "Iuzhakov"
+      given-names: "Timofei"
+      email: "yuzhakovtimofei@gmail.com"
+  title: "Hausdorff dimension of Takagi graphs for real bases"
+  version: "1.0.0"
+  year: 2026
+  month: 12
+  date-released: "2026-12-06"
+  url: "https://github.com/ppadfoot/takagi-real-bases"
+  notes: "Preprint, version 1.0.0, 6 December 2026."

@@ -1,0 +1,2999 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{microtype,booktabs,xcolor}
+\definecolor{inklink}{HTML}{174C66}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=inklink,citecolor=inklink,urlcolor=inklink,bookmarksnumbered=true]{hyperref}
+\usepackage{enumitem}
+\setlist{topsep=4pt,itemsep=3pt}
+\setcounter{tocdepth}{1}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheoremstyle{main}{9pt}{8pt}{\itshape}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{main}
+\newtheorem{mainresult}{Theorem}
+\renewcommand{\themainresult}{\Alph{mainresult}}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Leb}{Leb}
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Hausdorff dimension of Takagi graphs for real bases},pdfauthor={Timofei Iuzhakov},pdfsubject={Generalized Takagi series with prescribed phases},pdfkeywords={Takagi function, Takagi--Landsberg functions, Hausdorff dimension, non-integer bases, phase spectrum, exact dimensionality}}
+\title{Hausdorff dimension of Takagi graphs for real bases}
+\author{Timofei Iuzhakov\\[3pt]\small\href{mailto:yuzhakovtimofei@gmail.com}{\texttt{yuzhakovtimofei@gmail.com}}}
+\date{6 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $b>1$ be real, $0<\lambda<1$, and let $\theta_n$ be any prescribed phases. We prove that the graph of $\sum_{n\ge0}\lambda^n\dist(b^nx+\theta_n,\mathbb Z)$ on every interval of positive length has Hausdorff dimension $\max\{1,2+\log_b\lambda\}$. The image of normalised length on a bounded interval is exact dimensional with the same exponent. For every nonconstant periodic piecewise linear profile with finitely many pieces and $b\lambda>1$, the set of attainable graph dimensions is either the singleton $\{2+\log_b\lambda\}$ or the full interval $[1,2+\log_b\lambda]$. The interval occurs precisely when some periodic phase cancels the two-sided increment at every displacement. A finite list of parameter pairs and their simultaneous roots describes all exceptions for a fixed profile. The geometric step connects small-square mass to the length of a height return. For the tent, its first Fourier harmonic rules out cancellation uniformly in the base and the phases.
+\end{abstract}
+\noindent\small\textit{2020 Mathematics Subject Classification.} Primary 28A80. Secondary 26A27, 37C45.\normalsize
+
+\section{Two dimension theorems}
+
+Let $\psi\colon\mathbb R/\mathbb Z\to\mathbb R$ be continuous. Given a real base $b>1$, an amplitude $0<\lambda<1$, and a fixed one-sided sequence $\theta$, write
+\begin{equation}
+ T_{\psi,\theta}(x)=\sum_{n=0}^{\infty}\lambda^n\psi(b^n x+\theta_n).
+ \label{eq:series}
+\end{equation}
+The series converges uniformly on $\mathbb R$. Frequencies in this definition are the ordinary real powers $b^n$. For noninteger $b$, iterating the map $t\mapsto bt\bmod 1$ can give different arguments of $\psi$. Let $G_I(f)$ denote the graph of $f$ restricted to $I$, and write $\phi(x)=\dist(x,\mathbb Z)$.
+
+\begin{mainresult}[The tent with prescribed phases]\label{thm:tent}
+For every real $b>1$, every $0<\lambda<1$, every prescribed $\theta$ and every interval $I$ of positive length,
+\[
+  \dim_H G_I(T_{\phi,\theta})=\max\{1,2+\log_b\lambda\}.
+\]
+If $I$ is bounded, the pushforward of normalised Lebesgue measure on $I$ by $x\mapsto(x,T_{\phi,\theta}(x))$ is exact dimensional with that dimension.
+\end{mainresult}
+
+Exact dimensionality says that for almost every point $z$ with respect to the indicated measure $\gamma$, the limit of $\log\gamma(B(z,r))/\log r$ as $r\downarrow0$ exists and equals the stated number. The null set of horizontal inputs may depend on the prescribed sequence. In particular the theorem applies directly to the deterministic zero sequence. It gives $3/2$ at $(e^4,e^{-2})$ and $5/4$ at $(\varphi,\varphi^{-3/4})$, where $\varphi=(1+\sqrt5)/2$.
+
+Consider now a nonconstant continuous periodic piecewise linear profile with finitely many pieces per period. In the range $b^{-1}<\lambda<1$ put $\alpha=-\log_b\lambda$ and $D=2-\alpha$. For a two-sided phase $V$, retain the contributions from all scales in the increment
+\begin{equation}
+ F_V(u)=\sum_{j\in\mathbb Z}\lambda^j[\psi(V_j+b^ju)-\psi(V_j)].
+ \label{eq:intro-F}
+\end{equation}
+The negative-index terms converge locally uniformly because their Lipschitz constants form a summable geometric sequence. Call $V$ cancelling when $F_V$ vanishes for every $u\in\mathbb R$.
+
+\begin{mainresult}[The phase spectrum]\label{thm:spectrum-main}
+Fix such a profile, $b>1$ and $b^{-1}<\lambda<1$. If there is no cancelling phase, every prescribed phase gives graph and natural measure of dimension $D$ as in Theorem~\ref{thm:tent}. If a cancelling phase exists, there is a periodic cancelling phase. In this case every $d\in[1,D]$ is realised on all nondegenerate intervals by a single one-sided phase extending any specified finite prefix. These are all the attainable Hausdorff dimensions.
+\par
+For each fixed profile, there is a finite list of pairs $(R,L)$, where $R>1$ is rational and $R^{-1}<L<1$, such that the second case occurs precisely at $(b,\lambda)=(R^{1/n},L^{1/n})$ for a listed pair and a positive integer $n$. The list is effectively computable for algebraic breakpoint locations and slope jumps.
+\end{mainresult}
+
+A cancelling phase makes $T_{\psi,\theta}$ Lipschitz by expressing it as the negative-index sum up to a constant. For example, take $b=2$, a nonconstant periodic polygonal $g$, and $\psi(t)=g(t)-\lambda g(2t)$. At zero phase all successive terms telescope to $g(x)$. Theorem~\ref{thm:spectrum-main} says that this one cancellation allows every intermediate dimension at the very same profile, base and amplitude. It does not assign a dimension from the mere fact that a particular phase is nonperiodic.
+
+\subsection{The geometric mechanism}
+A horizontal interval of radius $r$ can see a vertical oscillation of order $r^\alpha$, but oscillation alone does not measure how often the height returns near its value at the centre. Set $q=(b\lambda)^{-1}$ and $h(x)_j=b^jx\bmod1$, and write $S$ for the left shift. For a bounded interval $I$, an interior input $x$ and $b^{-n}<\dist(x,\partial I)$, the square of radius $b^{-n}$ about the point above $x$ on the two-sided graph has mass
+\[
+  \frac{b^{-n}}{|I|}\,\Leb\{u\in[-1,1]:
+          |F_{S^n(V+h(x))}(u)|\le q^n\}.
+\]
+The factor $b^{-n}$ accounts for horizontal scale. When the closed phase family is invariant under shifts in both directions and under all translations by $h(t)$, and contains no cancelling phase, the length on the right is $q^{n+o(n)}$ for almost every centre of every prescribed phase. This supplies the remaining $1-\alpha$ in the dimension. The one-sided and two-sided graphs differ by a Lipschitz vertical shear.
+
+There are two distinct steps in proving this return law. For stationary laws on the phase space, a projection argument forces the dimension of the height to be one unless the whole increment cancels. Different contraction rates can be processed in order. When they agree, the horizontal coefficients and the correction to the slope are generated by the same variable. Section~\ref{sec:kinks} constructs their joint distribution from the jumps of the slope. A separate transfer lemma (Section~\ref{sec:transfer}) then gives a result for each fixed sequence, including zero phase. Finally, the spectral coefficient at frequency one, extracted from $F_V(\cdot+u)-F_V(\cdot)$ after division by $e^{2\pi i u}-1$ for $u\notin\mathbb Z$, has modulus at least $1/(2\pi^2)$ for the tent. This single estimate excludes the exceptional branch at every base.
+
+\subsection{Relation to earlier work}
+Mauldin and Williams already used two-sided increments with prescribed phases. For the tent at fixed $\alpha$, their Theorem~8 gives the lower bound $2-\alpha-C/\log b$ for all sufficiently large real $b$ \cite{MW}. Hu and Lau studied the two-sided increment at zero phase and used it to characterise their $\mathcal K$-dimension of Weierstrass-type graphs \cite[Theorem~4.1 and Proposition~4.3]{HuLau}; for the unshifted tent they obtained $\mathcal K$-dimension $2-\alpha$. B\'ar\'any, Hochman and Rapaport computed the Hausdorff dimension of the dyadic Takagi--Landsberg graph throughout the supercritical range \cite[Corollary~7.6]{BHR}. Anttila, B\'ar\'any and K\"aenm\"aki studied its slices \cite{ABK}. Han Yu studied weak tangents and level sets in the real-power model \cite{HanYu}. B\'ar\'any, Rams and Simon proved the formula for the graph defined using iterates of $f_b(x)=bx\bmod 1$ \cite[Section~6.2, Theorem~6.2]{BRS}. Their zero-phase graph is exactly \eqref{eq:series} at integer $b$. For example, at $b=3/2$ and $x=3/4$ one has $f_b^2(x)=3/16$, whereas the fractional part of $b^2x$ is $11/16$, giving tent values $3/16$ and $5/16$. Ren and Shen proved a sharp dichotomy at integer bases with zero phase for every real analytic periodic profile \cite{RenShen}. Yu, Selmi, Liang and Li expressly pose the dimension problem for the unshifted, real-power model \cite[Introduction]{JCAM}. Theorem~\ref{thm:tent} treats the unshifted lower bound together with arbitrary prescribed phases and their natural graph measures. Hunt proved an almost-sure Hausdorff formula for random phases in the cosine model; his profile hypothesis excludes the tent \cite{Hunt}. The passage from one-sided to two-sided increments by a Lipschitz shear and the use of physical scale windows also occur in the author's earlier real-base cosine preprint \cite{Iuzhakov}. In the present setting the jumps in the slope give the directions used in the projection argument and also permit an arithmetic classification of cancellation.
+
+
+Sections~\ref{sec:transfer}--\ref{sec:dichotomy} prove Theorem~\ref{thm:tent} and the full-dimension criterion. Sections~\ref{sec:jumps} and~\ref{sec:period} recover the exceptional parameters and a periodic witness from the slope jumps. Section~\ref{sec:spectrum} completes Theorem~\ref{thm:spectrum-main} using Bara\'nski's sparse-frequency theorem \cite{Baranski}. The appendices give further results about sparse phases, finite Fourier spectra and one sequence of phases that works simultaneously for every Lipschitz profile of the stated class.
+
+\section{From stationary heights to individual graphs}\label{sec:transfer}
+
+Throughout this section $b^{-1}<\lambda<1$ and $\psi\colon\mathbb T\to\mathbb R$ is Lipschitz, where $\mathbb T=\mathbb R/\mathbb Z$. Set
+\[
+ \alpha=\frac{\log(1/\lambda)}{\log b},\qquad
+ q=(b\lambda)^{-1},\qquad X=\mathbb T^{\mathbb Z}.
+\]
+Both $\alpha$ and $q$ lie in $(0,1)$. Write $(SV)_j=V_{j+1}$ for the left shift and put
+\[
+ h(u)=(b^j u\bmod 1)_{j\in\mathbb Z},\qquad H=\overline{h(\mathbb R)}\subset X.
+\]
+The compact subgroup $H$ satisfies $Sh(u)=h(bu)$ and $SH=H$. We work throughout with a nonempty closed phase family $Y\subset X$ satisfying $SY=Y$ and $Y+H=Y$. Write $\mathcal M(Y)$ for the probabilities supported on $Y$ that are invariant under $S$ and every translation by an element of $H$, and $\mathcal M_{\rm erg}(Y)$ for those that are ergodic under $S$.
+
+For a finite Borel measure $\eta$ write
+\[
+ \underline d_\eta(z)=\liminf_{r\downarrow0}
+      \frac{\log\eta(B(z,r))}{\log r},\qquad
+ \underline{\dim}_{H}\eta=\inf\{\dim_H E:E\text{ is Borel and }\eta(E)>0\}.
+\]
+The second quantity is the $\eta$-essential infimum of the first. A measure is \emph{exact dimensional} of dimension $d$ if the local limit exists and equals $d$ almost everywhere. Balls may be taken closed. For a bounded interval $J$ of positive length let $\ell_J=|J|^{-1}\operatorname{Leb}|_J$.
+
+\subsection{The height and its stationary coding}
+
+For $V\in X$ define the two-sided height and the one-sided function by
+\[
+ F_V(u)=\sum_{j\in\mathbb Z}\lambda^j
+   \bigl(\psi(V_j+b^ju)-\psi(V_j)\bigr),\qquad
+ T_V(u)=\sum_{j\ge0}\lambda^j\psi(V_j+b^ju).
+\]
+The nonnegative-index terms of the first sum are bounded by $2\|\psi\|_\infty\lambda^j$. The term with $j=-k<0$ is bounded by $\operatorname{Lip}(\psi)|u|q^k$. Thus $F_V(u)$ is jointly continuous and the sum converges uniformly in $V$ for $u$ in compact sets. Translation and reindexing give
+\begin{equation}
+ F_{V+h(t)}(u)=F_V(t+u)-F_V(t),\qquad F_V(u)=\lambda F_{SV}(bu).
+ \tag{F}\label{eq:height-cocycle}
+\end{equation}
+Moreover $F_V-T_V$ is a constant plus a globally Lipschitz function with Lipschitz constant at most $\operatorname{Lip}(\psi)q/(1-q)$. The corresponding vertical shear of the plane is bi-Lipschitz. Splitting the series at $b^j|x-y|=1$ gives a constant $C_0$, independent of $V$, such that
+\begin{equation}
+ |F_V(x)-F_V(y)|\le C_0|x-y|^\alpha\qquad(0<|x-y|\le1).
+ \label{eq:uniform-holder}
+\end{equation}
+Indeed, below the splitting index the terms are bounded by $\operatorname{Lip}(\psi)(b\lambda)^j|x-y|$, and above it by $2\|\psi\|_\infty\lambda^j$. Both geometric sums have the stated order.
+
+Fix $\mu\in\mathcal M_{\rm erg}(Y)$. Let $U$ have law $\mu$, independently of a doubly infinite sequence of independent uniform variables $x_j\in[0,1)$. For clarity write $V^{(j)}$ for the entire phase at time $j$. Set
+\[
+ a_j=\{x_{j+1}-b x_j\},\qquad k_j=\lfloor b x_j+a_j\rfloor,
+ \qquad V^{(j)}=S^jU-h(x_j).
+\]
+Use the representative $v\in[0,1)$ of $V^{(j)}_0$ to define $m_j=\lfloor2(v+x_j)\rfloor$ and let $i_j=(k_j,m_j)$. This finite branch label records the slope $(-1)^{m_j}$ for the tent profile. For a general piecewise-linear profile we can use for $m_j$ the index of the actual interval of linearity in a periodic partition of $[0,2)$ containing $v+x_j$. For an arbitrary Lipschitz profile the auxiliary half-period partition suffices. Endpoint conventions have zero probability.
+
+The state $s_j$ records $V^{(j)}$, the entire sequence $(a_{j+k})_{k\in\mathbb Z}$, and the past labels $(i_{j+k})_{k<0}$. In one transition write $V=V^{(j)}$, $x=x_j$, $V'=V^{(j+1)}$, $x'=x_{j+1}$, and $d=k_j-a_j$. Then
+\[
+ x'=bx-d,\qquad V'=SV+h(d),\qquad
+ F_V(x)=\lambda F_{SV}(d)+\lambda F_{V'}(x').
+ \tag{B}\label{eq:height-branch}
+\]
+The height identity follows from \eqref{eq:height-cocycle}. The parent state and its branch label determine the child state. The child records the new label in its past and recovers the parent by the inverse phase transition. In particular conditioning on $(s_j,i_j)$ gives precisely the information in $s_{j+1}$.
+
+Conditionally on the entire sequence $(x_k)$, $V^{(j)}$ has law $\mu$ by translation invariance. Each coordinate marginal of $\mu$ is uniform since every coordinate projection of $H$ is onto $\mathbb T$. The joint process is stationary and ergodic. Indeed it is a factor of the product of $(Y,S,\mu)$ with the mixing shift on the independent variables $(x_k)$.
+
+\begin{lemma}\label{lem:state-interval}
+For almost every state $s_j$ the conditional law of $x_j$ is normalized length on an interval $I_{s_j}$ of positive length.
+\end{lemma}
+\begin{proof}
+Fix $N\ge1$ and condition first on $V^{(j)}$ and the shifts $a_\ell$ for $\ell\ge j-N$. At this stage $x_{j-N}$ is uniform. In fact, conditionally on $(x_k)_{k\le\ell}$ the variable $a_\ell$ is uniform, and iteration proves independence of $x_{j-N}$ from the entire sequence of these shifts. The parent phase $V^{(j)}$ is independent of the whole sequence $(x_k)_k$ by the conditional Haar invariance above. Now specify $i_{j-N},\ldots,i_{j-1}$. These digits recover the past phases by inverse transitions. Each past input $x_{j-h}$ is affine in $x_j$ with derivative $b^{-h}$. Membership in $[0,1)$, the digit constraints, and the prescribed partition intervals impose interval constraints on $x_j$. Their intersection is an interval $I_{j,N}$, on which the constant Jacobian gives normalized length. We may close these intervals after conditioning.
+
+The intervals $I_{j,N}$ are nested. To have an endpoint within $u$ of $x_j$, one of the constraints at depth $h$ must be within its corresponding distance of equality. For the input range this puts $x_{j-h}$ within $ub^{-h}$ of an endpoint. For a branch digit it puts $x_{j-h+1}=\{b x_{j-h}+a_{j-h}\}$ within $ub^{1-h}$ of an endpoint. For the partition label it puts $U_{j-h}=V^{(j-h)}_0+x_{j-h}\pmod 1$ within $ub^{-h}$ of one of finitely many partition endpoints. Each of these coordinates is uniform. A union bound over all depths bounds the probability by $C u\sum_{h\ge0}b^{-h}$, with $C$ depending on $b$ and the partition. Letting $u\downarrow0$ shows that $x_j$ is almost surely interior to $I_{s_j}=\bigcap_N I_{j,N}$. These conditioning sigma-algebras increase to the state sigma-algebra. Martingale convergence and convergence of normalized length on the nested intervals identify the claimed conditional law.
+\end{proof}
+
+\subsection{Entropy of a stationary family of similarities}
+
+\begin{proposition}\label{prop:similarity}
+Suppose a stationary ergodic state and branch process has a finite alphabet. Given the parent state $s$ and branch $i$, the child state $s_i$ is determined, and the conditional law of the child observable is its law given $s_i$. Let $Z$ be a bounded Euclidean observable satisfying $Z=f_{s,i}(Z')$ on each branch, where $Z'$ is the child observable and $f_{s,i}$ is a similarity of fixed ratio $r\in(0,1)$. Then almost every conditional law $\nu_s=\mathcal L(Z\mid s)$ is exact dimensional with a common dimension $d_Z$ satisfying
+\begin{equation}
+ \log(1/r)d_Z=H(i\mid s)-H(i\mid s,Z).
+ \tag{E}\label{eq:similarity-entropy}
+\end{equation}
+Here the entropies are averaged conditional entropies with natural logarithms.
+\end{proposition}
+\begin{proof}
+Put $w_i=\Pr(i\mid s)$ and $M_{s,i}=w_i(f_{s,i})_*\nu_{s_i}$, so $\sum_i M_{s,i}=\nu_s$. Choose $R$ larger than a common bound for the diameters of the supports. At the realized branch and point $z$ let
+\[
+ J_h=\frac{M_{s,i}(B(z,Rr^h))}{\nu_s(B(z,Rr^h))}.
+\]
+Differentiation of measures gives $J_h\to J_\infty=\Pr(i\mid s,Z=z)>0$ almost surely. For fixed $s,i$, the set of centers admitting one of these balls with $M_{s,i}(B)<e^{-u}\nu_s(B)$ has $M_{s,i}$-measure at most $C e^{-u}$. Indeed the Besicovitch covering theorem selects balls covering those centers with multiplicity bounded in terms of the ambient dimension. Summing over the finite alphabet bounds the tail of $\sup_h(-\log J_h)$ and proves its integrability. Also $\mathbb E[-\log w_i]$ is bounded by the logarithm of the alphabet size.
+
+Let $\mathcal S$ be the shift on trajectories. The similarity maps the ball at one step to the corresponding ball at the preceding step, with its radius multiplied by $r$. Since the terminal ball of radius $R$ has mass one,
+\[
+ -\log\nu_{s_0}(B(z_0,Rr^n))
+  =\sum_{j=0}^{n-1}(-\log w_i+\log J_{n-j})\circ\mathcal S^j.
+\]
+After division by $n$ we may replace $\log J_{n-j}$ by $\log J_\infty$. For $n-j\ge M$ the mean absolute error is bounded by the ergodic average of $\sup_{h\ge M}|\log J_h-\log J_\infty|$, whose expectation tends to zero as $M\to\infty$. For each of the last $M$ indices, integrability of the same majorant at $M=1$ and Borel--Cantelli give an error $o(n)$ almost surely. The ergodic theorem now gives \eqref{eq:similarity-entropy}, and monotonicity of ball masses supplies the intermediate radii.
+\end{proof}
+
+The proposition also applies after adjoining a mark to the state whenever, on a specified branch, the parent and child values of the mark determine one another given the state and branch. Marks obtained from the same stationary trajectory preserve ergodicity.
+
+Apply Proposition~\ref{prop:similarity} to $Z=x$. The contraction is $b^{-1}$ and $i$ is determined by $(s,x)$. Lemma~\ref{lem:state-interval} gives $d_x=1$, hence $H(i\mid s)=\log b$. Apply the proposition again to the scalar height $Z=F_V(x)$, using \eqref{eq:height-branch}. Denote its conditional exact dimension by $t_\mu$. Then $0\le t_\mu\le1$ and
+\begin{equation}
+ H(i\mid s,F_V(x))=\log b-t_\mu\log(1/\lambda)>0.
+ \tag{H}\label{eq:height-entropy}
+\end{equation}
+
+For a bounded interval $J$ of positive length, write $\nu_{V,J}=(F_V)_*\ell_J$ for the height distribution. For $\mu$-almost every $V$ it is exact dimensional of dimension $t_\mu$. To see this first take $J=[0,1]$. At a given state the conditional height law $(F_V)_*\ell_{I_s}$ is absolutely continuous with respect to $\nu_{V,[0,1]}$. At almost every point for the former measure, differentiation therefore gives the same local dimension for both. The resulting assertion about $F_V(x)$ depends only on $(V,x)$, whose joint law is $\mu\otimes\ell_{[0,1]}$. This proves the claim on $[0,1]$. Translates of the unit interval follow from \eqref{eq:height-cocycle} and translation invariance of $\mu$. Take the countably many integer translates simultaneously. Each bounded $J$ is contained in a finite union of these unit intervals, so its height image is absolutely continuous with respect to the sum of their height laws. This gives all bounded $J$ on one full-measure set of phases. Here restrictions of each input measure have absolutely continuous images, and a finite mixture of exact-dimensional measures of the same dimension again has that dimension by differentiation.
+
+The same argument permits an additional fixed observable $D_V(x)$ in the conditioning. If $K_{V,d}$ is the disintegration of $\ell_{[0,1]}$ over $D_V=d$, replacing the input measure by $g\,\ell_{[0,1]}$ gives the fiber law $gK_{V,d}/K_{V,d}(g)$ for almost every $d$ under the new marginal. This absolute continuity survives pushforward. Averaging over states as above transfers a common conditional image dimension to the original length fibers for almost every $(V,d)$.
+
+\subsection{An exact mass identity}
+
+The two natural graph measures and the height projection are related by
+\[
+ M_{V,J}=(x\mapsto(x,F_V(x)))_*\ell_J,\qquad
+ \Gamma_{V,J}=(x\mapsto(x,T_V(x)))_*\ell_J,\qquad
+ (\operatorname{pr}_2)_* M_{V,J}=\nu_{V,J}.
+\]
+The shear described above carries $\Gamma_{V,J}$ to $M_{V,J}$ and preserves their local dimensions at corresponding points. Define the unnormalized return length
+\[
+ L_W(r)=\operatorname{Leb}\{u\in[-1,1]: |F_W(u)|\le r\}.
+\]
+It is positive for $r>0$ by continuity at $u=0$.
+
+\begin{proposition}\label{prop:stationary-graph}
+For every $V\in X$, every interior point $x\in J$, and every sufficiently large $n$, the closed square in the maximum norm has mass
+\begin{equation}
+ M_{V,J}\bigl(B_\infty((x,F_V(x)),b^{-n})\bigr)
+       =\frac{b^{-n}}{|J|}L_{S^n(V+h(x))}(q^n).
+ \tag{M}\label{eq:mass-identity}
+\end{equation}
+If $\mu\in\mathcal M_{\rm erg}(Y)$, then for $\mu$-almost every phase $V$, simultaneously for all bounded intervals $J$ of positive length, both graph measures are exact dimensional and
+\begin{equation}
+ \dim M_{V,J}=\dim\Gamma_{V,J}=1+(1-\alpha)t_\mu.
+ \tag{L}\label{eq:stationary-dimension}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write a candidate input in the square as $x+b^{-n}u$, $|u|\le1$. For large $n$ all these inputs belong to $J$. By \eqref{eq:height-cocycle} the height difference is $\lambda^n F_{S^n(V+h(x))}(u)$. The vertical constraint becomes $|F_{S^n(V+h(x))}(u)|\le q^n$ and the Jacobian gives \eqref{eq:mass-identity}.
+
+For $x\in[0,1]$ one has $[0,1]\subset[x-1,x+1]\subset[-1,2]$. It follows from \eqref{eq:height-cocycle} that $L_{V+h(x)}(r)$ lies between the masses of $B(F_V(x),r)$ under $(F_V)_*(\operatorname{Leb}|_{[0,1]})$ and $(F_V)_*(\operatorname{Leb}|_{[-1,2]})$. Both measures are exact dimensional with dimension $t_\mu$ at almost every center for the first, which is dominated by the second. Since $V+h(x)$ has law $\mu$ under $\mu\otimes\ell_{[0,1]}$, this proves
+\[
+ \lim_{r\downarrow0}\frac{\log L_W(r)}{\log r}=t_\mu
+       \qquad\text{for }\mu\text{-almost every }W.
+\]
+Fix $\varepsilon>0$. There is a set of positive $\mu$-measure on which the quotients for $r=q^n$ are within $\varepsilon$ of $t_\mu$ for all $n\ge N_\varepsilon$, for a common $N_\varepsilon$. Along a typical orbit the visits $n_j$ to this set have positive asymptotic frequency, so $n_{j+1}/n_j\to1$. By translation invariance and Fubini, $W=V+h(x)$ has this property for almost every $(V,x)$ under $\mu\otimes\ell_J$. Apply \eqref{eq:mass-identity} at $n_j$ and use $\log(1/q)/\log b=1-\alpha$. Monotonicity of ball masses and $n_{j+1}/n_j\to1$ interpolate the bounds to all small radii. Letting $\varepsilon$ decrease to zero gives \eqref{eq:stationary-dimension} for this $J$. A countable collection of intervals with rational endpoints and absolute continuity under restriction give the simultaneous assertion. Euclidean balls yield the same local dimensions by equivalence of norms.
+\end{proof}
+
+\subsection{Transfer to a prescribed phase}
+
+Two properties of the phase laws will be used. First, $\mathcal M(Y)$ is weakly compact and nonempty. Indeed average the iterates under $S$ of normalized Haar measure on any coset $V+H\subset Y$ and take a weak limit. Second, the $S$-ergodic components of every $P\in\mathcal M(Y)$ belong to $\mathcal M_{\rm erg}(Y)$ almost surely. To verify the second assertion, write a character of $X$ as $\chi(V)=\exp(2\pi i\sum_j c_jV_j)$ for a finitely supported integer sequence $(c_j)$. Its restriction to the physical line is
+\[
+ \chi(h(u))=e^{2\pi i\xi u},\qquad \xi=\sum_j c_jb^j.
+\]
+For $\xi\ne0$ the functions $\chi\circ S^n$, $n\ge0$, are pairwise orthogonal in $L^2(P)$, since their cross characters have nonzero frequencies $(b^n-b^m)\xi$ and $P$ is $H$-invariant. Their Ces\`aro averages converge to zero in $L^2(P)$. By the mean ergodic theorem the integral of $\chi$ against almost every ergodic component is zero. This holds simultaneously for the countable set of such characters. The remaining characters are trivial on $H$, so Fourier uniqueness gives $H$-invariance of the components. They are supported on $Y$ since $P(Y)=1$.
+
+\begin{lemma}[Transfer to every phase]\label{lem:transfer}
+Let $0\le t\le1$. Assume that for every $P\in\mathcal M_{\rm erg}(Y)$ and $P$-almost every $V$, the height projection $\nu_{V,[-1,2]}$ has lower local dimension at least $t$ at almost every point for that measure. Then for every prescribed $V^0\in Y$ and every bounded interval $J$ of positive length,
+\[
+ \underline d_{\Gamma_{V^0,J}}(z)\ge 1+(1-\alpha)t
+       \qquad\text{for }\Gamma_{V^0,J}\text{-almost every }z.
+\]
+The same conclusion holds for $M_{V^0,J}$.
+\end{lemma}
+\begin{proof}
+It suffices to prove the assertion for the graph of $F_{V^0}$ by the bi-Lipschitz shear. For $t=0$ a ball of radius $r$ projects onto an interval of length at most $2r$, proving the estimate. Suppose $0<a<t$, choose $0<\varepsilon<1/3$, and set $C=C_0+1$ with $C_0$ from \eqref{eq:uniform-holder}.
+
+\smallskip\noindent\emph{A finite choice of scales.}
+For $m\ge1$ put
+\[
+ G_m=\{V\in Y:2L_V(C\lambda^m)<\lambda^{ma}\}.
+\]
+The mass of a closed sublevel set is upper semicontinuous in $V$, by uniform convergence on $[-1,1]$, so $G_m$ is relatively open. The hypothesis holds for all $P\in\mathcal M(Y)$ by ergodic decomposition. For $P$-almost every $V$ and almost every $x\in[0,1]$, the upper comparison in the proof of Proposition~\ref{prop:stationary-graph} bounds $L_{V+h(x)}(C\lambda^m)$ by the mass of the radius-$C\lambda^m$ ball at $F_V(x)$ in the unnormalized height image of $[-1,2]$. For any $a<a'<t$, this mass is $O((C\lambda^m)^{a'})$ for all sufficiently large $m$. The marginal law of $V+h(x)$ is $P$. Therefore $P(G_m)\to1$. The open sets
+\[
+ \{Q\in\mathcal P(Y):Q(G_m)>1-\varepsilon\},\qquad m\ge1,
+\]
+cover the compact set $\mathcal M(Y)$ in the space $\mathcal P(Y)$ of probabilities on $Y$. Choose a finite subcover indexed by $m_1,\ldots,m_r$.
+
+\smallskip\noindent\emph{Orbit averages for the prescribed phase.}
+Use $A=\log_2 b$, $B=\log_2(1/\lambda)$, $k_n=\lceil nA\rceil$, and, for integer $K\ge1$, the window
+\[
+ \mathcal N_K=\{n\ge0:k_n\ge K,\ nB\le K\}.
+\]
+Its first and last indices are $K/A+O(1)$ and $K/B+O(1)$, respectively, and $B<A$. For Lebesgue-almost every $x\in J$, every weak limit of the empirical laws of
+\[
+ \Theta_n(x)=S^n(V^0+h(x))=S^nV^0+h(b^n x),\qquad n\in\mathcal N_K,
+\]
+belongs to $\mathcal M(Y)$. Indeed the phases belong to $Y$, and $S$-invariance follows by shifting the window one step. For a character with physical frequency $\xi\ne0$, its value at $\Theta_n(x)$ is $\chi(S^nV^0)e^{2\pi i\xi b^n x}$. For $n>j$ the modulus of the integral of their cross term over $J$ is at most $1/(\pi |\xi|(b^n-b^j))=O_{b,\xi}(b^{-n})$. Thus the first $N$ terms have a normalized average whose squared $L^2(J)$ norm is $O_J(1/N)$ for the fixed character. Chebyshev and Borel--Cantelli along $N=l^2$, followed by interpolation using boundedness, give convergence to zero for all prefix averages at almost every $x$. Subtracting the two prefix sums gives the same conclusion for $\mathcal N_K$ since its length is comparable to $K$. Intersect over the countable family of characters. Fourier uniqueness again gives $H$-invariance of each limit.
+
+For each such $x$, all sufficiently large $K$ have their empirical laws in the open union of the finite subcover. Choose a corresponding $m$ and a residue class modulo $m$ in which the frequency of visits to $G_m$ exceeds $1-\varepsilon$. Write $n_0<\cdots<n_L$ for its successive times in $\mathcal N_K$. After discarding the last time, at least $pL$ of the remaining times are good, where $p=1-2\varepsilon$, provided $K$ is large. Uniformly over the finite choices,
+\[
+ mL=(B^{-1}-A^{-1})K+O(1).
+\]
+Let $E_{K_0}\subset J$ be the set of inputs for which a choice with at least $pL$ good times exists at every $K\ge K_0$. These measurable sets increase to a set of full length.
+
+\smallskip\noindent\emph{Counting the inputs to a square.}
+Fix $K\ge K_0$. Partition $E_{K_0}$ according to the first admissible pair $(m,\text{residue})$ in a fixed ordering. Fix one class and a half-open dyadic square $Q$ of side $2^{-K}$. At each depth $k_{n_j}$ retain the dyadic intervals in the horizontal projection of $Q$ that contain a witness $x$ from the chosen class with $(x,F_{V^0}(x))\in Q$. The horizontal projection of $Q$ is a union of root intervals since $k_{n_0}\ge K$. If consecutive depths coincide, the node has only its identical interval as child.
+
+Consider one parent of depth $k_n$ and any witness $x$ in it. For each point $y$ in a retained child, take a witness in that child. The latter witness has height in the same vertical interval as $F_{V^0}(x)$. Hence \eqref{eq:uniform-holder} and $(n+m)B\le K$ give
+\[
+ |F_{V^0}(y)-F_{V^0}(x)|
+  \le C_0 2^{-\alpha k_{n+m}}+2^{-K}\le C\lambda^{n+m}.
+\]
+By \eqref{eq:height-cocycle} the left side equals $\lambda^n|F_{\Theta_n(x)}(b^n(y-x))|$. With $y$ uniform in the parent, $b^n(y-x)$ lies in $[-1,1]$ and has density $2^{k_n}b^{-n}\le2$. Thus whenever $\Theta_n(x)\in G_m$, the fraction of children retained is at most $2L_{\Theta_n(x)}(C\lambda^m)<\lambda^{ma}$. At other steps we use the bound one.
+
+Give each retained root weight $2^{-(k_{n_0}-K)}$ and divide each node's weight equally among its retained children. The total root weight is at most one. For each retained leaf, fix one of its witnesses and use that same witness in all its ancestors. Its prescribed itinerary has at least $pL$ good steps. At each good step the fraction bound increases the child's share by a factor at least $\lambda^{-ma}$ relative to the share for the full dyadic subdivision. Multiplying along the path bounds the leaf weight below by
+\[
+ 2^{-(k_{n_L}-K)}\lambda^{-mapL}.
+\]
+The sum of the leaf weights is at most one. Consequently their total length is at most $2^{-K}\lambda^{mapL}$. There are at most $\sum_{j=1}^r m_j$ classes. The graph measure restricted to inputs in $E_{K_0}$ therefore assigns every such square mass at most
+\[
+ C'2^{-Ks},\qquad s=1+ap(1-B/A),
+\]
+where the constant absorbs $|J|^{-1}$ and the bounded error in $mL$. A ball of comparable radius is covered by a bounded number of dyadic squares. Differentiation gives the same lower local dimensions for the full and restricted measures almost everywhere for the restriction. Let $K_0\to\infty$ to exhaust the input length, then take countable sequences $\varepsilon\downarrow0$ and $a\uparrow t$. Since $B/A=\alpha$, the lemma follows.
+\end{proof}
+
+\begin{corollary}\label{cor:phase-variational}
+For every admissible family $Y$ and every bounded interval $J$ of positive length,
+\begin{equation}
+ \inf_{V\in Y}\underline{\dim}_H\Gamma_{V,J}
+ =\inf_{V\in Y}\underline{\dim}_H M_{V,J}
+ =1+(1-\alpha)\inf_{\mu\in\mathcal M_{\rm erg}(Y)}t_\mu.
+ \tag{V}\label{eq:variational}
+\end{equation}
+\end{corollary}
+\begin{proof}
+The infimum of the stationary height dimensions is an admissible value of $t$ in Lemma~\ref{lem:transfer}, giving the lower bound. For each ergodic law, \eqref{eq:stationary-dimension} realizes its graph dimension at almost every phase, giving the reverse bound. The two graph measures correspond under the vertical shear.
+\end{proof}
+
+In particular $Y=X$ permits any one-sided phase sequence, since it always has a two-sided extension. When $Y=H$, Haar probability is the unique $H$-translation-invariant law on $H$. It is $S$-ergodic by the ergodic component argument above (equivalently, the nontrivial characters on $H$ have infinite orbits under the dual shift).
+
+\section{Projection at the slowest horizontal scale}\label{sec:projection}
+
+All entropies and logarithms in this section are in base two.
+In the stationary ergodic branch process, let the observation at state $s$
+be a vector $u=(U_1,\ldots,U_m,Y)$ with conditional law $\mu_s$.
+The observations have uniformly bounded support. Each $U_j$ may be a
+Euclidean vector, and $Y$ is real. On a branch the parent coordinates are
+similarities of the corresponding child coordinates, with ratios
+$2^{-C_j}$ and $2^{-B}$, respectively. As before, the conditional tail
+law on a branch is its child-state law. Assume that $(s,u)$ determines
+each realized label prefix $W_n$. Write
+\[
+  0<B<C=\min_j C_j,\qquad U_*=(U_j:C_j=C).
+\]
+We call the coordinates with $C_j>C$ fast. The coordinates in $U_*$
+form a single vector, since the product of their similarities has ratio
+$2^{-C}$. The stationary similarity formula, first for $Y$ and then
+for $U_*$ with the exact value of $Y$ added to the state, gives common
+exact dimensions $t=\dim(Y\mid s)$ and $\delta=\dim(U_*\mid s,Y)$.
+Thus
+\begin{equation}\label{eq:projection-increments}
+\begin{aligned}
+ Bt&=H(i\mid s)-H(i\mid s,Y),\\
+ C\delta&=H(i\mid s,Y)-H(i\mid s,Y,U_*).
+\end{aligned}
+\end{equation}
+
+Write $U=(U_1,\ldots,U_m)$ in real coordinates and
+$\pi_\theta(u)=Y+\theta\cdot U$. At state $s$, draw an external
+parameter $w$ independently of $u$, with law allowed to depend on $s$.
+Suppose that, for almost every $(s,w)$, there is a countable measurable
+partition of the input such that on each piece of positive mass an
+external observable agrees with $\pi_\theta$ up to an additive
+constant, and its image of the normalized restriction is exact
+dimensional of dimension $t$. Write $\theta_{s,u}(w)$ for the
+coefficient on the piece containing $u$, and $\Gamma_{s,u}$ for the
+support of its law as $w$ varies at the fixed center $(s,u)$.
+All the data defining the partition and coefficients are measurable.
+
+\begin{lemma}[Projection at the slowest scale]\label{lem:projection}
+Suppose that at almost every $(s,u)$ there is a probability
+$\omega$ on $\Gamma_{s,u}$ such that, for each fixed probability
+$\eta$ supported on a slice where all fast coordinates are constant,
+\begin{equation}\label{eq:projection-directions}
+ \underline{\dim}_H(\pi_\theta)_*\eta
+   =\min\{1,\underline{\dim}_H\eta\}
+   \quad\text{for $\omega$-almost every $\theta$.}
+\end{equation}
+The probability may depend on the center, and the exceptional set
+of coefficients may depend on $\eta$. In the planar case of one real
+horizontal coordinate, it suffices that $\Gamma_{s,u}$ carry a
+nonatomic probability at almost every center. Under either hypothesis,
+if $t<1$, then $\delta=0$, or equivalently
+\begin{equation}\label{eq:projection-no-increment}
+ H(i\mid s,Y)=H(i\mid s,Y,U_*).
+\end{equation}
+\end{lemma}
+
+We first record the conditioning step used in the proof. Let $d$ be
+the real dimension of the observation. Translate the nested dyadic
+grids in $\mathbb R^d$ by a single independent vector $a$ uniformly
+distributed on $[0,1)^d$. Let $D_k$ be the half-open cell of side
+$2^{-k}$ containing $u$. Its normalization is the positive homothety
+carrying it onto $[0,1)^d$. A dyadic CP-distribution is a law on pairs
+$(\eta,v)$, with $\eta$ a probability on the unit cube, that is
+adapted (the conditional law of $v$ given $\eta$ is $\eta$) and
+invariant under dyadic magnification. This map takes a pair to its
+normalized restriction and point in the first-level cell containing
+$v$.
+
+\begin{lemma}[Conditional dyadic CP-distributions]\label{lem:conditionalcp}
+Let $K\to\infty$ and $L=L(K)$ with $L-K\to\infty$. Throughout
+$K\le k<L$, condition on the same prefix $W_{n(K)}$. Denote by
+$(\eta_k,v_k)$ the conditional law given $(s,W_{n(K)})$ restricted
+to $D_k$, and the realized point, both normalized in that cell.
+Choose $k$ uniformly from the window, independently of the data.
+Along a subsequence, the law of the pair converges with its static
+mark $z=(s,u,a)$ to a kernel $Q_z$, in the sense of tests measurable
+and bounded in $z$ and continuous in the pair. For almost every $z$,
+$Q_z$ is a dyadic CP-distribution and its typical measure gives zero
+mass to dyadic boundaries.
+\end{lemma}
+
+\begin{proof}
+Use the closed unit cube for weak convergence. The space of pairs is
+compact metrizable. A diagonal weak-star subsequence of the
+conditional expectations of continuous tests given $z$ defines the
+kernel, since both the space of continuous tests and $L^1(\operatorname{law}z)$
+are separable. Positivity and normalization give a probability at
+almost every mark.
+
+For a bounded mark test $h$, replace $h(z)$ by
+$h_K=\mathbb E(h\mid s,a,D_K)$. The $L^1$ error tends to zero by
+martingale convergence, since the nested cells determine $u$.
+For every $k$ in the window, $h_K$ is measurable given
+$(s,a,D_k,W_{n(K)})$. Conditional on these data, $v_k$ has law
+$\eta_k$. Passing to the limit in this identity, with continuous
+tests of the pair and the multiplier $h$, proves adaptation for
+almost every $Q_z$. Countable determining families give a common
+full-measure set of marks.
+
+Before fixing $z$, $v_k$ is uniform on the cube, since for each fixed
+$u,k$ it is the coordinatewise fractional part of $2^k(u-a)$. Its limiting
+law thus gives zero mass to every dyadic boundary, including the
+boundary of the cube. Adaptation implies $\eta(\partial D)=0$ for
+every dyadic cell $D$ at almost every pair, also conditionally for
+almost every $z$. The first-level cell containing $v$ has positive
+$\eta$-mass almost surely. At these pairs dyadic magnification is
+continuous, since the point is off the boundaries and the restricted
+measures converge weakly. Within the window consecutive pairs are
+exactly related by this map. The two averages obtained by moving the
+window one step differ by at most $2\|h\|_\infty\|f\|_\infty/(L-K)$
+for a bounded continuous pair test $f$, because the mark and prefix
+stay fixed. The boundary conclusion permits passage to the limit in
+this identity, first with nonnegative mark multipliers and then
+by linearity. Thus $Q_z$ is invariant for almost every $z$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:projection}]
+Choose $v>1$ so that $vC<C_j$ for every fast coordinate, with any
+$v>1$ admissible if there are none. Put
+\[
+ L=\lfloor vK\rfloor,\qquad n=\lfloor K/C\rfloor,\qquad
+ \xi=\mu_{s,W_n}.
+\]
+Use Lemma~\ref{lem:conditionalcp} on this window. Write $Q$ for the
+average of $Q_z$ and $g=\dim\eta$ for a typical pair. On each
+ergodic component of a CP-distribution its typical measures are exact
+dimensional, and their common dimension is the expected one-step
+entropy. Indeed invariance and the entropy chain rule give $\mathbb E H_l=l\mathbb E H_1$ on each component; divide by $l$ and use exact dimensionality. Hence $\mathbb E_Q g=\mathbb E_Q H_1(\eta)$
+\cite[Corollary~7.8 and Lemma~7.9]{HS}. Here $H_j$ denotes the
+entropy of the grid of side $2^{-j}$. Every fast coordinate has
+normalized diameter at most $O(2^{L-C_jn})=o(1)$. Applying weak
+convergence to the mean squared distance between the fast coordinates
+of two independent samples from $\eta_k$ shows that $Q$-almost every
+$\eta$ is supported on a slice of the required kind.
+
+\smallskip\noindent\emph{The two lower bounds.}
+At depth $K$ the horizontal extent of the entire prefix meets only a
+bounded number of cells. At depth $L$ retain the cells of $Y$ and
+$U_*$, conditioning the second entropy on the exact value of $Y$.
+The chain rule gives
+\begin{align*}
+ \mathbb E H_K^a(\xi)
+ &\le \mathbb E H_{K-Bn}(Y'\mid s')+O(1),\\
+ \mathbb E H_L^a(\xi)
+ &\ge \mathbb E H_{L-Bn}(Y'\mid s')
+       +\mathbb E H_{L-Cn}(U_*'\mid s',Y')-O(1).
+\end{align*}
+Here $H_j^a$ uses the translated grid, primes refer to the end of the
+prefix, and a nonintegral grid depth is rounded. Rotations,
+translations and bounded changes of cell size cost $O(1)$ in entropy
+by bounded overlap. The primed observations have the stationary law
+after averaging. Exact dimensionality on a common bounded support
+gives expected depth-$r$ entropies $tr+o(r)$ and $\delta r+o(r)$,
+respectively. All three depths tend to infinity proportionally to
+$K$, and $L-Cn=L-K+O(1)$. The sum of the mean one-step entropies
+over this window equals
+$\mathbb E[H_L^a(\xi)-H_K^a(\xi)]$, since the prefix is the same at
+every depth. Dividing by $L-K$ and using zero boundary mass in the
+limit gives
+\begin{equation}\label{eq:projection-lower-mean}
+ \mathbb E_Q g\ge t+\delta .
+\end{equation}
+
+We also need $g\ge t$ almost surely. Refine $W_n$ temporarily to
+$W_N$ with $N=\lfloor k/B\rfloor\ge n$. Its support meets at most
+$A$ cells of depth $k$, for a constant $A$ independent of $k$.
+The probability that the realized cell has conditional weight
+$p<2^{-\varepsilon l}$ given $(s,a,W_N)$ is at most
+$A2^{-\varepsilon l}$. Given this prefix and coarse cell, the
+weight of the realized descendant at depth $k+l$ is at most
+\[
+ p^{-1}\nu_{s_N}\bigl(B(Y',c_0 2^{-l})\bigr),
+\]
+where $\nu_{s_N}$ is the child height law and $c_0$ is fixed.
+Indeed, the fine cell pulls back in the height coordinate to an
+interval of this size. Stationarity gives $(s_N,Y')$ its original
+joint law. Exact dimensionality then bounds the negative logarithm
+of the descendant weight below by $(t-2\varepsilon)l$ outside an
+event of probability $o_l(1)$, uniformly in $k,K$. For the detailed
+conditioning, average this nonnegative information within the cell
+to obtain its entropy. Removing the extra prefix can only increase
+the entropy of the mixture relative to the average of these
+entropies. More explicitly, let $I_l$ be the nonnegative information of the realised descendant after refining by $W_N$, let $\mathcal C$ be the coarse data before this refinement, and let $H_{\rm ref}$ be the refined cell entropy. Conditional concavity first gives $H_l(\eta_k)\ge\mathbb E(H_{\rm ref}\mid\mathcal C)$. Applying Jensen twice then bounds the deficit $(t-H_l(\eta_k)/l)_+$ by $\mathbb E[(t-I_l/l)_+\mid\mathcal C]$. The bad event contributes at most $t$ times its probability. Consequently
+\[
+ \limsup_{l\to\infty}\ \sup_{K,\,K\le k<L}
+ \mathbb E\bigl(t-l^{-1}H_l(\eta_k)\bigr)_+\le 2\varepsilon.
+\]
+First pass to $Q$ for fixed $l$ using zero dyadic boundary mass.
+Then $H_l(\eta)/l\to g$ for its typical exact-dimensional measures.
+Letting $l\to\infty$ and $\varepsilon\downarrow0$ gives
+\begin{equation}\label{eq:projection-lower-pointwise}
+ g\ge t\qquad Q\text{-almost surely}.
+\end{equation}
+
+\smallskip\noindent\emph{The projected entropy bound.}
+Write $\overline H_l$ for one-dimensional depth-$l$ entropy averaged
+over translates of the grid by one cell width. Two such grids meet
+in at most two cells per cell, so their entropies differ by at most
+one bit. The average is translation invariant and continuous in both
+the measure and the projection coefficient on bounded sets, since
+almost every translate has boundary of zero limiting mass.
+
+Fix $l,M$, and take any measurable event in $(z,w)$ on which
+$|\theta_{s,u}(w)|\le M$. At fixed $(s,a,w)$ restrict $\mu_s$ to
+the intersection of this event with a single piece, normalizing when
+its mass is positive. Its image under the corresponding form has
+depth-$j$ entropy $J_j=tj+o(j)$, since it is absolutely continuous
+with respect to an exact-dimensional image of dimension $t$.
+A depth-$k$ input cell projects into $O_M(1)$ depth-$k$ output cells.
+Consequently the mean projected depth-$l$ entropy after magnifying
+in an input cell is bounded by
+\[
+ J_{k+l}-J_k+O_M(1).
+\]
+Indeed, condition the fine output cell on the coarse input cell.
+Adding the coarse output cell costs $O_M(1)$, and after it is added
+discarding the input condition gives $J_{k+l}-J_k$. Normalization
+may translate the output grid, at a cost of at most one bit.
+Conditioning further on $W_n$ decreases the mean entropy by
+concavity. For fixed $l$, the sum of the differences $J_{k+l}-J_k$
+over the window has only $l$ terms at either end after cancellation.
+Divided by $l(L-K)$, it converges to $t$.
+
+We may now use the components of the original input at the centers
+of the restriction. For its event-and-piece indicator $f$, at fixed
+$(s,a,w)$ let $\mathcal B=\sigma(D_k,W_n)$. Since $D_k$ refines
+$D_K$,
+\[
+ \|f-\mathbb E(f\mid\mathcal B)\|_1
+ \le 2\|f-\mathbb E(f\mid D_K)\|_1\longrightarrow0
+ \qquad(K\le k<L).
+\]
+Thus the restricted and unrestricted components differ in total
+variation by $o(1)$ on average over the centers of the restriction,
+uniformly through the window. Indeed, the distance on a component
+of positive restricted mass is at most $1-\mathbb E(f\mid\mathcal B)$.
+At fixed $l,M$ the entropies are bounded and uniformly continuous
+in total variation. Sum the resulting estimates with the piece
+masses and integrate over $(s,a,w)$.
+
+The choice of $w$ is still independent of the magnification given
+$z$, with its original conditional law given $s$. Thus bounded tests
+continuous in the pair can first be integrated over $w$ and then
+passed to the marked limit. Since the event was arbitrary, for almost
+every $(z,w)$ we obtain
+\begin{equation}\label{eq:projection-entropy-upper}
+ \int \frac{\overline H_l((\pi_{\theta_{s,u}(w)})_*\eta)}{l}
+          \,dQ_z(\eta,v)
+ \le t+O_M(l^{-1}) \qquad (|\theta_{s,u}(w)|\le M).
+\end{equation}
+Take a common full-measure set for the positive integers $l,M$.
+Continuity in the coefficient extends the bound at almost every
+$z$ to all $\theta\in\Gamma_{s,u}$ with $|\theta|<M$.
+
+\smallskip\noindent\emph{Conclusion.}
+Fix such a mark and its probability $\omega$. For a probability of bounded support
+the lower entropy dimension is at least its lower Hausdorff dimension. Integrate \eqref{eq:projection-entropy-upper} over
+$|\theta|<M$ against $\omega$, apply Fatou's lemma as $l\to\infty$,
+and use \eqref{eq:projection-directions} for each fixed $\eta$.
+Fubini's theorem permits the exceptional set of directions to vary
+with $\eta$. Letting $M\to\infty$ yields
+\begin{equation}\label{eq:projection-truncation}
+ \int\min\{1,\dim\eta\}\,dQ_z(\eta,v)\le t .
+\end{equation}
+This inequality has no dependence on the choice of $\omega$, so it
+can be integrated over marks without choosing these probabilities
+measurably.
+
+For the planar alternative, fix $z$ and decompose its CP-distribution
+$Q_z$ into ergodic CP-distributions. For each ergodic component
+the projection dimension is maximal outside a countable set of
+directions, and for each such direction the assertion holds for
+component-typical measures \cite[Theorem~1.5 and Proposition~4.4]{Wu}.
+The nonatomic probability on $\Gamma_{s,u}$ gives the exceptional
+set of each component zero mass. Applying Fubini first within
+each component and then over the decomposition yields
+\eqref{eq:projection-truncation} by the same Fatou argument.
+The dimension tests here are measurable, for instance through the
+lower local dimensions of the projected measures.
+
+Finally, if $t<1$, \eqref{eq:projection-lower-pointwise} makes the
+integrand in \eqref{eq:projection-truncation} at least $t$, and
+strictly larger wherever $g>t$. Hence $g=t$ almost surely.
+Equation~\eqref{eq:projection-lower-mean} forces $\delta=0$, which
+gives \eqref{eq:projection-no-increment}.
+\end{proof}
+
+In the planar application $U_*=x$ and $(s,x)$ determines $i$.
+The entropy identity of the stationary height gives
+$H(i\mid s,Y)=\log_2 b-t\log_2(1/\lambda)>0$. Thus the planar
+alternative forces $t=1$ whenever the external direction law at
+almost every center is nonatomic.
+
+\section{Directions generated by the kinks}\label{sec:kinks}
+
+Let $\sigma$ be the slope of the tent function, equal to $+1$ and
+$-1$ on the two open half-periods, with right-hand values at the
+endpoints. Suppose that $b>1$ is algebraic and has a conjugate $c$
+with $0<\rho=|c|<1$. Set $E=\mathbb R$ for real $c$, and
+$E=\mathbb C$ otherwise, and let $m=\dim_{\mathbb R}E$.
+For $j>0$, rationality of $c^j$ would imply $b^j=c^j$ by conjugacy,
+although their moduli lie on opposite sides of one. Taking reciprocals
+then gives $c^j\notin\mathbb Q$ for every nonzero integer $j$.
+
+Write $A(r)$ for the open $r$-neighborhood of an affine hyperplane
+$A$ in a Euclidean space $F$. The estimate we need
+for a probability $\nu$ on $F$ asserts the existence of
+$\varepsilon,r_0>0$ such that for every $z\in\operatorname{supp}\nu$,
+$0<r\le r_0$ and affine hyperplane $A$,
+\begin{equation}\label{eq:hyperplane-decay}
+ \nu(B(z,r)\cap A(\varepsilon r))
+      \le (1-\varepsilon)\nu(B(z,r)).
+\end{equation}
+
+\begin{lemma}[Directions from the kinks]\label{lem:kinks}
+For $0<q<1$, any phase sequence $U$, and any open ball $J\subset E$,
+put
+\[
+ P_U(w)=\sum_{k\ge1}q^k
+            \sigma\bigl(U_{-k}+\operatorname{Re}(c^{-k}w)\bigr).
+\]
+There is a compact Cantor set $K\subset J$ of continuity points of
+$P_U$ and a probability $\omega$ on $K$ such that $(P_U)_*\omega$
+satisfies \eqref{eq:hyperplane-decay} in $\mathbb R$. If $q=\rho$,
+the image of the same $\omega$ under $w\mapsto(w,P_U(w))$ also
+satisfies \eqref{eq:hyperplane-decay} in $E\times\mathbb R$.
+In particular, at equality both coefficients are generated by the
+single variable $w$.
+\end{lemma}
+
+\begin{proof}
+\emph{A simplex with distinct heights.}
+For a small $\kappa>0$ to be specified below, work on
+$|v|<\kappa/2$ with the normalized functions
+\[
+ B_Z(v)=\sum_{j\ge0}q^j
+          \sigma\bigl(Z_j+\operatorname{Re}(c^{-j}v)\bigr),
+ \qquad Z\in\mathbb T^{\mathbb N_0}.
+\]
+On every open subball, $B_Z$ differs on a set of positive Lebesgue
+measure from any given affine function. To see this, choose $h$ so
+that $2q^{h+1}/(1-q)<1/4$. The level-$j$ kink hyperplanes have
+normal spacing $\rho^j/2$. For large $j$, more than $j+h$ such
+hyperplanes meet the subball. Each other level $0\le i\le j+h$
+can coincide with at most one of them, since two coincidences imply
+parallel normals and a rational ratio of spacings, whence
+$c^{j-i}\in\mathbb Q$. Choose a point of an unmatched hyperplane
+inside the subball, away from all transverse intersections through
+level $j+h$. The partial sum has a jump of magnitude $2q^j$ there,
+whereas the oscillation of the remaining terms is less than $q^j/4$.
+An affine function agreeing almost everywhere would have to
+approach its value at that point from both sides, which the gap
+precludes.
+
+Away from the countable union of kink hyperplanes $B_Z$ is
+continuous by uniform convergence. Its graph over these points has
+full affine span in $E\times\mathbb R$. Its horizontal projection
+has full measure in the ball, and containment in a nonvertical
+hyperplane would give affine agreement almost everywhere.
+Choose $m+2$ points spanning a nondegenerate simplex.
+The heights at continuity points in every open subball take
+infinitely many values. Otherwise continuity at one of these points
+would yield a smaller ball with constant value almost everywhere.
+The vertices may therefore be perturbed successively, retaining
+nondegeneracy and making their heights pairwise distinct.
+
+Take disjoint small balls about their horizontal coordinates.
+There is an $a_0>0$ such that their ranges of heights are pairwise
+separated by $a_0$ and, for every affine hyperplane in
+$E\times\mathbb R$, the graph over at least one of the balls stays
+at distance at least $a_0$ from it. Indeed the vertices of a
+nondegenerate simplex have a positive minimum width over all normal
+directions, and the graph is continuous at the vertices.
+To preserve both properties on a neighborhood of $Z$, truncate the
+tail below the available distance margin and shrink the balls to
+preserve all signs of the finite prefix, also after small phase
+changes. A finite subcover of $\mathbb T^{\mathbb N_0}$ supplies a
+common ball radius $e>0$ and separation $a_0>0$. The centers of the
+balls can depend on $Z$.
+
+\smallskip\noindent\emph{Construction of the Cantor set.}
+In each radius-$e$ ball we seek a closed ball of radius
+$\kappa\rho^L$ avoiding all kink hyperplanes of levels
+$0,\ldots,L-1$. Inside the concentric radius-$e/2$ ball, the
+fraction of centers within $2\kappa\rho^L$ of these hyperplanes
+is at most
+\[
+ C_m\kappa\rho^L\sum_{j<L}(\rho^{-j}+e^{-1})
+ \le \frac{C_m\kappa}{1-\rho}
+       +\frac{C_m L\kappa\rho^L}{e}.
+\]
+Indeed a level supplies $O_m(1+e\rho^{-j})$ hyperplanes in the
+ball, and each strip occupies a fraction $O_m(\kappa\rho^L/e)$.
+Choose $\kappa$ before the simplex construction so the first term
+is below $1/4$. Once $e$ is fixed, choose $L$ so the second is below
+$1/4$ and the new ball fits. The same argument in an interior ball
+of $J$ gives an initial closed ball of radius $\kappa\rho^n$
+avoiding levels $1,\ldots,n-1$, for some sufficiently large $n$.
+
+On such a parent ball centered at $w_0$, the substitution
+$w=w_0+c^nv$ gives the exact identity
+\[
+ P_U(w_0+c^nv)=C_0+q^nB_Z(v),\qquad
+ Z_j=U_{-(n+j)}+\operatorname{Re}(c^{-(n+j)}w_0)\pmod1 .
+\]
+In each of the $m+2$ simplex regions place one of the closed balls
+that avoid the next $L$ levels. Return to the $w$ coordinate and
+repeat, now with exponent $n+L$. The nested construction gives a
+Cantor set $K$. Every limit point avoids every fixed kink level,
+so $P_U$ is continuous there. Give the children of each parent
+equal probability.
+
+The scalar image of the descendants of a parent with exponent $n$
+has diameter at most $C_0' q^n$, and the height ranges of distinct
+children have gaps at least $a_0q^n$. After decreasing $a_0$ if
+necessary, for any scalar target a whole child stays at distance
+at least $a_0q^n$ from it. At $q=\rho$ the change of variables
+$(v,h)\mapsto(w_0+c^nv,C_0+q^nh)$ is a similarity of
+$E\times\mathbb R$ of ratio $q^n$. The joint image has the same
+diameter bound after enlarging $C_0'$, and a whole child stays
+at distance at least $a_0q^n$ from any specified affine hyperplane.
+
+In either image take $z$ in the support and choose the first node
+along its path with $C_0'q^n<r$, restricting $r_0$ to start below
+the initial scale. This node lies inside $B(z,r)$ and $q^n$ is
+comparable to $r$. The ball meets at most a fixed number of nodes
+of the same depth, since their vertical coordinates are separated
+at their first divergence by at least $a_0q^{n-L}$. In particular,
+one point from each such node in the ball forms a separated set. All nodes at that
+depth have equal mass. The chosen node thus carries a fixed fraction
+of the mass of $B(z,r)$, and one of its equal-weight children lies
+at distance at least a fixed multiple of $r$ from the given
+hyperplane. Taking $\varepsilon$ smaller than these fixed distance
+and mass fractions proves \eqref{eq:hyperplane-decay}.
+\end{proof}
+
+\begin{corollary}[Projection directions]\label{cor:kink-projections}
+In the chart of linear forms $(y,\xi)\mapsto y+\theta\cdot\xi$,
+a scalar or joint coefficient law from Lemma~\ref{lem:kinks} has
+a normalized positive restriction such that, for every fixed source
+probability $\eta$, \eqref{eq:projection-directions} holds almost
+everywhere for that restriction.
+\end{corollary}
+
+\begin{proof}
+For a one-dimensional target the model hyperplanes in this chart
+are affine hyperplanes of the coefficient space. Choose
+$z_0\in\operatorname{supp}\nu$ and a dyadic $0<r_*\le r_0$ so
+that $B(z_0,4r_*)$ lies in the chart. The original measure $\nu$ satisfies the local nonconcentration hypothesis by \eqref{eq:hyperplane-decay}. The ball-restriction lemma then makes $\nu|_{B(z_0,r_*)}/\nu(B(z_0,r_*))$ spread out at every dyadic scale. Apply the projection theorem of
+\cite[Sections~2.1, 2.4, Lemma~4.2 and Theorem~4.7]{CSWZ},
+which gives the claimed equality. In real coordinates the
+coefficients of $D\mapsto\operatorname{Re}(wD)$ are
+$(\operatorname{Re}w,-\operatorname{Im}w)$ when $E=\mathbb C$.
+This reflection, coordinate permutations, and coefficient translations
+preserve \eqref{eq:hyperplane-decay}. The source measure is held
+fixed when applying the projection theorem.
+\end{proof}
+
+\section{Cancellation and the first harmonic of the tent}
+\label{sec:dichotomy}
+
+Write $\mathcal M=\mathcal M(X)$, $L=\ell_{[0,1]}$ and $L_s=\ell_{I_s}$ as in Section~\ref{sec:transfer}. Fix an ergodic phase law $\mu\in\mathcal M$. Throughout the section, except
+where we treat the endpoint separately, $b^{-1}<\lambda<1$,
+$q=(b\lambda)^{-1}$ and $\alpha=\log(1/\lambda)/\log b$. Write
+$Y=F_V(x)$ and $t=t_\mu$ for the exact dimension of the height law.
+We first take $\psi$ to be a nonconstant periodic piecewise affine function
+with finitely many pieces per period. Let $\sigma$ be its slope, using
+the right-hand slope at each breakpoint. We shall also specify which
+arguments apply to arbitrary periodic Lipschitz profiles.
+
+Our use of Section~\ref{sec:projection} requires a second height whose
+image has the same dimension as $Y$. We use $F_W$, where the marginal
+law of $W$ is again $\mu$. For almost every such phase $W$, any nonzero
+restriction of the state-dependent input $L_s$ has an exact-dimensional
+image of dimension $t$ under $F_W$. Indeed, the restricted input is
+absolutely continuous with respect to length, and its image is therefore
+absolutely continuous with respect to the exact-dimensional height law.
+
+\subsection{The conditional law of the past slope}
+
+Let $A_V$ denote the negative-index part of $F_V$. On a fixed compact
+interval the probability of encountering a breakpoint at level $-k$ is
+$O(b^{-k})$, since $V_{-k}$ has Haar law on the circle. Almost surely
+only finitely many of these levels have a breakpoint there. The remaining
+terms sum to an affine function, so $A_V$ is locally piecewise affine.
+At almost every centre $(s,x)$ its slope is
+\[
+ a_0=Z(V+h(x)),\qquad
+ Z(V)=\sum_{k\ge1}q^k\sigma(V_{-k}).
+\]
+We write $e(V)=V+H$, and set
+\[
+ G=\{v\in H:v_j=0\text{ for }j\ge0\},\qquad
+ \mathcal G_n=\sigma(e(V),V_j:j\ge -n)\quad(n\ge0).
+\]
+
+\begin{lemma}[Characters of the remote future]
+\label{lem:remote-future}
+Put $R=\mathbb Z[b]$. On each translate of $H$, the characters generated
+by the coordinates $j\ge n$ have frequencies $b^nR$. If $b$ is
+transcendental, or if its primitive integral minimal polynomial $P$
+has $|P(0)|\ge2$, then $\bigcap_{n\ge1} b^nR=\{0\}$.
+\end{lemma}
+
+\begin{proof}
+A finite integral combination of the coordinates $j\ge n$ restricts on
+the physical line to a character with frequency
+$\sum_{j\ge n}m_j b^j$, and these frequencies exhaust $b^nR$.
+Translation of the coset only multiplies the characters by constants.
+For transcendental $b$ there are no Laurent relations, so $H=X$ and the
+assertion about the intersection follows by identifying $R$ with the
+polynomial ring $\mathbb Z[T]$. In the algebraic case, Gauss's lemma
+identifies $R$ with $\mathbb Z[T]/(P)$ and hence
+$R/bR$ with $\mathbb Z/|P(0)|\mathbb Z$. The ideal
+$I=\bigcap_n b^nR$ satisfies $I=bI$ by cancellation in the domain $R$.
+The ring is Noetherian. If $y$ is a column of generators of $I$, there
+is a matrix $A$ over $R$ with $y=bAy$. Multiplication by the adjugate
+gives $\det(1-bA)y=0$. The determinant is $1$ modulo the proper ideal
+$bR$, hence is nonzero. Thus $y=0$.
+\end{proof}
+
+\begin{lemma}[Largest conditional atom]
+\label{lem:largest-past-atom}
+The conditional laws $\nu_V=\mathop{\rm Law}(Z\mid\mathcal G_0)(V)$
+are either atomless almost surely or point masses almost surely.
+\end{lemma}
+
+\begin{proof}
+The maximal atom mass $M(V)=\sup_y\nu_V(\{y\})$ is measurable. Indeed,
+it is the limit, as $r\downarrow0$, of the supremal mass of an open
+interval of radius $r$ with rational centre. Compactness of the common
+support proves this identity and attainment whenever the limit is
+positive. Conditional on $\mathcal G_n$, the law of $Z$ is the image of
+$\nu_{S^{-n}V}$ by the similarity
+\[
+ y\longmapsto \sum_{j=1}^n q^j\sigma(V_{-j})+q^ny.
+\]
+Here $\mathcal G_n$ gives precisely the information in $\mathcal G_0$
+at time $-n$, since the shift on the coset space $X/H$ is invertible.
+For a mixture of probabilities the mass of any one point is at most the
+average largest atom mass. Applying this observation at $n=1$ gives
+\[
+ M\le \mathbb E(M\circ S^{-1}\mid\mathcal G_0).
+\]
+The two sides have the same integral by stationarity. Equality therefore
+holds almost surely. They also give
+$\mathbb E[\operatorname{Var}(M\circ S^{-1}\mid\mathcal G_0)]
+=\mathbb E[(M\circ S^{-1})^2]-\mathbb E[M^2]=0$.
+Consequently $M=M\circ S^{-1}$ almost surely. By ergodicity $M=m$ is
+constant.
+
+If $m>0$, choose the leftmost atom of mass $m$ as $y(V)$. This is a
+$\mathcal G_0$-measurable choice, since the finite set of maximal atoms
+has a measurable graph. On the event $A=\{Z=y(V)\}$, of probability
+$m$, the chosen atom is realised. At all depths,
+$\mathbb P(A\mid\mathcal G_n)\le m$ by the conditional similarity above.
+The increasing $\mathcal G_n$ contain all coordinates in their limit.
+Martingale convergence gives $\mathbf 1_A\le m$ almost surely. Since
+$\mathbb P(A)>0$, we have $m=1$.
+\end{proof}
+
+\begin{proposition}[Point masses and cancellation]
+\label{prop:point-cancellation}
+Suppose $\bigcap_n b^nR=\{0\}$. If the conditional laws in
+Lemma~\ref{lem:largest-past-atom} are point masses, then $F_V(u)=0$ for
+every $u\in\mathbb R$ and every $V\in\operatorname{supp}\mu$.
+\end{proposition}
+
+\begin{proof}
+In this case $Z$ has a $\mathcal G_0$-measurable version. For fixed $u$,
+\[
+ A_V(u)=\int_0^u Z(V+h(y))\,dy.
+\]
+The identity follows by termwise integration of the absolutely
+convergent slope series. Its right side is still $\mathcal G_0$-measurable
+after the choice of version: $e(V+h(y))=e(V)$, the future is translated
+by a known vector, and $H$-invariance and Fubini's theorem justify the
+substitution for almost every $V$. The nonnegative terms of $F_V(u)$
+are already measurable with respect to the future. By the scaling
+identity $F_V(u)=\lambda^nF_{S^nV}(b^nu)$, this random variable is
+measurable with respect to $\sigma(e(V),V_j:j\ge n)$ for every $n$.
+On almost every coset the conditional measure is translated Haar measure.
+The $L^2$ space of functions of the coordinates $j\ge n$ on that coset
+is spanned by the characters of frequencies $b^nR$. Taking all $n$
+shows that $F_V(u)$ is constant almost everywhere on the coset.
+Its mean is zero, since Haar invariance under translation by $h(u)$
+makes the integral of each increment vanish. Thus $F_V(u)=0$ for
+$\mu$-almost every $V$. Take rational $u$ simultaneously. Continuity
+in $V$ extends the equalities to $\operatorname{supp}\mu$, and
+continuity in $u$ finishes the proof.
+\end{proof}
+
+\begin{proposition}[Resampling the past]
+\label{prop:resampling}
+If the conditional laws in Lemma~\ref{lem:largest-past-atom} are
+atomless, then $t_\mu=1$.
+\end{proposition}
+
+\begin{proof}
+Choose $w$ independently according to Haar measure on $G$, and put
+$W=V+w$. The marginal law of $W$ is $\mu$. For fixed $V+h(x)$,
+the law of $V+h(x)+w$ is Haar measure on the fibre specified by its
+$H$-coset and its future. It is the conditional phase law on that fibre
+by Haar disintegration. When the centre is sampled, $V+h(x)$ itself
+has law $\mu$, since the unconditioned law of $(V,x)$ is
+$\mu\times L$. The law in $w$ of the slope difference
+\[
+ Z(V+h(x)+w)-Z(V+h(x))
+\]
+is therefore atomless at almost every centre. The nonnegative coordinates
+of $W$ and $V$ agree, so $F_W-F_V=A_W-A_V$. This difference is
+piecewise affine on the input interval for almost every pair $(V,w)$.
+Restrict to its pieces of positive input measure. The resulting external
+height has exact dimension $t$, and its direction parameter at the centre
+is the slope difference displayed above. The planar conclusion of
+Section~\ref{sec:projection}, using \cite[Theorem~1.5 and
+Proposition~4.4]{Wu}, now applies. If $t<1$ it yields
+$H(i\mid s,Y)=H(i\mid s,Y,x)=0$, whereas the height identity gives
+$H(i\mid s,Y)=\log b-t\log(1/\lambda)>0$. Thus $t=1$.
+\end{proof}
+
+\subsection{Lipschitz profiles in the planar argument}
+
+\begin{lemma}[Differentiable linearisation of the external height]
+\label{lem:lipschitz-external}
+In the planar setting of Section~\ref{sec:projection}, suppose that
+the horizontal marginal is absolutely continuous and the external height is
+\[
+ G_{s,w}(x,y)=y+f_{s,w}(x),
+ \qquad \sup_{s,w}\operatorname{Lip}(f_{s,w})<\infty.
+\]
+Suppose its pushforward is exact dimensional of dimension $t$ for
+almost every $(s,w)$. If the conditional distribution in $w$ of
+$f'_{s,w}(x)$ is atomless at almost every centre, then the planar
+conclusion of Section~\ref{sec:projection} holds.
+\end{lemma}
+
+\begin{proof}
+Only the upper bound on the entropy of projections needs modification.
+Fix the output depth $l$, the state $s$, the grid shift, and $w$.
+Restrict the input to any event in the centre used to test that upper
+bound, normalising when the event has positive mass. Its image under
+$G=G_{s,w}$ is absolutely continuous with respect to the original
+image, so its dyadic entropy $J_j$ satisfies $J_j=tj+o(j)$ in bits.
+Given an input cube of depth $k$, the coarse output cell can take only
+$O(1)$ values: the range of $G$ on the cube has length at most
+$(1+\operatorname{Lip} f)2^{-k}$. Thus the chain rule bounds the
+mean depth-$l$ entropy of the rescaled local image by
+$J_{k+l}-J_k+O(1)$. Further conditioning on the prefix $W_n$ decreases
+the mean entropy. We may translate the rescaled output separately in
+each component, at a cost of at most one bit, or average the grid over
+one output cell to obtain a translation-invariant entropy
+$\overline H_l$. Summing the increments over the window $K\le k<L$
+of Section~\ref{sec:projection} gives $tl+o_K(1)$ after division by
+$L-K$, with $l$ fixed. The projected component entropy has upper bound $tl+O(1)+o_K(1)$: the comparison with the coarse output cell costs a bounded amount at each scale. Dividing by $l$ retains $O(1/l)$.
+
+Write $f=f_{s,w}$. At any differentiability point $x$, for $k\ge K$
+and $x'$ in the same horizontal input cell,
+\[
+ 2^k|f(x')-f(x)-f'(x)(x'-x)|
+ \le \sup_{0<|h|\le 2^{-K}}
+ \frac{|f(x+h)-f(x)-f'(x)h|}{|h|}
+ \longrightarrow 0.
+\]
+Such points have full input mass by absolute continuity and Rademacher's
+theorem. The estimate holds on the whole component containing $x$,
+including after restriction to the event or conditioning on the prefix.
+Couple the nonlinear image and its linearisation by using the same
+rescaled input. After translation their $W_\infty$ distance tends to
+zero uniformly over the window at that centre, and both are supported in
+a common compact interval. At fixed $l$, $\overline H_l$ is bounded and
+continuous there. Dominated convergence therefore permits us to replace
+the nonlinear image by the projection with slope $f'(x)$ in the
+window average. Dyadic differentiation removes the event restriction in
+the refined components, exactly as in Section~\ref{sec:projection}.
+Since the event was arbitrary, for the conditional limiting kernel
+$Q_z$ and almost every $(z,w)$ we obtain
+\[
+ \int l^{-1}\overline H_l\big((\pi_{f'_{s,w}(x)})_*\eta\big)
+ \,dQ_z(\eta)\le t+O(l^{-1}),\qquad \pi_a(x,y)=y+ax.
+\]
+The conditional CP-distribution argument, Wu's countable-exception
+projection theorem \cite{Wu}, and the two lower bounds from
+Section~\ref{sec:projection} give the asserted conclusion.
+\end{proof}
+
+For a Lipschitz periodic $\psi$, choose any bounded measurable version
+of $\sigma=\psi'$ on its set of differentiability and extend it
+boundedly elsewhere. Absolute continuity of the summands of $A_V$
+and summability of $q^k\|\sigma\|_\infty$ give
+$A'_V(x)=Z(V+h(x))$ almost everywhere. When $W$ and $V$ agree in
+the future, we have $F_W=F_V+A_W-A_V$ identically and $A_W-A_V$ has a
+uniform Lipschitz bound. Thus Lemma~\ref{lem:lipschitz-external}
+proves Proposition~\ref{prop:resampling} for Lipschitz profiles. The
+auxiliary tent partition in the stationary construction still gives
+the same conditional interval law. Lemma~\ref{lem:largest-past-atom}
+and Proposition~\ref{prop:point-cancellation} also apply unchanged.
+For transcendental $b$ or $|P(0)|\ge2$ this proves the stationary
+alternative for every periodic Lipschitz profile, in particular at all
+integer bases.
+
+\subsection{Varying the phase along a contracting conjugate}
+
+Suppose now that $|P(0)|=1$. The product of the moduli of all roots of
+$P$ is $1/|\operatorname{lc}(P)|$, and $b>1$ is one of its roots.
+There is therefore a conjugate $c$ with $0<\rho=|c|<1$. Set
+$E=\mathbb R$ for real $c$ and $E=\mathbb C$ otherwise. We again assume
+that $\psi$ is piecewise affine with finitely many pieces. Introduce the
+bounded coordinate
+\[
+ D_V(x)=\sum_{j\ge0}(\lambda c)^j\sigma(V_j+b^jx).
+\]
+If the chosen branch has slope $e_i$, then $D=e_i+\lambda cD'$, where
+$D'$ is the child coordinate. Independently of the state and input,
+choose $w$ uniformly in the unit ball of $E$. Define
+\[
+ h_c(w)_j=\operatorname{Re}(c^jw)\pmod1,\qquad W=V+h_c(w).
+\]
+Every integral Laurent relation satisfied by $b$ holds at $c$ as well.
+Hence every character annihilating $H$ is trivial on $h_c(w)$, so
+$h_c(w)\in H$. In particular $W$ has marginal law $\mu$.
+
+\begin{lemma}[External heights on pieces]
+\label{lem:conjugate-pieces}
+For almost every $(V,w)$ there is a countable measurable partition of
+the input, up to a null set, such that on each piece
+\[
+ \begin{aligned}
+ F_W(x)&=F_V(x)+a x+\operatorname{Re}(wD_V(x))+C,\\
+ D_W(x)&=D_V(x)+\kappa ,
+ \end{aligned}
+ \tag{P}\label{eq:conjugate-pieces}
+\]
+where $a,C,\kappa$ are constant on the piece. At a typical centre $z$
+with $U=V+h(x)$, the slope coefficient equals
+\[
+ \begin{aligned}
+ a_z(w)&=P_U(w)-a_0+r_z(w),\\
+ P_U(w)&=\sum_{k\ge1}q^k\sigma(U_{-k}+\operatorname{Re}(c^{-k}w)),\\
+ r_z(w)&=\sum_{j\ge0}(b\lambda)^j
+  \big[\sigma(U_j+\operatorname{Re}(c^jw))-\sigma(U_j)\big].
+ \end{aligned}
+\]
+For almost every centre the last sum has only finitely many candidate
+nonzero terms, uniformly for $|w|\le1$.
+\end{lemma}
+
+\begin{proof}
+For the segment from $U_j$ to $U_j+\operatorname{Re}(c^jw)$ to
+cross a breakpoint for some $|w|\le1$, the initial point must lie within
+$\rho^j$ of a breakpoint. Summability of the probabilities $O(\rho^j)$
+gives the finiteness assertion. For fixed $w$, partition the input by
+the finite set of crossing indices, the lifted affine pieces containing
+both endpoints at these indices (including their integer periods), and
+the affine pieces of $A_V$ and $A_W$. Off the crossing indices
+$\psi(u+h)-\psi(u)=h\sigma(u)$. These terms give precisely the
+corresponding part of $\operatorname{Re}(wD_V(x))$. After subtracting
+the whole of that expression, the remaining correction from the
+nonnegative indices is affine on the piece, with slope $r_z(w)$.
+The constant terms used to centre $F_W$ and $F_V$ also contribute only
+to $C$. The negative indices contribute slope $P_U(w)-a_0$.
+Finally, only crossing indices can change the slope defining $D$, and
+each such change is constant on the piece.
+\end{proof}
+
+At a typical centre, $r_z$ is constant on some open ball in the unit
+ball, by avoiding the finitely many candidate crossing boundaries there.
+On that ball, Section~\ref{sec:kinks} supplies a compact tree of
+continuity points of $P_U$. Its full parameter pairs $(w,a_z(w))$
+belong to the essential support of the direction law of the uniform
+choice of $w$: every neighbourhood of such a pair contains the graph
+over a parameter neighbourhood of positive volume. We can therefore
+use the scalar marginal of the tree and, at the common contraction
+scale, the joint law of the same tree.
+
+For completeness, the construction from Section~\ref{sec:kinks} applies
+to every nonconstant finite piecewise affine profile used here. Choose a
+breakpoint type with slope jump $\Delta\ne0$, and choose $h$ so that
+\[
+ \operatorname{osc}(\sigma)\frac{q^{h+1}}{1-q}<\frac{|\Delta|}{4}.
+\]
+If there are $M$ breakpoint types, a grid of any one type at a different
+level $i$ can coincide with at most one candidate hyperplane of our
+chosen type at level $j$. Two coincidences would imply
+$c^{j-i}\in\mathbb Q$; conjugacy would then give $c^{j-i}=b^{j-i}$,
+which is impossible by their moduli. Distinct types at the same level
+give disjoint grids. Through level $j+h$ this excludes $O(M(j+h))$
+candidates, while a fixed subball meets $\gg\rho^{-j}$ candidates at
+large $j$. The jump $q^j\Delta$ at a free hyperplane dominates the
+oscillation of the tail. The estimate for the discarded strips in the
+tree construction gains only the factor $M$, which can be absorbed in
+the initial choice of radii. All subsequent estimates remain uniform
+over the added phases. Thus the scalar and joint hyperplane-avoidance
+measures have the projection property used below, by
+\cite[Lemma~4.2 and Theorem~4.7]{CSWZ} as in Section~\ref{sec:kinks}.
+
+\subsection{Information revealed by the height}
+
+Use natural logarithms for the remainder of this argument, and put
+$B=\log(1/\lambda)$. Add the horizontal coordinates to the state in
+groups, from the slowest contraction to the fastest, treating equal
+contraction ratios as one group. Write $\mathcal F_j$ for the state and
+the first $j$ exact groups, $h_j=H(i\mid\mathcal F_j)$ and
+$t_j=\dim(Y\mid\mathcal F_j)$. Stop at the first $r$ for which the
+label $i$ is determined.
+
+\begin{lemma}[Information at successive groups]
+\label{lem:successive-information}
+Suppose the branch similarities and child laws persist after conditioning
+on each of the added groups. For each $j<r$, assume that the hypotheses
+of Section~\ref{sec:projection} hold at state $\mathcal F_j$, with
+piecewise external height dimension $t_j$ and a direction law on the
+essential support which gives the full projection dimension for each
+fixed measure on a fibre of the fast coordinates. Then
+\[
+ I(i;Y\mid\mathcal F_j)=\min\{h_j,B\},\qquad
+ t_j=\min\{h_j/B,1\}.
+ \tag{S}\label{eq:height-information}
+\]
+\end{lemma}
+
+\begin{proof}
+The conditional similarity identity gives
+$Bt_j=h_j-H(i\mid\mathcal F_j,Y)$. The numbers $t_j$ are
+nonincreasing: conditioning on the next group decreases the mean entropy
+of any fixed dyadic height cell. Divide by the depth in natural units
+and pass to the limit, using exact dimensionality and common compact
+support. If $t_j<1$, then $t_k<1$ for every $j\le k<r$. At each such
+step Section~\ref{sec:projection} gives
+$H(i\mid\mathcal F_k,Y)=H(i\mid\mathcal F_{k+1},Y)$. At $r$ this
+entropy vanishes because the label is known. Thus $Bt_j=h_j$.
+If $t_j=1$, the similarity identity gives $h_j\ge B$ and the mutual
+information equals $B$. The same identity gives the claim at $r$.
+\end{proof}
+
+We verify the assumptions in the conjugate case. The branch contractions
+of $x$ and $D$ have ratios $b^{-1}$ and $\lambda\rho$, respectively.
+Rotations of a complex coordinate are allowed in the similarities.
+In each case the directions below refer to the forms in
+\eqref{eq:conjugate-pieces}.
+
+\begin{itemize}
+\item If $q>\rho$, then $x$ is the slow coordinate and $D$ is constant
+in the limiting magnifications. The slope law supplied by the scalar
+marginal of the tree gives the projection property on that fibre. Its
+lift to the full parameters is supported on $(w,a_z(w))$. Revealing $x$
+already determines the label together with the state.
+
+\item If $q=\rho$, the first group is $(x,D)$. The joint law of the tree
+gives the projection property in the full parameter space. In real
+coordinates the coefficient of a complex $D$ is
+$(\operatorname{Re}w,-\operatorname{Im}w)$, an orthogonal change of
+the $w$-coordinates. Revealing the joint group again determines the label.
+
+\item If $q<\rho$, the first group is $D$, followed by $x$. In the first
+magnification $x$ is constant, and the relevant forms reduce, up to
+translation, to $y+\operatorname{Re}(wD)$. Uniform volume on an interior
+parameter ball satisfies the hyperplane-avoidance estimate of
+Section~\ref{sec:kinks}. It lifts to the essential support of the full
+parameter law by $w\mapsto(w,a_z(w))$ almost everywhere (the graph law
+itself charges its support fully).
+
+For the second group, condition on $D_V=d$. The affine rule
+$D=e_i+\lambda cD'$ recovers the child mark from its parent mark on a
+given branch, and conversely. Since the child state contains the branch
+history, uniqueness of disintegrations gives the same recursion and
+child law after adjoining this mark. On each piece $P$ of
+\eqref{eq:conjugate-pieces}, $D_W=D_V+\kappa_P$. The disintegrations of
+length restricted to $P$ by the two marks therefore agree after this
+translation of the mark. More explicitly, conditioning a restricted
+input $rL$ with respect to a mark whose length disintegration is $K_d$
+gives $rK_d/K_d(r)$ at typical marks of the restriction. Consequently,
+for almost every $(s,d,w)$ each piece of positive conditional mass has
+an $F_W$-image of exact dimension $t_1$: use this restriction formula
+first on the piece and the state interval, and use that $V+h_c(w)$
+has law $\mu$ for fixed $w$. The typical marked height dimension for
+length follows from the stationary marked height law by the same
+restriction argument. The external parameter $w$ remains independent
+of the point given $(s,d)$, and $\operatorname{Re}(wd)$ is now constant.
+The scalar tree law gives the projection property in the remaining
+coordinate $x$. Once $x$ is revealed the label is known.
+\end{itemize}
+
+Since $h_0=H(i\mid s)=\log b>B$, formula
+\eqref{eq:height-information} yields $t_\mu=1$. In the last case it also
+yields
+\[
+ \dim(Y\mid s,D)=\min\{1,H(i\mid s,D)/B\}.
+\]
+Thus a contracting conjugate gives full height dimension for every
+ergodic phase law in the finite piecewise affine case.
+
+\subsection{Cancellation in a family of phases}
+
+\begin{definition}
+The set of cancelling phases is
+\[
+ E_0=\{V\in X:F_V(u)=0\text{ for every }u\in\mathbb R\}.
+\]
+\end{definition}
+
+\begin{theorem}[Stationary and family alternatives]
+\label{thm:stationary-family}
+For a finite periodic piecewise affine profile, every ergodic
+$\mu\in\mathcal M$ satisfies one of the following alternatives:
+$\operatorname{supp}\mu\subset E_0$ and $t_\mu=0$, or $t_\mu=1$.
+The same statement holds for every Lipschitz periodic profile if $b$ is
+transcendental or $|P(0)|\ge2$. The natural graph measures of typical
+phases in the two cases have dimensions $1$ and $2-\alpha$, respectively.
+
+Let $\mathcal Y\subset X$ be nonempty and closed, with
+$S\mathcal Y=\mathcal Y$ and $\mathcal Y+H=\mathcal Y$. If
+$\mathcal Y\cap E_0=\varnothing$, every ergodic phase law supported on
+$\mathcal Y$ has $t_\mu=1$. If $\mathcal Y$ meets $E_0$, it contains a
+phase whose one-sided sum is Lipschitz.
+\end{theorem}
+
+\begin{proof}
+The largest-atom dichotomy, the remote-future lemma and the resampling
+argument give the stationary alternative when the remote-future
+intersection is trivial. In the remaining arithmetic case the contracting
+conjugate argument gives $t_\mu=1$ for a nonconstant piecewise affine
+profile. A constant profile has $F_V\equiv0$ for all phases, so has
+height dimension zero directly. The formula for the typical graph
+measure is $1+(1-\alpha)t_\mu$. The set $E_0$ is closed by continuity,
+and the translation and scaling identities for $F$ make it invariant
+under $H$ and $S^{\pm1}$. On $E_0$, the one-sided sum $T_V$ is a
+constant minus $A_V$, hence Lipschitz. Applying the stationary
+alternative to laws supported on $\mathcal Y$ proves the family claims.
+\end{proof}
+
+If the orbit closure of $V+H$ is minimal in $X/H$, it is either contained
+in the closed invariant image of $E_0$ or disjoint from it. Its full
+preimage is an eligible family, so testing $F_V\equiv0$ decides which
+case holds for this individual phase. This applies in particular to
+periodic phase sequences and to the zero coset.
+
+\begin{corollary}[Oscillation at all small scales]
+If $\mathcal Y\cap E_0=\varnothing$, there exist $c_1,c_2,r_0>0$
+such that for $V\in\mathcal Y$, $x\in\mathbb R$ and $0<r\le r_0$,
+\[
+ c_1r^\alpha\le \sup_{|u|\le r}|T_V(x+u)-T_V(x)|\le c_2r^\alpha.
+\]
+\end{corollary}
+
+\begin{proof}
+Compactness and continuity give $R,\varepsilon>0$ with
+$\min_{V\in\mathcal Y}\max_{|u|\le R}|F_V(u)|\ge\varepsilon$. Indeed,
+a nonzero value at each phase supplies a neighbourhood with a positive
+lower bound, and finitely many suffice. For
+$Rb^{-n}\le r<bRb^{-n}$ apply this bound at $S^n(V+h(x))$, which
+belongs to $\mathcal Y$. Translation and scaling give a deviation of
+$F_V$ from $F_V(x)$ within distance $r$ of at least
+$\varepsilon\lambda^n\gg r^\alpha$. The negative part varies by $O(r)$,
+uniformly in $V$, so it can be absorbed for small $r$. The uniform
+H\"older estimate supplies the upper bound.
+\end{proof}
+
+\subsection{A Fourier test and the tent profile}
+
+Index characters of $H$ by their frequencies
+$D\in\mathbb Z[b,b^{-1}]$ on $h(\mathbb R)$. We use the convention
+$\widehat\psi(k)=\int_0^1\psi(u)e^{-2\pi iku}\,du$.
+
+\begin{proposition}[Spectral cancellation test]
+\label{prop:spectral-cancellation}
+For a periodic Lipschitz $\psi$, any $\theta\in X$, and $D\ne0$, put
+\[
+ C_D(\theta)=\sum_{\substack{j\in\mathbb Z\\ D/b^j\in\mathbb Z}}
+ \lambda^j\widehat\psi(D/b^j)
+ e^{2\pi i(D/b^j)\theta_j}.
+\]
+Then $\theta\in E_0$ if and only if $C_D(\theta)=0$ for every $D\ne0$.
+\end{proposition}
+
+\begin{proof}
+For fixed $u$, the Fourier coefficient at $D$ of the function
+$U\mapsto F_{\theta+U}(u)$ on $H$ is
+$(e^{2\pi iDu}-1)C_D(\theta)$. Termwise integration is justified
+by uniform convergence of the two-sided increment series. The formula
+for a single coordinate follows by integration on the circle; it can
+contribute only at frequencies $D=kb^j$. The positive contributing
+indices are bounded, and $|\widehat\psi(k)|=O(|k|^{-1})$ makes the
+negative tail of $C_D$ absolutely convergent. The constant coefficient
+is zero by Haar invariance. If $\theta\in E_0$, the whole coset
+$\theta+H$ lies in $E_0$. Choosing $u$ with $e^{2\pi iDu}\ne1$
+then forces $C_D(\theta)=0$. Conversely, if all $C_D(\theta)$ vanish,
+Fourier uniqueness and continuity give $F_{\theta+U}(u)=0$ everywhere
+on $H$ for each $u$. In particular $\theta\in E_0$.
+\end{proof}
+
+If no positive integral power of $b$ is rational and $\psi$ is
+nonconstant, choose $k\in\mathbb Z\setminus\{0\}$ with
+$\widehat\psi(k)\ne0$. Then $C_k(\theta)$ has only its $j=0$ term,
+so $E_0$ is empty throughout $X$. At resonant bases the proposition
+still identifies all cancelling phases. The family theorem gives full
+dimension on families avoiding $E_0$; for a single orbit closure that
+meets $E_0$, other phases can require further analysis.
+
+\begin{corollary}[One harmonic for every base]
+\label{cor:tent-harmonic}
+For $\phi(u)=\operatorname{dist}(u,\mathbb Z)$,
+\[
+ |C_1(\theta)|\ge \frac1{2\pi^2}
+ \qquad(b>1,\ b^{-1}<\lambda<1,\ \theta\in X).
+\]
+In particular the tent profile has no cancelling phase.
+\end{corollary}
+
+\begin{proof}
+On the circle, $\phi''=2\delta_0-2\delta_{1/2}$ in distributions.
+Thus $(2\pi ik)^2\widehat\phi(k)=2(1-(-1)^k)$ for $k\ne0$. The nonzero
+even frequencies vanish, and $\widehat\phi(k)=\widehat\phi(1)/k^2$ at
+odd $k$, with $\widehat\phi(1)=-1/\pi^2$. No positive $j$ occurs in
+$C_1$. If $b$ has no positive integer power taking an integer value,
+only $j=0$ occurs. Otherwise let $h$ be the least positive exponent
+with $m=b^h\in\mathbb Z$. Then $m\ge2$ and $b$ is an algebraic integer.
+Every rational positive power of $b$ with integral exponent is therefore
+an integer. Dividing such an exponent by $h$ with remainder shows the
+remainder to be zero by minimality of $h$. The possible further terms
+are exactly $j=-h\ell$, $\ell\ge1$. They vanish for even $m$. For
+odd $m\ge3$ their total modulus, divided by $|\widehat\phi(1)|$, is
+\[
+ \sum_{\ell\ge1}(m^{-2}\lambda^{-h})^\ell
+ <\frac1{m-1}\le\frac12,
+\]
+since $\lambda^{-h}<m$. The reverse triangle inequality proves the claim.
+\end{proof}
+
+More generally, a single nonzero integer $k$ with
+\[
+ |\widehat\psi(k)|>
+ \sum_{\substack{j\in\mathbb Z\setminus\{0\}\\ k/b^j\in\mathbb Z}}
+ \lambda^j|\widehat\psi(k/b^j)|
+\]
+gives a uniform positive lower bound on $|C_k(\theta)|$. For the tent at
+$k=1$ the bound is at least half the modulus of its first harmonic.
+
+\subsection{Exact dimension in a prescribed phase}
+
+\begin{corollary}[Dimension of the graph and its length image]
+\label{cor:prescribed-graph}
+Under the profile and base hypotheses of
+Theorem~\ref{thm:stationary-family}, suppose
+$\mathcal Y\cap E_0=\varnothing$. For every $V\in\mathcal Y$, the
+natural graph measure on each bounded nondegenerate interval is exact
+dimensional of dimension $2-\alpha$. The graph has Hausdorff dimension
+$2-\alpha$ on every nondegenerate interval. For the tent this holds for
+all phases. For any periodic Lipschitz profile and any phase, both
+dimensions are $1$ when $0<\lambda\le b^{-1}$.
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:transfer} on $\mathcal Y$ with $t=1$, using
+Theorem~\ref{thm:stationary-family}. It gives lower local dimension
+at least $d=2-\alpha$ almost everywhere for each fixed phase. On a
+bounded interval the H\"older estimate covers the graph by at most
+$C2^{kd}$ dyadic squares of depth $k$. Squares of mass less than
+$2^{-k(d+\varepsilon)}$ therefore have total mass at most
+$C2^{-k\varepsilon}$. Borel--Cantelli gives an eventual lower bound
+$2^{-k(d+\varepsilon)}$ for the mass of the square containing a typical
+point. This square lies in a ball of comparable radius centred there.
+Interpolation between successive dyadic scales, followed by
+$\varepsilon\downarrow0$, gives upper local dimension at most $d$.
+The covering bound and the exact-dimensional measure give the two
+Hausdorff dimension inequalities for the graph.
+
+For $\lambda<b^{-1}$, the sum is Lipschitz by summing the Lipschitz
+constants of its terms. At $\lambda=b^{-1}$, split the one-sided series
+at $b^jr\asymp1$. The terms up to that scale contribute
+$O(r\log(e/r))$ in total, and the tail contributes $O(r)$. Hence
+$O((k+1)2^k)$ squares suffice at depth $k$. The same mass argument
+works since $\sum_k(k+1)2^{-k\varepsilon}<\infty$. Projection to
+the horizontal interval gives graph dimension and lower local dimension
+at least one in both cases. Unbounded intervals are exhausted by
+countably many bounded intervals.
+\end{proof}
+
+For $V$ in the full-dimension family, apply the exact square-mass
+identity to the two-sided graph measure, which is also exact dimensional
+by the Lipschitz shear between the two graphs. With
+$L_Z(r)=\operatorname{Leb}\{u\in[-1,1]:|F_Z(u)|\le r\}$, at almost
+every $x$ this gives
+\[
+ \lim_{n\to\infty}
+ \frac{\log L_{S^n(V+h(x))}(q^n)}{n\log q}=1.
+\]
+Indeed, the square mass is $b^{-n}L_{S^n(V+h(x))}(q^n)/|J|$ at
+interior points of the input interval $J$, and
+$\log q=-(1-\alpha)\log b$. Thus the relative length of the
+height returns at these scales is $q^{n+o(n)}$.
+
+\begin{remark}
+For the zero-phase tent, $(b,\lambda)=(e^4,e^{-2})$ gives graph
+dimension $3/2$, and $(b,\lambda)=(\varphi,\varphi^{-3/4})$, with
+$\varphi=(1+\sqrt5)/2$, gives $5/4$. For an example with equal
+contraction scales take the real root $b>9$ of $X^3-9X^2-1$ and
+$\lambda=b^{-1/2}$. The cubic is irreducible by the rational root test
+and its two other roots are nonreal conjugates of modulus $b^{-1/2}$
+by their product. Here $q=\rho$ and the dimension is $3/2$.
+\end{remark}
+
+\section{A finite criterion from slope jumps}\label{sec:jumps}
+
+Let $\psi$ be a nonconstant continuous piecewise linear function on
+$\mathbb T=\mathbb R/\mathbb Z$ with $M$ nonzero jumps in its slope. Throughout this
+section $b^{-1}<\lambda<1$. Write $\psi_j(x)=\psi(x+\theta_j)$,
+$\nu_j=\psi_j''$ in the sense of distributions, and $A_j=\operatorname{supp}\nu_j$.
+We call a two-sided phase \emph{cancelling} if $F_\theta\equiv0$. The Fourier
+criterion in Section~\ref{sec:dichotomy} excludes cancellation whenever $b$ has
+no positive rational power. Otherwise let $h$ be the least positive integer for
+which $b^h=u/v$ is rational, in lowest terms, and set
+\begin{equation}\label{eq:jump-parameters}
+ R=u/v,\qquad \rho=\lambda^h,\qquad \tau=\rho R^2,\qquad
+ s=\tau/R=\rho R>1,\qquad r=s^{-1}.
+\end{equation}
+The exponents $n\in\mathbb Z$ for which $b^n\in\mathbb Q$ form the subgroup
+$h\mathbb Z$. Denote multiplication by $N$ on the circle by $[N]$, its
+pushforward on finite signed measures by $Q_N$, and the lift that assigns
+equal mass to all $N$ inverse images by $L_N$.
+
+For a simple noninteger example, let $R=3/2$, $2/3<L<1$ and $\psi(x)=\phi(2x)-L\phi(3x)$. At zero phase the second term at every scale cancels the first at the next, leaving $\phi(2x)$. In the jump equation below the constant witness is $\eta_j=4\phi^{\prime\prime}=8(\delta_0-\delta_{1/2})$. Neither the witness nor the telescoping requires integer $R$.
+
+\begin{proposition}[The jump equation]\label{prop:jump-equation}
+A phase $\theta$ is cancelling if and only if there are finite signed
+measures $\eta_j$ of uniformly bounded total variation satisfying
+\begin{equation}\label{eq:jump-recurrence}
+ \nu_j=L_v\eta_j-\tau L_u\eta_{j+h}\qquad(j\in\mathbb Z).
+\end{equation}
+The solution is unique. Its measures have mass zero and finite support.
+If $\bar\psi=\int_{\mathbb T}\psi$, there are mean-zero periodic piecewise
+linear functions $f_j$, uniformly bounded in supremum norm and Lipschitz
+constant, such that
+\begin{align}
+ \psi_j(x)&=\bar\psi+f_j(vx)-\rho f_{j+h}(ux),\label{eq:jump-primitive}\\
+ T_{\psi,\theta}(x)&=\frac{\bar\psi}{1-\lambda}
+                 +\sum_{j=0}^{h-1}\lambda^j f_j(vb^jx).\label{eq:jump-telescope}
+\end{align}
+In particular the sum is piecewise linear with finitely many pieces on each
+bounded interval.
+\end{proposition}
+
+\begin{proof}
+For a nonzero integer $k$ with $u\nmid k$, consider the frequency $b^jk$.
+Only the times $j-\ell h$, $\ell\ge0$, with $v^\ell\mid k$ can contribute to
+it. Indeed, any other time must differ from $j$ by a multiple of $h$, and a
+later time would require $u\mid k$. In the Fourier criterion, use
+$\widehat\nu_i(m)=-4\pi^2 m^2\widehat\psi_i(m)$. Cancellation therefore implies
+\begin{equation}\label{eq:jump-fourier}
+ \sum_{\substack{\ell\ge0\\v^\ell\mid k}}
+ \tau^{-\ell}\widehat\nu_{j-\ell h}\bigl(kR^\ell\bigr)=0.
+\end{equation}
+Set $P=L_vQ_u$ and define
+\begin{equation}\label{eq:jump-past}
+ \eta_j=-\sum_{n\ge1}\tau^{-n}P^{n-1}Q_u\nu_{j-nh}.
+\end{equation}
+This series converges in total variation, since $P,Q_u$ have operator norm at
+most one and $\tau>1$. It gives purely atomic measures of mass zero and norm
+at most $\|\psi''\|_{\rm TV}/(\tau-1)$. The identities
+$\widehat{Q_N\eta}(k)=\widehat\eta(Nk)$ and
+$\widehat{L_N\eta}(k)=\mathbf1_{N\mid k}\widehat\eta(k/N)$ give
+$Q_uL_v=L_vQ_u$ by coprimality, and $Q_uL_u=I$. Thus
+$Q_u(\nu_j-L_v\eta_j+\tau L_u\eta_{j+h})=0$ by~\eqref{eq:jump-past}.
+On the remaining frequencies $u\nmid k$, the Fourier coefficient of the same
+difference is the left side of~\eqref{eq:jump-fourier}. Fourier uniqueness
+proves~\eqref{eq:jump-recurrence}. Conversely, applying $Q_u$ to the jump
+equation forces $\eta_{j+h}=\tau^{-1}(P\eta_j-Q_u\nu_j)$.
+Iteration into the past recovers~\eqref{eq:jump-past} for every uniformly
+bounded solution.
+
+The finite support of any such solution is proved in
+Lemma~\ref{lem:jump-support} below, using only~\eqref{eq:jump-recurrence}
+and boundedness. Take $f_j''=\eta_j/v^2$ with $\int f_j=0$. The mean-zero
+primitive exists since $\eta_j$ has mass zero, and its derivative is a step
+function with mean zero and uniformly bounded variation. Thus the $f_j$ have
+the asserted bounds. Since $(f_j(N\,\cdot))''=N^2 L_N f_j''$, equality of
+second derivatives and of means proves~\eqref{eq:jump-primitive}. In the
+one-sided series the two sums telescope by $vb^{j+h}=ub^j$, leaving
+\eqref{eq:jump-telescope}. In the two-sided increment the positive boundary
+tends to zero by boundedness and $\lambda<1$. The negative boundary is
+$O((b\lambda)^{-n}|x|)$ when the initial time is $-n$, by the uniform Lipschitz
+bound. Hence $F_\theta\equiv0$.
+\end{proof}
+
+\begin{lemma}[Finite support]\label{lem:jump-support}
+Choose an integer $d\ge1$ with $M/[u^d(u-1)]<1$. Every bounded solution
+of~\eqref{eq:jump-recurrence} satisfies
+\begin{equation}\label{eq:jump-support}
+ \operatorname{supp}\eta_j\subseteq B_j :=
+ \bigcup_{t=0}^{d-1}\{y:\ v^ty=u^{t+1}a,\ a\in A_{j-(t+1)h}\},
+ \qquad |B_j|\le N:=M\sum_{t=0}^{d-1}v^t.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Start at a nonzero atom $y_0$ of $\eta_j$. At step $l$ choose any $x_l$ with
+$ux_l=y_{l-1}$ and put $y_l=vx_l$. The $u^l$ endpoints at level $l$ are
+precisely the solutions of $u^ly_l=v^l y_0$, each attained once. In fact,
+children of a fixed vertex are distinct by coprimality. If two parents have a
+common child, the difference between the parents is annihilated both by $v$
+and by $u^{l-1}$, so the parents coincide. The edge labels $x_l$ at each
+level are likewise distinct. At an edge with $x_l\notin A_{j-lh}$,
+\eqref{eq:jump-recurrence} gives
+$\eta_{j-lh}\{y_l\}=s\eta_{j-(l-1)h}\{y_{l-1}\}$.
+An infinite path avoiding all the $A_{j-lh}$ would contradict boundedness.
+Give each child probability $1/u$. The probability of a hit at level $l$ is
+at most $M/u^l$. If there were no hit on any of the first $d$ levels, the
+probability of ever hitting would thus be at most $M/[u^d(u-1)]<1$.
+There is consequently some $l\le d$ and some edge $a=x_l\in A_{j-lh}$.
+The edge equations give $v^{l-1}y_0=u^la$. This proves the claimed inclusion
+for every nonzero atom. Formula~\eqref{eq:jump-past} gives pure atomicity,
+and the candidate set is finite.
+\end{proof}
+
+\begin{proposition}[A local test for a prescribed phase]\label{prop:jump-window}
+Choose $m\ge d$ with $u^m>2N$. For every $y_0\in B_j$, list the $u^m$ values
+\begin{equation}\label{eq:jump-votes}
+ w(x_1,\ldots,x_m)=-v\sum_{l=1}^m r^l\nu_{j-lh}\{x_l\}
+\end{equation}
+over the paths of Lemma~\ref{lem:jump-support}. Assign $y_0$ the value occurring
+strictly more than $u^m/2$ times. Absence of such a value fails the test.
+Assign weight zero outside $B_j$. Then $\theta$ is cancelling if and only if,
+for every $j$, the assignments exist and satisfy~\eqref{eq:jump-recurrence}
+on $A_j\cup[v]^{-1}B_j\cup[u]^{-1}B_{j+h}$. Each test uses only
+$\theta_{j-mh},\theta_{j-(m-1)h},\ldots,\theta_j$.
+\end{proposition}
+
+\begin{proof}
+Along each path the atom equation reads
+\begin{equation}\label{eq:jump-terminal}
+ \eta_j\{y_0\}=w(x_1,\ldots,x_m)+r^m\eta_{j-mh}\{y_m\}.
+\end{equation}
+At most $N$ of the distinct endpoints can carry a nonzero terminal atom.
+Consequently a solution forces the stated strict majority. Conversely, if
+every test succeeds, the resulting measures solve the equation on its entire
+possible support. They have at most $N$ atoms and each weight belongs to the
+finite list~\eqref{eq:jump-votes}, whose entries use only zero and the given
+slope jumps. They are uniformly bounded, so Proposition~\ref{prop:jump-equation}
+applies. The latest time in the reconstruction of $\eta_{j+h}$ is $j$.
+\end{proof}
+
+\subsection{Which parameter pairs can be exceptional?}
+
+Call $(b,\lambda)$ \emph{exceptional for $\psi$} if it admits some cancelling
+phase. Write $a_1,\ldots,a_M$ for the distinct knots, $c_i=\psi''\{a_i\}$
+for their signed jumps, and $M_+,M_-$ for the numbers of each sign.
+
+\begin{theorem}[Finite list of rational pairs]\label{thm:jump-rational}
+For a fixed $\psi$, there are finitely many exceptional pairs $(R,L)$ with
+$R>1$ rational and $R^{-1}<L<1$. For arbitrary real bases, the exceptional
+pairs are precisely
+\begin{equation}\label{eq:jump-roots}
+ (R^{1/n},L^{1/n}),\qquad n\ge1,
+\end{equation}
+as $(R,L)$ runs through that finite list. On writing $R=u/v$ in lowest terms,
+one has $2\le u\le\min(M_+,M_-)$. For each such fraction there is an explicit
+finite list of candidates for $L$ determined by the jump values alone.
+\end{theorem}
+
+\begin{proof}
+A nonzero $\nu_j$ in~\eqref{eq:jump-recurrence} forces some $\eta_i\ne0$.
+Since $\eta_i$ has zero mass it has atoms of both signs. The supremum $T_+$
+of positive atom weights over all times is finite and positive. Choose $i,y$
+with $\eta_i\{y\}>T_+/s$. For every $x$ with $ux=y$,
+\begin{equation}\label{eq:jump-grid}
+ v\nu_{i-h}\{x\}=\eta_{i-h}\{vx\}-s\eta_i\{y\}<0.
+\end{equation}
+After translation, the negative knots of $\psi$ therefore contain an entire
+coset of $(1/u)\mathbb Z/\mathbb Z$. Applying the argument to the negatives
+of the measures gives such a coset of positive knots as well. This proves the
+bound on $u$.
+
+Put $\mathcal A=\{0,c_1,\ldots,c_M\}$. By~\eqref{eq:jump-terminal} each
+nonzero weight has a representation $-v\sum_{l=1}^m e_l r^l$ with
+$e_l\in\mathcal A$. Fix one representation for each atom and use the zero
+polynomial elsewhere. At each point the atom equation, divided by its common
+factor, has the form
+\begin{equation}\label{eq:jump-polynomials}
+ c+\sum_{l=1}^m e_l r^l-\sum_{l=1}^m e_l' r^{l-1}=0,
+ \qquad c,e_l,e_l'\in\mathcal A.
+\end{equation}
+At least one polynomial actually used is nonzero. Otherwise these same
+supports and polynomial weights would solve the jump equation at every
+$r\in(v/u,1)$ for the same phase. To see the contradiction, take
+$k_1\ne0$ with $\widehat{\psi''}(k_1)\ne0$, and repeatedly divide $k_1$
+by $R$ while the quotient is integral. This gives $k_1=kR^t$ with $u\nmid k$
+and $v^t\mid k$. For any $j$ the left side of~\eqref{eq:jump-fourier},
+viewed as a power series in $z=\tau^{-1}=r/R$, is analytic on $|z|<1$.
+Its coefficient of $z^t$ is
+$e^{2\pi i k_1\theta_{j-th}}\widehat{\psi''}(k_1)\ne0$. It cannot vanish
+on an interval. Thus the roots in $(v/u,1)$ of the nonzero polynomials
+in~\eqref{eq:jump-polynomials} contain every exceptional $r$. The candidates
+for $L$ are $(v/u)/r$. For jumps rational up to a common factor, each
+exceptional $r$ is algebraic of degree at most $m$.
+
+For an arbitrary exceptional $(b,\lambda)$ take the least $h$ from
+\eqref{eq:jump-parameters}. The equations with indices divisible by $h$
+give a bounded solution for the rational pair $(b^h,\lambda^h)$. Conversely,
+for any $n\ge1$, copy a cancelling sequence for $(R,L)$ onto each of the $n$
+residue classes of times, in its given order. Grouping the two-sided series
+by these residue classes proves cancellation for the pair in~\eqref{eq:jump-roots}.
+This argument also gives~\eqref{eq:jump-roots} with the zero phase prescribed
+throughout.
+\end{proof}
+
+For a fixed number of knots and a fixed allocation of signs, an open dense
+set of knot positions of full Lebesgue measure excludes cancellation for all
+$b,\lambda$ at once. Indeed, the sign condition~\eqref{eq:jump-grid} requires
+two knots to differ by $1/u$ for an integer $2\le u\le M/2$. This gives
+only finitely many proper affine subtori. For the tent, $M_+=M_-=1$, so the
+same argument excludes cancellation for every phase and every base.
+
+\subsection{The zero phase}
+
+For $\theta=0$ the candidates $B_j$ are the same finite set $B$, and
+\eqref{eq:jump-past} gives the same measure $\eta$ at every time. Thus the
+zero phase cancels exactly when
+\begin{equation}\label{eq:jump-zero}
+ \psi''=L_v\eta-\tau L_u\eta,\qquad \operatorname{supp}\eta\subseteq B.
+\end{equation}
+The rows of this finite linear system are indexed by
+$\operatorname{supp}\psi''\cup[u]^{-1}B\cup[v]^{-1}B$. Its matrix $D(\tau)$
+has full column rank $n=|B|$ for $R<\tau<R^2$ by uniqueness of the bounded
+homogeneous solution. The admissible $\tau$ are the common real zeros in this
+interval of the $(n+1)$-minors of the augmented matrix. At least one such
+minor is nonzero as a polynomial, by Theorem~\ref{thm:jump-rational}.
+A solution gives $\psi=\bar\psi+f(v\,\cdot)-\lambda^hf(u\,\cdot)$.
+For $U\in H$, the identity $vU_{j+h}=uU_j$ gives the finite sum
+\begin{equation}\label{eq:jump-compatible}
+ T_{\psi,U}(x)=\frac{\bar\psi}{1-\lambda}
+       +\sum_{j=0}^{h-1}\lambda^j f(vU_j+vb^jx).
+\end{equation}
+
+\begin{proposition}[Number and realization of zero-phase exceptions]\label{prop:jump-realization}
+For fixed $b$ with least rational power $b^h=u/v$, if $k$ distinct amplitudes
+cancel at the zero phase, then
+\begin{equation}\label{eq:jump-count}
+ M\ \ge\ 2(u-v)^k+2v\sum_{j=0}^{k-1}(u-v)^j.
+\end{equation}
+Conversely every finite subset of $(b^{-1},1)$ is exactly the set of
+zero-phase cancelling amplitudes of some nonconstant finite piecewise
+linear profile at this base.
+\end{proposition}
+
+\begin{proof}
+Suppose first that~\eqref{eq:jump-zero} holds and $\eta$ has $t$ atoms.
+Of the $ut$ points in $\operatorname{supp}L_u\eta$, at least $(u-v)t$ are
+outside $\operatorname{supp}L_v\eta$. Inside the latter support consider all
+$v$ preimages of its underlying smallest positive atom of $\eta$, and all
+$v$ preimages of a negative atom of smallest modulus. Cancellation at any
+of these points would require an atom of the same sign and $1/s$ times its
+modulus. Hence $M\ge(u-v)t+2v$. If $\lambda_1$ is one cancelling amplitude,
+the displayed representation of $\psi$ above gives, for any amplitude $\lambda$,
+\begin{equation}\label{eq:jump-factor}
+ F^{\psi}_{0,\lambda}(x)=(1-\lambda_1^h/\lambda^h) F^{f}_{0,\lambda}(vx).
+\end{equation}
+The other exceptional amplitudes persist for $f$, which has $t$ slope jumps.
+Iterate and use that every nonconstant periodic piecewise linear function
+has at least two slope jumps to obtain~\eqref{eq:jump-count}.
+In particular $k\le\lfloor(M-2)/(2v)\rfloor$.
+
+For the converse write $C_N f(x)=f(Nx)$ and take
+$\phi(x)=\operatorname{dist}(x,\mathbb Z)$. Given distinct amplitudes
+$\lambda_1,\ldots,\lambda_k$, put
+$\psi=\prod_{i=1}^k(C_v-\lambda_i^h C_u)\phi$. The dilation operators
+commute, and~\eqref{eq:jump-factor} gives
+\begin{equation}\label{eq:jump-prescribe}
+ F^\psi_{0,\lambda}(x)=
+  \prod_{i=1}^k(1-\lambda_i^h/\lambda^h)F^\phi_{0,\lambda}(v^kx).
+\end{equation}
+The last factor is positive at $x=1/(2v^k)$ because each term is nonnegative
+and the central term is positive. This also proves that $\psi$ is nonconstant.
+\end{proof}
+
+\begin{remark}[Two profiles with different exceptional sets]\label{rem:jump-examples}
+For $1/2<\rho_0<1$, consider $\psi(x)=\phi(x)-\rho_0\phi(2x)$. Its two
+positive jumps are $4\rho_0$ at $1/4,3/4$, and its negative jumps are
+$2-4\rho_0$ at $0$ and $-2-4\rho_0$ at $1/2$. Consequently $u/v=2$ is the
+only rational base to check. At $b=2^{1/h}$ the least rational power is $h$
+by Eisenstein's criterion for $X^h-2$. Of the frequencies $1,2,4,\ldots$
+only $1,2$ occur in $\psi$. At frequency $b^j$ the Fourier criterion thus
+reduces to
+\begin{equation}\label{eq:jump-tent-example}
+ e^{2\pi i\theta_j}=(\rho_0/\lambda^h)e^{4\pi i\theta_{j-h}}.
+\end{equation}
+Its modulus gives $\lambda=\rho_0^{1/h}$ and its argument gives
+$\theta_{j+h}=2\theta_j$ on the circle. Conversely these equations telescope
+the two-sided increment. They give every exceptional pair and every
+cancelling phase for this profile.
+
+Finiteness may fail for $C^1$ profiles. For an integer $b\ge2$ write
+$A(z)=(1-z)^3\sin(\log(1-z))=\sum_{n\ge0}a_nz^n$ in $|z|<1$, taking
+the logarithm real on the positive real axis. The $a_n$ are real and $A'$
+is bounded, since $|\arg(1-z)|<\pi/2$. Parseval's identity on concentric
+circles gives $\sum n^2|a_n|^2<\infty$, hence $\sum|a_n|<\infty$.
+The profile $\sum_{n\ge0}a_n b^{-n}\cos(2\pi b^nx)$ is therefore $C^1$.
+Its only possible nonzero increment frequencies are $\pm b^j$, $j\in\mathbb Z$,
+with coefficient $\lambda^j A((b\lambda)^{-1})/2$ after division by the
+increment factor. In particular every sufficiently large $n$ gives an
+exceptional amplitude $[b(1-e^{-\pi n})]^{-1}$, and these decrease to $1/b$.
+\end{remark}
+
+\begin{corollary}[Atomic and smooth parts]\label{cor:jump-smooth}
+If $\ell$ is finite periodic piecewise linear and $g\in C^2(\mathbb T)$,
+then at any fixed two-sided phase $F_{\ell+g,\theta}\equiv0$ if and only if
+both $F_{\ell,\theta}\equiv0$ and $F_{g,\theta}\equiv0$.
+\end{corollary}
+
+\begin{proof}
+In the absence of rational powers, the Fourier criterion forces $\ell+g$ to
+be constant. Its atomic and absolutely continuous second derivatives are
+mutually singular, so both vanish separately. In the rational-power case,
+the necessity of~\eqref{eq:jump-recurrence} and the series~\eqref{eq:jump-past}
+use only finiteness of the measure $(\ell+g)''$. Taking the atomic part
+commutes with translations, the pushforwards $Q_N$, and the lifts $L_N$,
+since $[N]$ has finite fibers. Taking atomic parts in the jump equation
+therefore gives that equation for $\ell$ at the same phase. Apply
+Proposition~\ref{prop:jump-equation} to $\ell$ and use linearity for $g$.
+The converse follows by addition.
+\end{proof}
+
+\section{Deciding existence and finding a periodic phase}\label{sec:period}
+
+By Theorem~\ref{thm:jump-rational} it suffices to decide existence at a rational
+base $R=u/v>1$ and amplitude $R^{-1}<L<1$. In this section
+$\tau=LR^2$, $s=LR$, $r=s^{-1}$. Fix $M,u,v$ and choose $N,m$ as in
+Lemma~\ref{lem:jump-support} and Proposition~\ref{prop:jump-window}.
+The knots $a_i$ and their jumps $c_i$ are now the input data. Set $c_0=0$.
+
+\begin{theorem}[Finite decision and periodic witness]\label{thm:period-witness}
+Existence of a cancelling phase at $(R,L)$ is equivalent to existence of a
+periodic cancelling phase. There is an effectively computable bound on its
+least possible period depending only on $M,u,v$. For these fixed integers
+there is a computable finite list of systems
+\begin{equation}\label{eq:period-parameter-test}
+ G_i a=t_i\pmod1,\qquad P_i(r)c=0,
+\end{equation}
+where $G_i$ is an integer matrix, $t_i$ a rational vector and $P_i$ a matrix
+of rational polynomials. An admissible input is exceptional if and only if
+it satisfies one of the systems. The coordinates of a periodic witness may
+be taken in the rational span of $1,a_1,\ldots,a_M$ modulo one, using any
+real representatives of the knots.
+\end{theorem}
+
+\subsection{The transition relation}
+
+A state has position coordinates $x\in\mathbb T^N$ and a label that assigns
+to each coordinate $i$ a word $(q_{i,1},\ldots,q_{i,m})$ over
+$\{0,\ldots,M\}$. It represents the signed measure $\sum_i w_i\delta_{x_i}$,
+where
+\begin{equation}\label{eq:period-weight}
+ w_i=-v\sum_{l=1}^m r^l c_{q_{i,l}}.
+\end{equation}
+Unused coordinates have the zero word and any position. Several coordinates
+may coincide. Every solution of the jump equation has such representations
+at all times by Proposition~\ref{prop:jump-window}. Conversely, every
+trajectory of such representations has uniformly bounded total variation.
+
+For successive positions $x,y$ with respective weights $w,w'$, introduce a
+phase $\theta$ and root variables $vX_i=x_i$, $uY_k=y_k$ on $\mathbb T$.
+The next state can follow the first precisely when the signed measure with
+the following positions and coefficients vanishes:
+\begin{equation}\label{eq:period-edge}
+\begin{array}{c|c|c}
+ \text{position}&\text{coefficient}&\text{indices}\\ \hline
+ a_i-\theta&v c_i&1\le i\le M\\
+ X_i+l/v&-w_i&1\le i\le N,\quad 0\le l<v\\
+ Y_k+l/u&s w_k'&1\le k\le N,\quad 0\le l<u.
+\end{array}
+\end{equation}
+Indeed this is $v$ times the jump equation with all its terms on the left.
+Enumerate all partitions of the list. Within each block require equality
+of positions and a zero sum of coefficients. Distinct blocks may occupy
+the same position, since their summed coefficients still vanish. This
+convention eliminates inequalities and preserves the equivalence. A choice
+of the two labels and a partition will be called a transition scheme. Its
+scalar conditions are of the form $P(r)c=0$ by~\eqref{eq:period-weight}
+(after multiplying by $r$ if necessary). Its position and root conditions
+are integer affine equations on a torus, with constants determined by the
+knots and rational numbers.
+
+A consistent integer affine system on a torus defines a coset of a closed
+subgroup. Its connected components are finitely many translates of connected
+subtori. A coordinate projection of the coset is again a closed coset by
+compactness. Smith normal form computes these components and projections,
+and checks consistency by equalities of circle constants. It also checks
+inclusion of finite unions of such translates. In fact, a connected translate
+covered by finitely many translates is contained in one of them: all proper
+intersections have Haar measure zero in the translate being covered. At
+fixed input the transition relation $A$ is consequently a finite union of
+connected translates, with a separate copy of the position torus for each
+label. We retain the full edge relation, including $\theta,X,Y$, whenever a
+phase is to be recovered.
+
+\begin{lemma}[Finite stabilization]\label{lem:period-stable}
+Starting with the entire labelled state space $W_0$, recursively put
+\begin{equation}\label{eq:period-stable}
+ W_{n+1}=\{x:\ (x,y)\in A\ \text{for some }y\in W_n\}.
+\end{equation}
+The decreasing sequence stabilizes after a finite, computable number of
+steps. Its stable value $W$ is nonempty exactly when a cancelling phase exists.
+\end{lemma}
+
+\begin{proof}
+$W_n$ consists of the states admitting a path of length $n$, hence the sets
+decrease. Each is a finite union of connected translates by intersection and
+projection. Such decreasing chains stabilize. To see this, restrict a chain
+to one connected translate $C$ in its initial set. Either $C$ is retained
+forever, or at the first failure of containment the restriction belongs to
+a finite union of translates of strictly smaller dimension. Apply induction
+on the dimension to the restrictions on those translates. Dimension zero is
+the case of a finite set. This proves stabilization, and equality of successive
+sets is an effective stopping test. A bi-infinite trajectory has all its
+states in $W$. Conversely, if $W\ne\varnothing$, every state there has a
+successor in $W$. Construct a forward path, keeping its full edge variables.
+Translating the path farther and farther to the left and extracting a diagonal
+subsequence gives a two-sided path, by compactness and closedness. Its edge
+phases and its state measures satisfy~\eqref{eq:jump-recurrence}, so it cancels.
+\end{proof}
+
+\subsection{Closing a path in the phase coordinates}
+
+A closed cycle of labels alone need not close the torus coordinates. The
+following argument closes the positions in the full transition relation and
+therefore produces a periodic sequence of the phases themselves.
+
+\begin{lemma}[Closing a cycle]\label{lem:period-closing}
+If $W\ne\varnothing$, there is a periodic trajectory whose period does not
+exceed the number of maximal connected translates in a finite decomposition
+of $W$, with labels counted separately.
+\end{lemma}
+
+\begin{proof}
+Use those maximal translates as vertices. For each vertex $C$ one can choose
+a vertex $C'$ and a connected translate in the full edge relation with ends
+in $C,C'$ that projects onto all of $C$. Indeed, these projections cover $C$
+by~\eqref{eq:period-stable}, so one covers it entirely. Following the choices
+yields a cycle $C_0,C_1,\ldots,C_p=C_0$ with $p$ at most the number of
+vertices. Glue the chosen edge translates along the intermediate states,
+leaving the two ends of the cycle free. The resulting space projects onto
+$C_0$ at its initial end, by successive surjectivity. Select a connected
+translate $B$ of this path space still projecting onto $C_0$. Both ends have
+the same label and lie in $C_0$.
+
+We determine the possible differences of the two ends by differentiating the
+position equations. For a finite path of schemes, write $x_{j,i}$ for the
+$i$th state coordinate at time $j$. Within a block in~\eqref{eq:period-edge},
+the velocities to be equated are chosen from
+\begin{equation}\label{eq:period-tangent}
+ -\dot\theta_j,\qquad \dot x_{j,i}/v,\qquad \dot x_{j+1,k}/u.
+\end{equation}
+Put $z_{j,i}=R^{-j}\dot x_{j,i}$. Multiplying all three expressions at edge
+$j$ by $vR^{-j}$ gives plain equalities among normalized state velocities
+and the auxiliary velocity $-vR^{-j}\dot\theta_j$. These are all the tangent
+conditions after eliminating root velocities. A system of equalities among
+variables is described by a partition into groups of equal values. Upon
+projecting to a subset of variables, only equalities within the retained
+groups persist.
+
+To apply this observation to $C_i$, write $W=W_n$ at a stabilization time
+as the projection of all length-$n$ paths. For each sequence of schemes,
+the tangent space of each connected component of its projection is the
+projection of its tangent space. Consequently the tangent space of each
+maximal translate $C_i$ is described by equalities among its coordinates.
+Restricting the edges of the cycle to these $C_i$ merely adds equalities
+at the corresponding levels. Choice of connected components changes only
+discrete data. The normalized tangent space of $B$ is therefore still
+described by equalities among variables as above.
+
+At either end choose one coordinate from each of the $e=\dim C_0$ groups
+of state coordinates. Surjectivity onto the initial end ensures that no group
+of the path equations joins two distinct initial groups. Prescribe arbitrary
+initial velocities $X\in\mathbb R^e$ and set all groups independent of the
+initial end to zero. At the final end the resulting velocities are $R^p JX$,
+where each row of $J$ is zero or has a single entry $1$ and no other nonzero
+entries. All its nonzero eigenvalues are roots of unity: iteration follows a
+map of a finite set of coordinates until it reaches zero or repeats a cycle.
+Since $R^p>1$, $R^pJ-I$ is invertible. It follows that the end-minus-start
+map on $B$ has surjective differential onto the tangent space of $C_0-C_0$.
+Its image is a translate of a connected closed subgroup inside $C_0-C_0$,
+so it equals $C_0-C_0$ and contains zero. For a path mapping to zero, the
+positions and labels agree at both ends. Repeating the full list of states
+and edge phases gives a genuine periodic trajectory.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:period-witness}]
+For fixed input, Lemmas~\ref{lem:period-stable} and~\ref{lem:period-closing}
+give the decision and a search for a witness: enumerate periods up to the
+number of vertices, impose equality of the end coordinates, and solve the
+corresponding full edge equations. To obtain uniformity, consider every
+subset $\Sigma$ of the finite list of formal transition schemes for $M,u,v$.
+For this subset impose all its scalar conditions $P(r)c=0$. Adjoin the knot
+vector $a$ to the state and impose $a'=a$ along each edge. Every geometric
+constant in this enlarged torus is now rational. Compute the stable set
+$W_\Sigma$ of the transitions in $\Sigma$ by Lemma~\ref{lem:period-stable}.
+Its projection to the knot coordinates is a finite union of rational
+translates of subtori, each specified by integer congruences $G_i a=t_i$.
+Combining each translate with the scalar conditions gives
+\eqref{eq:period-parameter-test}. Restrict to distinct knots, nonzero $c_i$,
+$\sum_i c_i=0$, and $v/u<r<1$. An exceptional input occurs in the enumeration
+by taking all the schemes it admits. Conversely, scalar admissibility of every
+scheme in $\Sigma$ suffices for the trajectories produced using this subset.
+
+There are finitely many subsets. The greatest stabilization time is thus a
+computable uniform bound on the length of the finite path test. For a fixed
+knot vector the fiber of a connected translate $C$ in $W_\Sigma$ is either
+empty or a coset of the kernel of the projection of $C-C$ to the knot torus.
+The number of connected components of this kernel is finite and computable
+by Smith normal form. Summing these bounds over the translates gives a bound
+on the number of vertices in any fiber, uniformly in the knots. On that fiber
+the tangent computation of Lemma~\ref{lem:period-closing} applies with the
+knots fixed, so the resulting witness period is uniformly bounded. Taking
+the maximum over $\Sigma$ proves the assertion. Finally, imposing equality of
+the ends of a periodic path adds only integer equations. In Smith coordinates
+one can set the free variables to zero and obtain the remaining ones by
+dividing integer combinations of the constants by nonzero integers. This
+places the phase coordinates in the asserted rational span.
+\end{proof}
+
+For rational parent pairs of a profile of complexity $M$, one may take the
+maximum period bound over $2\le u\le M/2$ and $1\le v<u$ coprime to $u$.
+Thus this bound depends only on $M$. For a real base whose least rational
+power is $b^h=u/v$, repeating the same parent word on each residue class
+modulo $h$ multiplies the period bound by $h$. Rational knots admit a rational
+periodic witness. All statements of effectiveness for algebraic input use
+exactly represented numbers. For arbitrary real knots, jumps and amplitudes,
+the test is finite in a model with exact comparisons of the displayed scalar
+and circle equalities. These bounds imply termination and do not estimate
+practical running time.
+
+\subsection{Unbounded least periods at a fixed parameter pair}
+
+\begin{proposition}\label{prop:period-unbounded}
+Fix $b=2$ and $1/2<\lambda<1$. For every odd prime $p$ there exists a
+finite piecewise linear profile for which the least period among all periodic
+cancelling phases is $\operatorname{ord}_p(2)$. In particular these least
+periods are unbounded as the profile varies.
+\end{proposition}
+
+\begin{proof}
+With $\phi(x)=\operatorname{dist}(x,\mathbb Z)$ define
+\begin{equation}\label{eq:period-example}
+ g(x)=\phi(x)-\frac1p\sum_{a=0}^{p-1}\phi(x+a/p),\qquad
+ \psi(x)=\sum_{l=0}^{p-1}\lambda^l g(2^lx).
+\end{equation}
+The nonzero Fourier coefficients of $g$ occur precisely at odd integers $k$
+with $p\nmid k$. Indeed the average retains the multiples of $p$, and the
+tent has a nonzero coefficient at every odd integer and at no nonzero even
+integer. Write $e(t)=e^{2\pi it}$. At frequency $2^jk$ with $k$ odd, the
+coefficient in the Fourier criterion is
+\begin{equation}\label{eq:period-example-coeff}
+ \lambda^j\widehat g(k)\sum_{l=0}^{p-1}e(k2^l\theta_{j-l}).
+\end{equation}
+This follows by matching each summand of $\psi$ to its unique odd part.
+These are all the frequencies that can occur.
+
+Form the positive measure $\sigma_j=\sum_{l=0}^{p-1}
+\delta_{2^l\theta_{j-l}}$. Cancellation is equivalent to vanishing of its
+Fourier coefficients at all odd $k$ prime to $p$, for all $j$. Under this
+condition $\beta_j=\sigma_j-T_{1/2}\sigma_j$, with $T_t$ denoting
+translation by $t$, has spectrum in $p\mathbb Z$. Hence it is invariant
+under $T_{1/p}$. It is nonzero, since a half-turn invariant measure with
+integral atom weights has even total mass, whereas $\sigma_j$ has mass $p$.
+The positive part $\beta_j^+$ is a nonzero integer-valued atomic measure,
+invariant under $T_{1/p}$ and dominated by $\sigma_j$. It fills one orbit
+of $p$ points with weight at least one at every point, exhausting the mass
+of $\sigma_j$. Thus the $p$ points $2^l\theta_{j-l}$ form a translate of
+the entire subgroup of order $p$ for each $j$. Conversely such a translate
+annihilates all Fourier frequencies not divisible by $p$, which
+proves~\eqref{eq:period-example-coeff} vanishes as required.
+
+It follows in particular that $\delta_j:=\theta_j-2\theta_{j-1}$ belongs to
+$(1/p)\mathbb Z/\mathbb Z$. Denote by $\iota:\mathbb F_p\to\mathbb T$ the
+additive embedding $a\mapsto a/p\bmod1$, and write $\delta_j=\iota(d_j)$.
+Solve $a_j-a_{j-1}=2^{-j}d_j$ in $\mathbb F_p$, starting with $a_0=0$.
+Then $U_j=\theta_j-\iota(2^j a_j)$ satisfies $U_j=2U_{j-1}$. These
+sequences form precisely the group $H$ for base two: on any finite interval
+of coordinates the earliest coordinate determines all later ones, and the
+physical line realizes every value of that earliest coordinate. Subtracting
+$U$ translates each $p$-point configuration by its common value $-U_j$.
+After this subtraction the points are $\iota(2^j a_{j-l})$, so the condition
+is that every $p$ consecutive $a$'s run through $\mathbb F_p$. Comparing two
+successive windows gives $a_{j+p}=a_j$. Conversely every periodically repeated
+permutation of the field gives a cancelling phase. Two permutations give
+the same coset modulo $H$ precisely when they differ by an additive constant,
+since their first differences determine $d_j$. There are exactly $(p-1)!$
+cancelling cosets.
+
+If a cancelling phase, or its coset modulo $H$, has period $n$, then $d_j$
+has period $n$. Write $c_j^*=a_j-a_{j-1}\ne0$. Periodicity of $d_j$ gives
+$c_{j+n}^*=2^{-n}c_j^*$. Iterating $p$ times and using the $p$-periodicity
+of $c_j^*$ yields $2^{np}=1$ in $\mathbb F_p$. Since
+$d=\operatorname{ord}_p(2)$ divides $p-1$, this implies $d\mid n$.
+For $a_j=j\bmod p$ one has $d_j=2^j$, of period exactly $d$. To lift its
+coset to a periodic phase, solve $\theta_j=2\theta_{j-1}+\delta_j$ around
+one period. The sole closing equation has the form $(2^d-1)\theta_0=t$
+on $\mathbb T$ and has a solution. The resulting phase has least period $d$.
+For any fixed $K$, primes with $d\le K$ divide the nonzero integer
+$\prod_{i=1}^{K}(2^i-1)$, proving unboundedness.
+\end{proof}
+
+In this example every coset has least period $d$ or $pd$. Indeed $pd$ is a
+period of $d_j=2^j(a_j-a_{j-1})$. Period $d$ occurs precisely for the $p-1$
+cosets with $a_j=cj+t$, $c\ne0$, since invariance of $a_j-a_{j-1}$ under
+translation by $d$ makes it constant on $\mathbb F_p$. For $p=3$, for
+example, $\theta_{2j}=1/9$ and $\theta_{2j+1}=-1/9$ give a cancelling phase
+of period two, and no constant phase cancels.
+
+\section{The phase spectrum of a polygonal profile}\label{sec:spectrum}
+
+Fix $b>1$, $b^{-1}<\lambda<1$, and a nonconstant continuous
+$1$-periodic function $\psi$ with finitely many affine pieces per period.
+Write $\alpha=-\log_b\lambda$, $D=2-\alpha$, and
+$\Gamma_J(f)=\{(x,f(x)):x\in J\}$ for an interval $J$.
+A two-sided phase $v\in(\mathbb R/\mathbb Z)^{\mathbb Z}$ is
+\emph{cancelling} if its two-sided increment $F_v$ vanishes identically.
+The one-sided sum $T_v$ uses the coordinates $v_n$ with $n\ge0$.
+
+\begin{theorem}[Phase spectrum]\label{thm:phase-spectrum}
+On every interval $J$ of positive length the set of numbers
+$\dim_H\Gamma_J(T_v)$, as the one-sided phase $v$ varies, is
+\[
+ \begin{cases}
+ \{D\}, & \text{if no two-sided phase is cancelling},\\
+ [1,D], & \text{if a two-sided cancelling phase exists}.
+ \end{cases}
+\]
+In the second case, for any $d\in[1,D]$ and any prescribed finite
+set of phase coordinates, there is one extension for which
+$\dim_H\Gamma_J(T_v)=d$ simultaneously on all such $J$.
+\end{theorem}
+
+\begin{proof}
+Projection onto the first coordinate gives the lower bound $1$.
+For $0<|h|\le1$, split the defining sum at
+$n=\lfloor\log_b(1/|h|)\rfloor$. The low-frequency increment is bounded
+by $\operatorname{Lip}(\psi)|h|\sum_{j=0}^n(b\lambda)^j$ and the
+remainder by $2\|\psi\|_\infty\sum_{j>n}\lambda^j$. Both are
+$O(|h|^\alpha)$ uniformly in $v$. Covering over horizontal intervals
+of length $r$ therefore gives an upper box dimension of at most $D$
+on bounded intervals. Countable stability gives the same Hausdorff
+bound on unbounded intervals. When there is no cancelling phase, Corollary~\ref{cor:prescribed-graph} applied to the entire phase space
+gives equality for every $v$.
+
+Now fix a cancelling phase $v^*$. Its one-sided sum is Lipschitz.
+Indeed, up to an additive constant it is the negative of the
+negative-index part of $F_{v^*}$, whose Lipschitz constants sum to
+$\operatorname{Lip}(\psi)\sum_{j<0}(b\lambda)^j$.
+Choose $a\in\mathbb R/\mathbb Z$ which is not a period of $\psi$.
+The polygonal function $q(t)=\psi(t+a)-\psi(t)$ has mean zero and
+is nonzero, so there is a closed interval of positive length where
+$q$ is affine with positive slope: periodicity gives zero mean slope and nonconstancy gives both signs. Given increasing positive integers
+$n_k$, change $v^*_{n_k}$ to $v^*_{n_k}+a$. The change in the sum is
+exactly
+\[
+  Q(x)=\sum_{k\ge1} b^{-\alpha n_k}
+                 q(b^{n_k}x+v^*_{n_k}).
+\]
+Adding $T_{v^*}$ to $Q$ is a bi-Lipschitz shear of their graphs.
+Any further finite change needed to meet the prescribed coordinates
+also adds a Lipschitz function.
+
+Take $n_{k+1}-n_k\to\infty$ and let
+$R=\limsup_k n_{k+1}/n_k\in[1,\infty]$. The frequencies $B_k=b^{n_k}$
+satisfy $B_{k+1}/B_k\to\infty$, the amplitudes are $B_k^{-\alpha}$,
+and $\limsup_k\log B_{k+1}/\log B_k=R$.
+The positive lower bound on $q'$ on one affine interval is the monotonicity
+hypothesis in Bara\'nski's theorem. Its phases may vary arbitrarily.
+Corollary~7 of \cite{Baranski} thus gives, on every bounded interval
+$J$ of positive length,
+\begin{equation}\label{eq:spectrum-sparse}
+ \dim_H\Gamma_J(Q)=\underline{\dim}_B\Gamma_J(Q)
+ =1+\frac{1-\alpha}{1-\alpha+\alpha R},
+ \qquad \overline{\dim}_B\Gamma_J(Q)=D ,
+\end{equation}
+where the fraction is zero at $R=\infty$.
+For clarity, the upper coverings in that proof apply on any bounded
+interval. For the lower bounds, take the initial interval in the nested
+construction of \cite[Lemmas~16--17 and the proof of Corollary~7]{Baranski}
+inside $J$. Indeed, after deleting finitely many frequencies, a complete
+translate of the scaled monotonicity interval lies in the interior of
+$J$, since its translates are $B_k^{-1}$ apart. All subsequent
+descendants lie in this interval. The deleted prefix gives another
+Lipschitz shear. This argument applies to each $J$ with the same phase.
+
+The expression for the Hausdorff dimension in \eqref{eq:spectrum-sparse}
+decreases continuously
+from $D$ to $1$ as $R$ runs from $1$ to $\infty$. The choices
+$n_k=k^2$, $n_k=\lfloor R^k\rfloor$ for $1<R<\infty$, and $n_k=k!$
+realize the two endpoints and the intervening values in the indicated
+order. Initial repetitions can be discarded. The conclusion on
+unbounded intervals follows by countable stability.
+\end{proof}
+
+\begin{corollary}[Empirical phase laws]\label{cor:spectrum-laws}
+The phase realizing $d$ in the second case can be chosen to preserve
+the empirical shift laws of any given cancelling phase $v^*$.
+More precisely, extend the new phase to the negative indices by the
+past of $v^*$. Along any sequence of integer intervals of lengths tending
+to infinity, the empirical shift measures of the two phases have
+the same subsequential limits, with matching subsequences. The same
+holds after adding a common physical translation $h(x)$ to both phases,
+uniformly in $x$ for each continuous test function.
+\end{corollary}
+\begin{proof}
+The indices $A=\{n_k\}$ have upper Banach density zero:
+$\sup_{m\in\mathbb Z}|A\cap[m,m+N)|/N\to0$. In fact, after a finite
+prefix successive indices are at least $M$ apart, for each fixed $M$.
+Finite changes preserve this estimate. A continuous test depending
+only on coordinates in a finite set $P$ takes the same values along
+the two orbits except at times in a finite union of translates of the
+changed indices, namely $\bigcup_{p\in P}(A-p)$ up to a finite set.
+Its mean difference tends to zero uniformly in the initial time and
+in $x$, since the same coordinates agree after the common translation.
+Uniform approximation by functions of finitely many coordinates proves
+the assertion for all continuous tests.
+\end{proof}
+
+\appendix
+\section{A dyadic example with sparse phase changes}\label{app:sparse}
+
+Let $g(x)=\operatorname{dist}(x,\mathbb Z)$ and fix $1/2<\lambda<1$.
+Set $\alpha=-\log_2\lambda$ and $\psi(x)=g(x)-\lambda g(2x)$.
+For $A\subset\mathbb N_0$ let $v_n=\tfrac12\mathbf1_A(n)$ and put
+$f_A(x)=\sum_{n\in A}\lambda^n g(2^nx)$. Since
+$g(t+1/2)=1/2-g(t)$ and $2v_n\in\mathbb Z$, summation gives
+\begin{equation}\label{eq:sparse-telescope}
+ T_v(x)=g(x)+\tfrac12\sum_{n\in A}\lambda^n-2 f_A(x).
+\end{equation}
+The corresponding change of graphs is bi-Lipschitz.
+
+\begin{proposition}\label{prop:dyadic-sparse}
+Suppose $A=\{n_1<n_2<\cdots\}$ is infinite and set
+\[
+ R=\limsup_{k\to\infty,\ n_k>0}\frac{n_{k+1}}{n_k},\qquad
+ d=1+\frac{1-\alpha}{1-\alpha+\alpha R},
+\]
+with $d=1$ for $R=\infty$. On every bounded interval $J$ of positive
+length,
+\[
+ \underline{\dim}_B\Gamma_J(f_A)=d,\qquad
+ \overline{\dim}_B\Gamma_J(f_A)=2-\alpha .
+\]
+If $|A\cap[0,m]|=o(m)$, or if $R=\infty$, then
+$\dim_H\Gamma_J(f_A)=d$ as well. If $A$ is finite, all three
+dimensions are $1$.
+\end{proposition}
+
+\begin{proof}
+First work on $[0,1]$. At mesh size $r=2^{-m}$ write
+$p=\max(A\cap[0,m))$ and $q=\min(A\cap[m,\infty))$, which exist
+for all large $m$. On each dyadic interval $I$ of length $r$
+the sum over $n<m$ is affine with slope
+$L_I=\sum_{n\in A,\ n<m}(2\lambda)^n\varepsilon_{n,I}$.
+Under uniform choice of $I$, the signs are independent and symmetric,
+since the sign at $n$ is determined by the $(n+1)$st binary digit.
+Averaging over the last sign gives $\mathbb E|L_I|\ge(2\lambda)^p$
+by $|u+v|+|u-v|\ge2|v|$. Summing the geometric series gives a
+matching upper bound up to a constant depending on $\lambda$.
+
+The remaining tail is nonnegative, vanishes at both endpoints of $I$,
+and has supremum at most $C\lambda^q$. At the midpoint of any
+dyadic interval of length $2^{-q}$ in $I$ it is at least
+$\lambda^q/2$. The affine prefix is the chord of the full function.
+Its endpoint values and every value of its chord belong to the
+interval spanned by the graph heights on $I$. Thus the oscillation
+on $I$ is at least both $r|L_I|$ and $\lambda^q/2$.
+Consequently the mean oscillation over the columns is comparable to
+\[
+ W_m=\max\{r(2\lambda)^p,\lambda^q\}.
+\]
+Continuity makes the vertical range in each column an interval.
+The number $N_r$ of mesh squares meeting the graph therefore satisfies
+$N_r\asymp r^{-1}(1+W_m/r)\asymp W_m/r^2$.
+For $n_k<m\le n_{k+1}$ this yields
+\begin{equation}\label{eq:sparse-count}
+ \frac{\log_2 N_r}{m}
+ =1+\max\left\{\frac{(1-\alpha)n_k}{m},
+                   1-\frac{\alpha n_{k+1}}m\right\}+O(m^{-1}).
+\end{equation}
+The first term decreases and the second increases. They are equal
+at $m_*=(1-\alpha)n_k+\alpha n_{k+1}$. Taking
+$m=\lceil m_*\rceil$ alters the maximum by $O(1/m_*)$, since
+$n_{k+1}/m_*\le1/\alpha$. Its minimum before rounding is
+$(1-\alpha)/(1-\alpha+\alpha n_{k+1}/n_k)$.
+The maximum is at most $1-\alpha$ and equals it at $m=n_{k+1}$.
+This proves both box formulas. For $R=\infty$, horizontal projection
+and the lower box bound already give Hausdorff dimension $1$.
+
+It remains to prove the Hausdorff lower bound at zero density.
+In the binary expansion $x=\sum_{j\ge1}2^{-j}\xi_j$, fix
+$\xi_{n+1}=0$ for $n\in A$ and give the other digits independent
+fair values. The dyadic endpoints have probability zero, since
+there are infinitely many free digits. Let $\sigma$ be the law of
+$(x,f_A(x))$. Each active tent is on its increasing branch, and hence
+\[
+ f_A(x)=\sum_{j\ge1}w_j\xi_j,\qquad
+ w_j=2^{-j}\sum_{n\in A,\,n<j}(2\lambda)^n .
+\]
+Here $w_{j+1}\ge w_j/2$, with equality for $j\notin A$, and
+$w_j\le C2^{-\alpha j}$. Let $M=\max_{j>m}w_j$. We have
+$M\asymp W_m$: $j=m+1$ and $j=q+1$ give the lower bounds;
+for $m<j\le q$ use the prefix ending at $p$, and for $j>q$
+use $w_j\le C2^{-\alpha j}$. This maximum is taken over all
+weights, including weights of frozen digits.
+
+Let $t=\lfloor\log_2(M/r)\rfloor$, which tends to infinity since
+$M/r\gtrsim(2\lambda)^p$. For $s=0,\ldots,t$, let $j_s$ be the
+last $j>m$ with $w_j\ge M2^{-s}$. The one-step lower bound and
+the definition of the last index give
+\[
+ M2^{-s}\le w_{j_s}<2M2^{-s},\qquad j_{s+1}>j_s,\qquad
+ j_s\le (m+\log_2 C)/\alpha .
+\]
+Indeed $M2^{-t}\ge r$ and $w_j\le C2^{-\alpha j}$.
+Write $D_m=|A\cap[0,(m+\log_2 C)/\alpha+2]|=o(m)$.
+At most $D_m$ selected digits are frozen. Moreover, every adjacent
+pair of levels with $j_{s+1}\ne j_s+1$ or
+$w_{j_{s+1}}\ne w_{j_s}/2$ uses an index of $A$ in
+$[j_s,j_{s+1})$. Without such an index the weights halve at each step,
+and the second halving already falls below $M2^{-s-1}$. The intervals
+so charged are disjoint. The remaining free levels can therefore
+be partitioned into $O(D_m+1)$ runs of consecutive levels whose
+successive weights halve exactly.
+
+Delete the first two levels of each run, or the whole run if it has
+length at most two. There remain $t+1-O(D_m+1)$ free digits. Their
+subset sums are $r/2$-separated. Indeed, take the first run where
+two choices differ and denote its last level by $u$. Within that
+run the contributions differ by at least $w_{j_u}\ge M2^{-u}$,
+since these finite binary words give distinct integer multiples
+of the smallest weight. Every later retained level is at least $u+3$,
+so the magnitude of the total subsequent difference is at most
+$\sum_{s\ge u+3}2M2^{-s}=M2^{-u}/2$. This proves separation because
+$M2^{-u}\ge r$. Conditional on all other digits, a vertical interval
+of length $2r$ has probability at most
+$C2^{-t+O(D_m+1)}\le 2^{o(m)}r/M$. The bound is uniform over all
+prefixes of length $m$.
+
+Each prefix has probability at most $2^{-m+o(m)}$. A ball of radius
+$r$ meets at most four horizontal dyadic columns, so uniformly in
+its centre $z$,
+\[
+ \sigma(B(z,r))\le 2^{o(m)}r^2/W_m.
+\]
+By \eqref{eq:sparse-count}, $\liminf_m\log_2(W_m/r^2)/m=d$.
+For each $s<d$ this gives $\sigma(B(z,r))\le C_s r^s$, first at
+dyadic radii and then at all radii. The mass distribution principle
+gives the claimed Hausdorff lower bound.
+
+To localize, write $x=2^{-\ell}(a+t)$, $a\in\mathbb Z$,
+$0\le t\le1$. The sum through $n<\ell$ is affine on this dyadic
+interval, and the rest equals $\lambda^\ell f_{A'}(t)$ for
+$A'=(A\cap[\ell,\infty))-\ell$. Removing and translating a finite
+prefix preserves the limiting ratio and the zero-density hypothesis.
+Every open interval contains such a dyadic interval, and periodicity
+supplies the matching upper bounds on bounded intervals. Countable
+stability gives the same Hausdorff dimension on unbounded intervals.
+For finite $A$ the sum is Lipschitz.
+\end{proof}
+
+\subsection{Groups of nearby changes and phase statistics}
+
+If $n_{k+1}-n_k\to\infty$, \eqref{eq:spectrum-sparse} already gives
+the Hausdorff formula by Bara\'nski's theorem \cite{Baranski}. For an
+example with growing groups of adjacent active indices, take
+\[
+ A=\bigcup_{k\ge2}\{2^k,2^k+1,\ldots,2^k+k\}.
+\]
+Here $|A\cap[0,m]|=O((\log m)^2)$ and $R=2$. At
+$\lambda=2^{-1/2}$ the Hausdorff dimension is $4/3$ and the upper box
+dimension is $3/2$. For pairs $\{2^k,2^k+1\}$ the same values also
+follow by grouping each pair into one profile
+$g(t)+\lambda g(2t)$, which increases on $[0,1/4]$.
+
+When the gaps in $A$ are bounded, the Hausdorff dimension is $2-\alpha$.
+Extend the active positions to a two-sided set with bounded gaps.
+For any two-sided binary phase $v$, the positive- and negative-index
+parts telescope in the increment, giving
+\[
+ F_v(t)=-2\sum_{j:\,v_j=1/2}\lambda^j g(2^jt).
+\]
+The negative boundary term vanishes since
+$\lambda^j g(2^jt)\le(b\lambda)^j|t|$ for $j<0$ and $b=2$.
+All summands have the same sign and each active index contributes
+strictly at some $t$. Every phase in the shift-orbit closure still
+has an active index, by the gap bound. Adding the compact group $H$
+to that closure preserves nonvanishing by the increment cocycle.
+Corollary~\ref{cor:prescribed-graph} applies on the resulting compact
+invariant family. For a general $A$ outside the proved cases,
+Proposition~\ref{prop:dyadic-sparse} gives both box dimensions and
+the upper bound $d$ for Hausdorff dimension.
+
+The sets $A$ with $n_k=k^2$, $n_k=\lfloor R^k\rfloor$ ($1<R<\infty$),
+and $n_k=k!$ give all dimensions in $[1,2-\alpha]$.
+With zero past, every one of these phases has just one invariant
+probability on its shift-orbit closure, the point mass on the zero
+phase. Indeed the number of active indices in any block of length
+$N$ is uniformly $o(N)$ and this same bound holds on the closure.
+Integrating the block count against an invariant probability shows
+that the probability of an active coordinate is zero. Its countably
+many translates are therefore almost surely zero.
+
+Every binary cylinder contains examples of every dimension in that
+interval, since a finite change adds a Lipschitz function.
+Consequently the oscillation of $v\mapsto\dim_H\Gamma_{[0,1]}(T_v)$
+at every point of the binary phase space is $1-\alpha$.
+With a zero prefix of length $N$, equation~\eqref{eq:sparse-telescope}
+even gives $\|T_v-g\|_\infty\le C\lambda^N$.
+For a Baire-generic binary phase the Hausdorff and lower box dimensions
+are $1$, and the upper box dimension is $2-\alpha$. Indeed, for each
+integer $h\ge2$, phases containing consecutive active indices $p,q$
+with $p\ge h$ and $q>hp$ form an open dense set. One can extend any
+prefix by a block exhibiting this condition. The intersection of these
+sets has $R=\infty$, so Proposition~\ref{prop:dyadic-sparse} applies.
+
+\subsection{A graph whose length lift has smaller Hausdorff dimension}
+
+Let $\varphi=(1+\sqrt5)/2$, $\lambda=\varphi/2$, $n_k=4^k$ for
+$k\ge1$, and $A=\bigcup_{k\ge1}\{n_k,n_k+1,n_k+2\}$. This set has
+zero density and $R=4$, so
+\[
+ \dim_H\Gamma_{[0,1]}(f_A)
+ =1+\frac{1-\alpha}{1-\alpha+4\alpha}>1.
+\]
+Nevertheless the image $\sigma$ of ordinary length on $[0,1]$ under
+$x\mapsto(x,f_A(x))$ has lower local dimension $1$ almost everywhere.
+In particular its upper Hausdorff dimension, the infimum of the
+dimensions of its Borel sets of full measure, is $1$.
+
+To see this, the slope contributed by the $k$th triple at a point
+with fair binary digits is
+$\varphi^{n_k}(\varepsilon_0+\varphi\varepsilon_1
++\varphi^2\varepsilon_2)$ with three independent fair signs.
+The signs for disjoint triples are independent. Since
+$\varphi^2=1+\varphi$, two of the eight sign words give zero.
+For each fixed $L$ an independent sequence of disjoint groups of
+$L$ triples thus contains infinitely many groups with all slopes zero,
+almost surely. On the countable intersection of these events, choose
+increasing $L$ and arbitrarily large $k>L$ such that triples
+$k-L+1,\ldots,k$ have zero slope at $x$. Put
+$p=n_{k-L}$, $q=n_{k+1}$ and $r=\lambda^q$. The slope of the whole
+prefix before $q$ is then at most $C\varphi^{p+2}$ in absolute value.
+Take the dyadic interval containing $x$ of length comparable to
+$r\varphi^{-p}$. Its generation exceeds $n_k+3$ for all large $k$:
+$-\log_2 r=4\alpha n_k$ and $4\alpha>1$ follows from
+$\varphi^4=3\varphi+2<8$. All prefix terms are affine on this interval,
+whose prefix oscillation is therefore $O(r)$. The rest has norm $O(r)$.
+The graph over this interval lies in $B((x,f_A(x)),C'r)$, giving
+this ball mass at least $c r\varphi^{-p}$. Since
+$p/q=4^{-L-1}\to0$, its lower local dimension is at most $1$.
+The bound $\sigma(B(z,r))\le2r$ gives the reverse inequality.
+The characterization of upper Hausdorff dimension of a measure as
+the essential supremum of its lower local dimension yields the claim.
+The bi-Lipschitz map in \eqref{eq:sparse-telescope} carries it over to
+the original graph.
+
+\subsection{Which dimensions have computable phases?}
+
+A binary phase is \emph{computable} if its active set is decidable.
+Write $0'$ for the halting problem and $0''$ for the halting problem
+relative to $0'$. A real $d$ is \emph{left computably enumerable
+relative to $0'$} if its lower rational cut $\{q\in\mathbb Q:q<d\}$
+is computably enumerable with oracle $0'$; this is also called a
+$\Sigma^0_2$ lower cut.
+
+\begin{proposition}\label{prop:computable-sparse}
+For $b=2$, $\lambda=2^{-1/2}$ and the polygonal profile of
+\eqref{eq:sparse-telescope}, the Hausdorff dimensions achieved on
+$[0,1]$ by computable binary phases are precisely the reals in
+$[1,3/2]$ with a $\Sigma^0_2$ lower cut. Each can be achieved by
+a computable sequence with $n_{k+1}-n_k\to\infty$, simultaneously
+on every nondegenerate interval.
+\end{proposition}
+\begin{proof}
+A computable phase gives a computable continuous function on $[0,1]$:
+finite sums are computable and there is an effective uniform geometric
+tail bound. Its graph $K$ is computably compact (for example as the
+computable continuous image of $[0,1]$). For rational $s>0$ the condition
+$\mathcal H^s(K)=0$ holds exactly when for each $m$ there is a finite
+cover by rational open balls of diameter less than $2^{-m}$ whose
+sum of $s$th powers of diameters is less than $2^{-m}$. Compactness
+makes the open cover finite, and passing to rational balls increases
+diameters by at most a fixed factor before an arbitrarily small
+enlargement. For each proposed cover, coverage of a computably
+compact set and the strict inequalities are semidecidable. Hence
+$\mathcal H^s(K)>0$ is a $\Sigma^0_2$ predicate. For $q\ge0$,
+\[
+ q<\dim_H K\quad\Longleftrightarrow\quad
+ \exists s\in\mathbb Q,\ s>q,\quad \mathcal H^s(K)>0 .
+\]
+The additional existential quantifier preserves this complexity.
+Negative rationals automatically belong to the cut.
+
+Conversely, by \cite[Theorem~5.1]{DJS}, a real in $[0,1]$ with a
+$\Sigma^0_2$ lower cut is the lower limit of a computable sequence
+of rationals. Scaling and clipping give computable rational numbers
+$t_k\in[1+1/(k+3),3/2]$ with $\liminf t_k=d$.
+For $R(t)=(t-1)^{-1}-1$, set $n_1=1$ and
+\[
+ n_{k+1}=\max\{n_k+k,\,\lceil n_kR(t_k)\rceil\}.
+\]
+Then $n_k\gtrsim k^2$ and
+$0\le n_{k+1}/n_k-R(t_k)\le(k+1)/n_k\to0$. Since $R$ decreases
+continuously to $1$ at $3/2$ and tends to infinity at $1$,
+$\limsup n_{k+1}/n_k=R(d)$, with the infinite value allowed.
+The increasing unbounded computable sequence has decidable range.
+Equation~\eqref{eq:spectrum-sparse} gives
+$1+1/(1+R(d))=d$ on every interval.
+\end{proof}
+
+For example, consider
+$d=1+\sum_{j\in0''}2\cdot4^{-(j+2)}$. Enumeration of $0''$ using
+$0'$ enumerates $d$ from below. Conversely, successive approximations
+to $d$ decide membership in $0''$ one index at a time: after removal
+of earlier digits the two possible current digits differ by more than
+the entire remaining tail. An oracle for $0''$ also computes arbitrarily
+accurate approximations to the series. Proposition~\ref{prop:computable-sparse}
+therefore gives a computable graph whose Hausdorff dimension has
+Turing degree $0''$.
+
+\begin{corollary}\label{cor:computable-general}
+Suppose $b,\lambda$ and the finite list of knots and slope jumps of
+a nonconstant polygonal profile are computable, and normalize
+$\psi(0)=0$. If no phase cancels, the Hausdorff dimension is the
+computable constant $D=2-\alpha$. If a phase cancels, the set of
+dimensions achieved by computable phases is precisely the set of
+reals in $[1,D]$ that are left computably enumerable relative to $0'$.
+\end{corollary}
+\begin{proof}
+The first assertion follows from Theorem~\ref{thm:phase-spectrum}.
+In the second case Theorem~\ref{thm:period-witness} gives a
+computable cancelling background $v^*$ for these fixed data.
+Indeed, fix a witness period, the finite labels and collision
+partitions in its torus equations, and integer lifts of those equations
+at a solution. The remaining positional equations have an integer
+matrix and computable right-hand side; Gaussian elimination gives
+a particular computable solution and a rational basis for its
+homogeneous solutions. If distinct positions must remain distinct,
+choose rational free variables close enough to the original ones
+to preserve the finitely many strict separations. The combinatorial
+choices and lifts can be fixed nonuniformly for each profile.
+Interleaving residue classes lifts a witness at $(b^h,\lambda^h)$
+to the given parameters. This is an existence argument for computable
+coordinates, independent of any algorithm for finding those choices
+from arbitrary computable reals.
+
+Choose a rational $a$ outside the period group of $\psi$.
+For an admissible $d$, the real $(d-1)/(D-1)$ also has a
+$\Sigma^0_2$ lower cut, since $D-1$ is positive and computable.
+As above, choose computable rationals
+$u_k\in[1/(k+3),1]$ having this lower limit.
+The ratio needed for the dimension $1+(D-1)u_k$ in
+\eqref{eq:spectrum-sparse} is
+$R_k=1+(1-u_k)/(\alpha u_k)$. Starting with $n_1=1$, compute a
+rational $w_k$ within $1/2$ of $R_kn_k$ and set
+$n_{k+1}=\max(n_k+k,\lfloor w_k\rfloor+1)$.
+The difference $|n_{k+1}/n_k-R_k|$ is at most $(k+2)/n_k\to0$.
+Changing $v^*_{n_k}$ to $v^*_{n_k}+a$ produces a computable phase,
+and \eqref{eq:spectrum-sparse} gives the required dimension,
+including the endpoint obtained from an infinite limiting ratio.
+The compact-graph argument in Proposition~\ref{prop:computable-sparse}
+gives the converse for every computable phase.
+\end{proof}
+
+\section{Profiles with finite Fourier support}\label{app:fourier}
+
+Let \(f(x)=\sum_{k=-N}^{N}c_k e^{2\pi i kx}\) be a nonconstant real
+trigonometric polynomial, so that \(c_{-k}=\overline{c_k}\), and put
+\(S=\{k>0:c_k\ne0\}\). Call a pair \((b,\lambda)\), with \(b>1\) and
+\(b^{-1}<\lambda<1\), exceptional for \(f\) if a sequence
+\(\theta\in(\mathbb R/\mathbb Z)^{\mathbb Z}\) satisfies
+\[
+ B_\theta(x)=\sum_{j\in\mathbb Z}\lambda^j
+       \bigl(f(\theta_j+b^jx)-f(\theta_j)\bigr)=0
+       \qquad(x\in\mathbb R).
+\]
+The series converges locally uniformly by boundedness and Lipschitz
+continuity of \(f\).
+
+\begin{theorem}\label{thm:finite-fourier}
+The set \(E_f\) of exceptional pairs \((R,L)\) with rational \(R\) is finite.
+The exceptional pairs with real base are precisely
+\[
+ (b,\lambda)=(R^{1/n},L^{1/n}),\qquad (R,L)\in E_f,\quad n\ge1.
+\]
+Each \(L\) in \(E_f\) is algebraic over the field generated over \(\mathbb Q\)
+by the real and imaginary parts of the Fourier coefficients.
+If these parts are algebraic, \(E_f\) can be computed exactly.
+An effectively computable function of \(S\) alone bounds \(\#E_f\).
+\end{theorem}
+
+\begin{proof}
+For fixed \(h\) the Fourier expansion of
+\(B_\theta(x+h)-B_\theta(x)\) converges absolutely and uniformly in \(x\).
+The contributions at level \(j\) are bounded in sum by \(C\lambda^j\)
+for \(j\ge0\) and by \(C|h|(b\lambda)^j\) for \(j<0\).
+Averaging against \(e^{-2\pi i\xi x}\) on \([-T,T]\) and letting
+\(T\to\infty\) extracts the coefficient at \(\xi\).
+For each nonzero frequency choose \(h\) with \(e^{2\pi i\xi h}\ne1\).
+Cancellation is thus equivalent to the vanishing, at every frequency,
+of the sum of the contributions with that frequency, after removal of
+the common factor \(e^{2\pi i\xi h}-1\). Indeed, vanishing of the grouped
+coefficients makes every increment zero, and \(B_\theta(0)=0\).
+
+A collision \(kb^j=k'b^{j'}\) with \(j\ne j'\) forces
+\(b^h\in\mathbb Q\) for some integer \(h\ge1\). Without such a
+collision cancellation is impossible. Take the least such \(h\). The subgroup
+\(\{n\in\mathbb Z:b^n\in\mathbb Q\}\) equals \(h\mathbb Z\), so all
+collisions occur within residue classes of \(j\) modulo \(h\).
+Each phase subsequence \((\theta_{r+hj})_j\) therefore cancels at
+\((R,L)=(b^h,\lambda^h)\). Conversely, given a cancelling sequence
+\(\phi\) at \((R,L)=(b^n,\lambda^n)\), put
+\(\theta_{r+nj}=\phi_j\) for \(0\le r<n\). The part of \(B_\theta(x)\)
+in class \(r\) is \(\lambda^r B_\phi(b^r x)\), evaluated for the pair
+\((R,L)\), and hence vanishes.
+
+Now write \(R=u/v>1\) in lowest terms. Partition \(S\) by the relation
+\(k'/k\in R^{\mathbb Z}\). In each class let \(m\) be its least member,
+\(I_m=\{t\ge0:m_t=mR^t\in S\}\), with \(t\) integral, and
+\(p_m=\max I_m\). With \(z_j=e^{2\pi i\theta_j}\), the equations at
+frequencies \(\sigma mR^j\) read
+\begin{equation}\label{eq:finite-fourier-cancel}
+ \sum_{t\in I_m}L^{-t}c_{\sigma m_t}z_{j-t}^{\sigma m_t}=0
+ \qquad(j\in\mathbb Z,\ \sigma=\pm1).
+\end{equation}
+They must hold for every class. A singleton class precludes
+cancellation. Thus any candidate \(R\) satisfies \(R^t=k'/k=A/B\)
+for some \(k<k'\) in \(S\) and some \(t\ge1\), where \(A/B\) is in
+lowest terms. Then \(u^t=A\), \(v^t=B\), and \(t\le\log_2 A\).
+This gives a finite enumeration of the candidate bases from \(S\).
+
+Fix one candidate with all \(p_m\ge1\), and put \(d=\max_m p_m\).
+Allow \(L,z_j\) to range in \(\mathbb C^\times\), retaining both signs in
+\eqref{eq:finite-fourier-cancel}. A state
+\((L,z_{j-d},\ldots,z_{j-1})\) belongs to the torus
+\(T=(\mathbb C^\times)^{d+1}\). An edge appends \(z_j\), subject to
+\eqref{eq:finite-fourier-cancel}, and shifts the window by one.
+Its initial and terminal projections \(\pi_-,\pi_+\colon A\to T\) from
+the closed edge set \(A\subset(\mathbb C^\times)^{d+2}\) are finite.
+Indeed, isolating the \(t=0\) term gives monic equations for both
+\(z_j\) and \(z_j^{-1}\) over the initial coordinates. For the terminal
+projection use a class with \(p_m=d\) and isolate the \(t=d\) term.
+Its coefficient \(L^{-d}c_{\sigma m_d}\) is a unit. Thus both maps
+send closed sets to closed sets.
+
+Starting with \(F_0=P_0=T\), form the decreasing closed sets
+\[
+ F_{q+1}=\pi_-(\pi_+^{-1}F_q),\qquad
+ P_{q+1}=\pi_+(\pi_-^{-1}P_q).
+\]
+Noetherianity gives stable values \(F\) and \(P\). Every state of \(F\)
+has a successor in \(F\), and every state of \(P\) has a predecessor in
+\(P\). Conversely an infinite extension in either direction survives
+every finite step in that direction. Hence \(Z=F\cap P\) consists
+exactly of the states on two-sided solutions, since the two extensions
+agree on their common window. By Chevalley's theorem \cite{Stacks},
+the projection \(\Sigma_R\) of \(Z\) onto the \(L\)-coordinate is
+constructible in \(\mathbb C^\times\). It is therefore finite or cofinite.
+
+To rule out cofiniteness, choose one class and write \(p=p_m\). For all
+sufficiently small \(0<|L|\), we have
+\[
+ A_L=\sum_{\substack{t\in I_m\\t<p}}|c_{m_t}|\,|L|^{p-t}
+       <|c_{m_p}|,\qquad \eta=\log(|c_{m_p}|/A_L)>0.
+\]
+On a two-sided complex solution put \(s_i=R^{-i}\log|z_i|\).
+Since \(m_t\log|z_{j-t}|=mR^j s_{j-t}\), isolating the last term of
+\eqref{eq:finite-fourier-cancel} and using \(|c_{-k}|=|c_k|\) gives
+\[
+ |c_{m_p}|e^{\sigma mR^j s_{j-p}}\le
+ A_L\max_{t\in I_m,\ t<p}e^{\sigma mR^j s_{j-t}}
+ \qquad(\sigma=\pm1).
+\]
+Taking logarithms for the two signs and putting \(i=j-p\), we obtain
+\[
+ \min_{i<\ell\le i+p}s_\ell+\frac{\eta}{mR^{i+p}}
+ \ \le s_i\le\
+ \max_{i<\ell\le i+p}s_\ell-\frac{\eta}{mR^{i+p}}.
+\]
+Backward induction traps all \(s_i\) for \(i<0\) between the minimum
+and maximum of \(s_0,\ldots,s_{p-1}\), whereas the margin in the last
+display tends to infinity as \(i\to-\infty\). This contradiction
+excludes a punctured disk from \(\Sigma_R\), proving finiteness.
+
+For real \(L\ne0\), an edge starting at a window of unit moduli appends
+another unit coordinate. Indeed, the two signs at \(t=0\) give
+\(z_j^m=a\) and \(z_j^{-m}=\bar a\), so \(|a|=1\). The same argument
+with \(t=d\) in a class of maximal delay works backwards. Thus the
+admissible real \(L\) are exactly those with
+\[
+ R^{-1}<L<1,\qquad (L,z_1,\ldots,z_d)\in Z
+ \quad\text{for some } |z_1|=\cdots=|z_d|=1.
+\]
+The closed projections in the recursions for \(F_q,P_q\) are computed
+by elimination, with inverses encoded by \(xx'=1\). Equality at the
+next step is tested by equality of radical ideals. Real quantifier
+elimination then computes the displayed projection. A finite
+semialgebraic subset of the line defined over a real field has
+coordinates algebraic over that field. This gives the asserted field
+of definition and, for algebraic input, an exact algorithm.
+
+For the uniform bound, adjoin the coefficients \(c_k,c_{-k}\),
+\(k\in S\), as independent invertible coordinates of every state and
+keep them fixed along each edge. The proofs of finiteness of both
+projections and of stabilization apply to this larger torus. Because
+an edge preserves the coefficients, each fiber of the stable set
+describes the two-sided solutions at those coefficients. Impose
+\(c_{-k}=\overline{c_k}\), unit moduli for the window and
+\(R^{-1}<L<1\), and project to the coefficient and \(L\) coordinates.
+This gives an effective semialgebraic set over \(\mathbb Q\), every
+coefficient fiber of which is finite by the preceding argument.
+In a compatible cylindrical algebraic decomposition with the
+coefficient coordinates first, the cells in a fiber are point
+sections. Their total number is bounded by the computable number of
+cells of the decomposition. Summing over the candidate bases gives a
+bound depending only on \(S\).
+\end{proof}
+
+\paragraph{Two frequencies.}
+For \(f(x)=a\cos(2\pi qx+\alpha)+d\cos(2\pi kx+\beta)\), where
+\(0<q<k\) are integers and \(ad\ne0\), a rational candidate satisfies
+\(R^p=k/q\). The sole class then has \(I_q=\{0,p\}\).
+Taking absolute values in \eqref{eq:finite-fourier-cancel} yields
+\(L^p=|d/a|\). Conversely this identity reduces the equation to
+\(z_j^q=wz_{j-p}^k\), \(|w|=1\), which can be solved in either
+direction on the unit circle in each residue class modulo \(p\).
+Thus, when \(q/k<|d/a|<1\), the real exceptional pairs are precisely
+\[
+ (b,\lambda)=\bigl((k/q)^{1/n},|d/a|^{1/n}\bigr),\qquad n\ge1.
+\]
+Outside this range there are none. A single harmonic has no
+exceptional pair.
+
+\paragraph{The one-sided graph.}
+At a cancelling phase the one-sided series is a finite sum of
+exponentials. Indeed, at a rational pair the positive frequencies in
+a class are \(mR^j\), \(j\ge0\). For \(j\ge p_m\) every term of
+\eqref{eq:finite-fourier-cancel} occurs in the one-sided coefficient,
+so that only \(0\le j<p_m\), their negative frequencies and the
+constant remain. Splitting into residue classes gives the same
+conclusion at a root pair. In particular there is a Lipschitz phase.
+For a nonconstant \(f\) one can choose a translate such that the
+difference from \(f\) is nonconstant. This smooth periodic difference
+has positive derivative on an interval, bounded away from zero after
+shrinking the interval. The construction of Section~\ref{sec:spectrum}
+therefore realizes each Hausdorff dimension in
+\([1,2+\log\lambda/\log b]\) on every nondegenerate interval at each
+exceptional pair.
+
+\paragraph{A polygonal profile plus a trigonometric polynomial.}
+Let \(P\) be a nonconstant periodic polygonal profile with finitely
+many vertices per period. Corollary~\ref{cor:jump-smooth}, by extraction of the atomic part, shows that \(P+f\) cancels precisely
+when \(P\) and \(f\) cancel with the same phases. At a rational base
+the pair must consequently belong to both finite lists. We describe
+the additional test for a common phase.
+
+Use the polygonal transition relation, let \(N\) bound the number of
+atoms in one state, and choose \(e\) with \(u^e>2N\). Call a word of
+\(e+1\) phases admissible if it labels a chain of \(e+1\) transitions.
+The admissible words form a finite union of translates of subtori.
+Indeed, the labelled chains are described by finitely many systems
+of linear equations on circles, and the internal coordinates can be
+projected out. The terminal measure over \(e\) common transitions is
+unique. In the homogeneous relation for the difference of two chains,
+a nonzero terminal atom forces \(u^e\) distinct nonzero initial atoms,
+whereas the initial difference has at most \(2N\) atoms. Consequently,
+if every word of length \(e+1\) is admissible, adjacent chains agree
+as measures at the end of their common \(e\) transitions. Their final
+edges then give one two-sided chain.
+
+In the coordinates \(z_j=e^{2\pi i\theta_j}\), a translated subtorus is
+cut out on the unit torus by characters \(z^\ell=\gamma\), with integral
+\(\ell\) and \(|\gamma|=1\). The same equations define a closed set in
+the complex torus whose unit points give exactly the original words.
+For $f=0$ the polygonal criterion alone applies. For nonconstant $f$, a singleton Fourier class rules out the entire candidate base by \eqref{eq:finite-fourier-cancel}. For a surviving base put \(p=\max_m p_m\) and
+\(H=\max(e+1,p+1)\). Use states of length \(H-1\). On an edge of
+length \(H\), require every polygonal subword of length \(e+1\) to be
+admissible in the complexified set and impose every Fourier equation
+\eqref{eq:finite-fourier-cancel} supported in the edge. For the
+projection forgetting the right endpoint, use an equation with \(t=0\)
+there. For the projection forgetting the left endpoint, use a class of
+delay \(p\) with its \(t=p\) term at that endpoint. Both signs give
+integrality of each forgotten coordinate and its inverse. The two
+projections are therefore finite for every \(H\). The preceding closed
+set recursion stabilizes, and its two-sided stable set contains a unit
+window exactly when a common cancelling phase exists. Here again the
+Fourier equations preserve unit modulus in both directions.
+
+The unit-window test is a real quantifier elimination problem.
+The polygonal character constants are obtained from the vertex
+coordinates \(e^{2\pi i a_k}\) by products and extraction of roots,
+including roots of unity. Root choices may also be retained as
+variables before projection. Thus rational vertices, algebraic slope
+jumps and algebraic Fourier coefficients give an exact algorithm.
+More general input requires an effective presentation of the joint
+real field of the data, including the real and imaginary parts of the
+character constants. Algebraicity of the additive vertex coordinates
+alone does not supply this condition. Splitting the time indices into
+residue classes and copying common phases as above extends the
+cancellation classification to root pairs.
+
+\section{One phase sequence for all Lipschitz profiles}\label{app:normal}
+
+For a bounded interval $J$ of positive length, let $M_{v,J}$ denote
+the image of normalized Lebesgue measure on $J$ under
+$x\mapsto(x,T_v(x))$. A probability measure $M$ is
+\emph{exact-dimensional of dimension $d$} if
+$\log M(B(z,r))/\log r\to d$ as $r\downarrow0$ for $M$-almost every
+$z$. Hunt's work on Weierstrass functions with random phases
+\cite{Hunt} provides a point of comparison. The quantifiers in the
+next result allow a single deterministic phase sequence to be fixed
+before the profile and both geometric parameters are chosen.
+
+\begin{theorem}\label{thm:universal-alphabet}
+Let $A$ be a nonempty subset of $\mathbb T=\mathbb R/\mathbb Z$.
+There exists $v\in A^{\mathbb N_0}$ such that, for every $b>1$,
+$b^{-1}<\lambda<1$, and nonconstant $1$-periodic Lipschitz function
+$\psi$, the following conclusions hold, if and only if the
+closed subgroup generated by $A-A$ is $\mathbb T$:
+\begin{enumerate}
+\item $M_{v,J}$ is exact-dimensional of dimension $2+\log_b\lambda$
+on every bounded interval $J$ of positive length.
+\item $\dim_H\Gamma_J(T_v)=2+\log_b\lambda$ on every interval
+$J$ of positive length.
+\end{enumerate}
+If $a$ is irrational modulo $1$, one may take any binary normal word
+with its digits $0,1$ replaced by $0,a$. In particular the concatenated
+binary expansions of the positive integers, written without leading
+zeros, give such a phase sequence.
+\end{theorem}
+
+\begin{proof}
+Suppose first that the subgroup is dense. Put positive masses on a
+countable dense subset of $A$ to obtain a probability $\nu$ with
+$\operatorname{supp}\nu=\overline A$. Choose a sequence in $A^{\mathbb N_0}$
+generic for the Bernoulli measure $\eta=\nu^{\mathbb Z}$: for each
+continuous function of finitely many coordinates, its forward shift
+averages converge to its $\eta$-integral. Such a sequence exists by
+the ergodic theorem and separability. Its negative-index extension is
+arbitrary. The choice only involves $\nu$.
+
+\smallskip\noindent\emph{The stationary law at a fixed phase.}
+Fix $b,\lambda,\psi$ as in the statement. In the two-sided torus
+$X=\mathbb T^{\mathbb Z}$ let $S$ be the left shift,
+$h(x)_j=b^jx\pmod1$, $H=\overline{h(\mathbb R)}$, and $m_H$ the Haar
+probability on $H$. Write $\mu=\eta*m_H$. For the chosen phase $v$
+and Lebesgue-almost every $x$, the shift averages of
+$S^n(v+h(x))$ on windows $[cK,dK]$, $0<c<d$, converge to $\mu$.
+Indeed a character $\chi$ of $X$ restricts on the physical orbit to
+$\chi(h(x))=e^{2\pi i D_\chi x}$ for a real number $D_\chi$.
+If $D_\chi=0$, the assertion is just genericity, by subtraction of
+prefix averages. If $D_\chi\ne0$, the summands in a prefix average are
+$\chi(S^n v)e^{2\pi i D_\chi b^nx}$. On each bounded interval the
+integral of a cross term for $n>j$ is
+$O(1/(|D_\chi||b^n-b^j|))=O_{b,D_\chi}(b^{-n})$.
+The squared $L^2$ norm of the average is therefore $O(1/N)$.
+Borel--Cantelli on $N=k^2$, bounded interpolation between consecutive
+squares, and subtraction of prefixes yield convergence to zero on the
+windows. These are precisely the Fourier coefficients of $\mu$.
+The characters form a countable determining class. The convergence
+of prefixes also gives the conclusion for all fixed $0<c<d$ at
+the same $x$. Distinct nonzero frequencies on $H$ have eventually
+disjoint shift iterates when tested against any fixed character,
+since the iterates multiply frequencies by $b^n$. The character
+criterion thus makes the Haar shift mixing. Its product with the
+Bernoulli shift is ergodic and $\mu$, the image by addition, is ergodic.
+
+We use two previously proved statements about stationary heights.
+The proof of Lemma~\ref{lem:transfer} applies to a fixed $v$ when its physical
+window averages have this single limit: if the typical stationary
+height has dimension $1$, the graph lift has lower local dimension
+at least $1+(1-\alpha)$ almost everywhere, where
+$\alpha=-\log_b\lambda$. Indeed, for each $a<1$ and
+$\varepsilon>0$ the proof chooses an open set of good phases for a
+single step length $m$ with $\mu$-mass greater than $1-\varepsilon$.
+Convergence on the windows gives the required frequency of good steps,
+and the same subdivision into residue classes and count of surviving
+children apply. The $\alpha$-H\"older covering estimate bounds the
+upper box dimension of each bounded graph by $2-\alpha$. It bounds
+the upper local dimension of the lift almost everywhere as well:
+for $s>2-\alpha$, the total mass in dyadic cells of side $2^{-k}$
+having mass at most $2^{-ks}$ is summable in $k$, by the covering
+estimate. Every cell containing $z$ lies in $B(z,2^{1-k})$.
+Borel--Cantelli, followed by $s\downarrow2-\alpha$, gives the upper
+bound. Thus it suffices to establish stationary height dimension $1$.
+
+\smallskip\noindent\emph{Independent slopes from the past.}
+Represent a stationary phase by $V=U+E$, where $U$ is Haar on $H$
+and the coordinates $E_j$ are independent with law $\nu$, independently
+of $U$. Keep $U$ and $E_j$ for $j\ge0$, and resample the negative
+symbols independently to obtain a phase $W$. It has law $\mu$ and
+agrees with $V$ in the future. In the notation of the stationary
+construction its height satisfies
+\[
+ F_W(x)-F_V(x)=A_W(x)-A_V(x),\qquad
+ A_V(x)=\sum_{j<0}\lambda^j
+  \big(\psi(V_j+b^jx)-\psi(V_j)\big).
+\]
+The correction is Lipschitz, with constant at most
+$2\operatorname{Lip}(\psi)\sum_{j<0}(b\lambda)^j$.
+For any bounded Borel representative $f=\psi'$ the derivative
+of $A_W$ at almost every $x$ is
+$\sum_{j<0}(b\lambda)^j f(W_j+b^jx)$.
+Indeed each rescaled summand has this derivative almost everywhere,
+and the sum of the Lipschitz constants of the tails tends to zero.
+
+We claim that the conditional law of this external slope is
+atomless at almost every original centre. First observe that
+\[
+  \int_{\mathbb T}\operatorname{Var}_{Z\sim\nu} f(u+Z)\,du>0.
+\]
+If this integral vanished, then
+$\|f(\cdot+s)-f(\cdot+t)\|_{L^2}=0$ for $\nu\otimes\nu$-almost
+all $s,t$, by the expression of variance as half the expected squared
+difference. Translation is continuous in $L^2$, so the equality
+would hold on $\overline A\times\overline A$. The closed group of
+periods of $f$ would be the whole circle. Its nonzero Fourier
+coefficients would all vanish, making $f$ constant almost everywhere.
+Periodicity and absolute continuity would then make $\psi$ constant.
+
+To generate the fresh past, take independent pairs
+$(Z_j,Z'_j)\sim\nu\otimes\nu$ and independent fair bits choosing
+one member of each pair. For fixed $x$, $U+h(x)$ is Haar on $H$.
+Its shift, together with the independent pairs, is ergodic.
+Each coordinate of Haar measure projects to uniform measure on the
+circle, since the corresponding coordinate projection of $H$ is
+surjective. By the positive integrated variance, the ergodic theorem
+in negative time gives positive frequency of indices $j<0$ with
+\[
+ f(U_j+b^jx+Z_j)\ne f(U_j+b^jx+Z'_j).
+\]
+Fubini gives this for almost every $(U,x)$ and almost every sequence
+of pairs. Conditional on $U,x$ and those pairs, the slope is a
+convergent sum of independent two-point choices, infinitely many of
+which have unequal values. To bound any atom, select $m$ unequal pairs,
+condition on all other bits, and order each selected pair so the
+difference is positive. Subsets producing a fixed sum form an
+antichain; Sperner's theorem bounds their number by
+$\binom{m}{\lfloor m/2\rfloor}$. The largest point mass is thus at most
+$2^{-m}\binom{m}{\lfloor m/2\rfloor}$ for every $m$, hence zero.
+
+For precision about conditioning, at a realized stationary state $s$
+choose $(U,E)$ from its conditional law given $V=V(s)$, independently
+of the input point conditional on $s$. Then perform the fresh past
+choice. Before conditioning on $s$, the phase and the input have
+product law, so $(U,E,x)$ has the product of its original phase law
+with the input length law. The preceding atomlessness therefore holds
+for almost every $(s,x)$, after averaging the regular conditional laws.
+The interior slope $A'_V(x)$ is fixed there. The external parameter
+is independent of the input conditional on $s$, its phase has the same
+stationary marginal, and the conditional input law is absolutely
+continuous with respect to length. The height of $W$ on that input
+therefore has the stationary height dimension: the stationary theorem
+gives exact-dimensionality for the image of length, and differentiation
+of measures preserves that dimension under absolutely continuous
+restriction. Lemma~\ref{lem:lipschitz-external} now applies to the Lipschitz correction
+at the sampled centre. The planar conclusion of
+Lemma~\ref{lem:projection} gives stationary height dimension $1$.
+The transfer just proved gives both claims on bounded intervals, and
+countable stability gives the graph assertion on unbounded intervals.
+The exceptional null set of input points may depend on $b,\lambda,\psi$.
+The original genericity requirement on $v$ is common to all of them.
+
+\smallskip\noindent\emph{Necessity and the binary example.}
+A proper closed subgroup of $\mathbb T$ is finite, so in the remaining
+case $A\subset a+q^{-1}\mathbb Z/\mathbb Z$ for some integer $q\ge1$.
+Take $b=2$, any $1/2<\lambda<1$, $g(t)=\cos(2\pi qt)$, and
+$\psi(t)=g(t-a)-\lambda g(2(t-a))$. The profile is smooth and
+nonconstant, but for every allowed sequence its sum telescopes
+to $g(x)$. The graph has dimension $1<2+\log_2\lambda$.
+Finally, irrational $a$ generates a dense subgroup. A binary normal
+word is generic for fair independent bits, since every word of length
+$k$ has limiting frequency $2^{-k}$. The binary integer-concatenation
+example is the base-two form of Champernowne's construction
+\cite{Champernowne,CopelandErdos}.
+\end{proof}
+
+\begin{remark}
+For a fixed $\psi$, the positive-variance argument needs only two
+$s,t\in\operatorname{supp}\nu$ with
+$\psi(\cdot+s)\ne\psi(\cdot+t)$. Indeed equal translated derivatives
+would make the difference constant, and its integral is zero.
+When all translates from the support agree, any sequence in that
+support produces the same sum as a constant phase.
+\end{remark}
+
+\section*{Acknowledgement of assistance} OpenAI language models assisted with mathematical exploration, the preparation of this manuscript, and internal checks of its arguments.
+\begin{thebibliography}{99}
+
+\bibitem{ABK}
+R. Anttila, B. B\'ar\'any and A. K\"aenm\"aki,
+\href{https://doi.org/10.1017/etds.2023.117}{Slices of the Takagi function},
+\emph{Ergodic Theory Dynam. Systems} \textbf{44} (2024), 2361--2398.
+
+\bibitem{Baranski}
+K. Bara\'nski,
+\href{https://doi.org/10.1088/0951-7715/25/1/193}{On the dimension of graphs of Weierstrass-type functions with rapidly growing frequencies},
+\emph{Nonlinearity} \textbf{25} (2012), 193--209.
+
+\bibitem{BHR}
+B. B\'ar\'any, M. Hochman and A. Rapaport,
+\href{https://doi.org/10.1007/s00222-018-00849-y}{Hausdorff dimension of planar self-affine sets and measures},
+\emph{Invent. Math.} \textbf{216} (2019), 601--659.
+
+\bibitem{BRS}
+B. B\'ar\'any, M. Rams and K. Simon,
+\href{https://doi.org/10.5186/aasfm.2020.4560}{Dimension of the repeller for a piecewise expanding affine map},
+\emph{Ann. Acad. Sci. Fenn. Math.} \textbf{45} (2020), 1135--1169.
+
+\bibitem{Champernowne}
+D. G. Champernowne,
+\href{https://doi.org/10.1112/jlms/s1-8.4.254}{The construction of decimals normal in the scale of ten},
+\emph{J. London Math. Soc.} \textbf{8} (1933), 254--260.
+
+\bibitem{CSWZ}
+A. Cohen, P. Shmerkin, H. Wang and D. Zakharov,
+\href{https://arxiv.org/abs/2610.13682v1}{Spread-out Furstenberg sets II: general configurations and fractal restricted projections},
+preprint, \href{https://arxiv.org/abs/2610.13682v1}{arXiv:2610.13682v1} (2026).
+
+\bibitem{CopelandErdos}
+A. H. Copeland and P. Erd\H{o}s,
+\href{https://doi.org/10.1090/S0002-9904-1946-08657-7}{Note on normal numbers},
+\emph{Bull. Amer. Math. Soc.} \textbf{52} (1946), 857--860.
+
+\bibitem{DJS}
+R. G. Downey, C. G. Jockusch Jr. and P. E. Schupp,
+\href{https://doi.org/10.1142/S0219061313500050}{Asymptotic density and computably enumerable sets},
+\emph{J. Math. Log.} \textbf{13} (2013), article 1350005.
+
+\bibitem{HS}
+M. Hochman and P. Shmerkin,
+\href{https://doi.org/10.4007/annals.2012.175.3.1}{Local entropy averages and projections of fractal measures},
+\emph{Ann. of Math.} (2) \textbf{175} (2012), 1001--1059.
+
+\bibitem{HuLau}
+T.-Y. Hu and K.-S. Lau,
+\href{https://doi.org/10.1090/S0002-9947-1993-1076614-6}{Fractal dimensions and singularities of the Weierstrass type functions},
+\emph{Trans. Amer. Math. Soc.} \textbf{335} (1993), 649--665.
+
+\bibitem{Hunt}
+B. R. Hunt,
+\href{https://doi.org/10.1090/S0002-9939-98-04387-1}{The Hausdorff dimension of graphs of Weierstrass functions},
+\emph{Proc. Amer. Math. Soc.} \textbf{126} (1998), 791--800.
+
+\bibitem{Iuzhakov}
+T. Iuzhakov,
+\href{https://doi.org/10.5281/zenodo.24395193}{Hausdorff dimension of Weierstrass cosine graphs for real bases},
+preprint, version 1.1.0, Zenodo (2026).
+
+\bibitem{MW}
+R. D. Mauldin and S. C. Williams,
+\href{https://doi.org/10.1090/S0002-9947-1986-0860394-7}{On the Hausdorff dimension of some graphs},
+\emph{Trans. Amer. Math. Soc.} \textbf{298} (1986), 793--803.
+
+\bibitem{HanYu}
+H. Yu, \href{https://doi.org/10.1007/s00605-020-01377-9}{Weak tangent and level sets of Takagi functions},
+\emph{Monatsh. Math.} \textbf{192} (2020), 249--264.
+
+\bibitem{RenShen}
+H. Ren and W. Shen,
+\href{https://doi.org/10.1007/s00222-021-01060-2}{A dichotomy for the Weierstrass-type functions},
+\emph{Invent. Math.} \textbf{226} (2021), 1057--1100.
+
+\bibitem{Stacks}
+The Stacks Project Authors,
+\href{https://stacks.math.columbia.edu/tag/054K}{Chevalley's theorem},
+\emph{The Stacks Project}, Theorem 29.23.3, Tag 054K.
+
+\bibitem{Wu}
+M. Wu,
+\href{https://arxiv.org/abs/2503.21923v2}{Projection theorems with countably many exceptions and applications to the exact overlaps conjecture},
+preprint, \href{https://arxiv.org/abs/2503.21923v2}{arXiv:2503.21923v2} (2025).
+
+\bibitem{JCAM}
+B. Yu, B. Selmi, Y. Liang and Z. Li,
+\href{https://doi.org/10.1016/j.cam.2026.117799}{Regularity properties and dimensional analysis of the Katugampola fractional integral of the generalized Takagi function},
+\emph{J. Comput. Appl. Math.} \textbf{489} (2027), article 117799.
+
+\end{thebibliography}
+
+\end{document}
