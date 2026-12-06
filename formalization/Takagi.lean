@@ -38,3 +38,6 @@ import Takagi.CPDimension
 import Takagi.LongPlanarWindow
 import Takagi.WindowInformation
 import Takagi.PlanarCP
+import Takagi.PlanarCPLower
+import Takagi.ProjectionAverage
+import Takagi.MixedProjections

@@ -164,3 +164,15 @@ run_cmd do
 #print axioms Takagi.random_grid_prefix_information
 #print axioms Takagi.takagi_long_planar_window_uniform
 #print axioms Takagi.takagi_planar_cp_entropy_ge_one_bit
+#print axioms Takagi.height_refined_descendant_deficit
+#print axioms Takagi.planar_block_deficit
+#print axioms Takagi.takagi_planar_cp_lower
+#print axioms Takagi.ae_component_dimension_ge
+#print axioms Takagi.conditional_output_cell_bound
+#print axioms Takagi.planar_output_candidates
+#print axioms Takagi.wu_direction_average
+#print axioms Takagi.height_one_of_component_estimates
+#print axioms Takagi.projected_cell_entropy_increment
+#print axioms Takagi.projected_window_upper
+#print axioms Takagi.wu_mixture_projection_limit
+#print axioms Takagi.height_one_of_same_law_projection_bound

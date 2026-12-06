@@ -120,6 +120,36 @@ abbrev PlanarPrefixRecord := (ParentObservation × (Fin 2 → ℝ)) × PrefixGra
 def planarPrefixRecord (b : ℝ) (N : ℕ) (p : IntervalSource × (Fin 2 → PhaseCircle)) : PlanarPrefixRecord :=
   ((parentObservation b 0 p.1,planarGridOrigin p.2),prefixGraphState b N p.1)
 
+/-- The shifted graph law remains valid after retaining any terminal-past observable. -/
+theorem random_grid_mark_condDistrib {S : Type*} [MeasurableSpace S] {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (N : ℕ) (mark : IntervalSource → S) (hm : Measurable[wholePast b N] mark) :
+    let P := (intervalSourceLaw (μ : Measure PhaseSpace)).prod (gridShiftLaw 2)
+    let data (p : IntervalSource × (Fin 2 → PhaseCircle)) := ((mark p.1,planarGridOrigin p.2),prefixGraphState b N p.1)
+    let V (p : IntervalSource × (Fin 2 → PhaseCircle)) := planarSample b lam p.1-planarGridOrigin p.2
+    ∀ᵐ p ∂P, condDistrib V data P (data p) =
+      (prefixGraphMeasure b lam N (prefixGraphState b N p.1)).map (fun q => planarCoordinates q-planarGridOrigin p.2) := by
+  intro P data V
+  let P₀ := intervalSourceLaw (μ : Measure PhaseSpace)
+  let s (z : IntervalSource) := (parentObservation b N z,(prefixInputOrigin b N z,mark z))
+  let point (z : IntervalSource) := (timeInput 0 z,sampledHeight b lam z)
+  have joint := prefix_graph_marked_joint hb hs h1 μ hμ N _ hm
+  let recd (q : (ParentObservation × (ℝ × S)) × (Fin 2 → PhaseCircle)) : (S × (Fin 2 → ℝ)) × PrefixGraphState :=
+    ((q.1.2.2,planarGridOrigin q.2),(q.1.1,q.1.2.1))
+  let back (q : (S × (Fin 2 → ℝ)) × PrefixGraphState) := (q.2.1,(q.2.2,q.1.1))
+  let out (q : ((S × (Fin 2 → ℝ)) × PrefixGraphState) × (ℝ × ℝ)) := planarCoordinates q.2-q.1.1.2
+  have mr : Measurable recd := (measurable_fst.snd.snd.prodMk (measurable_planarGridOrigin.comp measurable_snd)).prodMk
+    (measurable_fst.fst.prodMk measurable_fst.snd.fst)
+  have mb : Measurable back := measurable_snd.fst.prodMk (measurable_snd.snd.prodMk measurable_fst.fst)
+  have mo : Measurable out := (measurable_planarCoordinates.comp measurable_snd).sub measurable_fst.fst.snd
+  have mx : Measurable point := (timeInput_measurable 0).prodMk (measurable_sampledHeight hb hs h1)
+  have ms : Measurable s := (measurable_parentObservation b N).prodMk
+    (((prefixInputOrigin_wholePast b N).mono (wholePast_le b N) le_rfl).prodMk (hm.mono (wholePast_le b N) le_rfl))
+  have J := independent_record_joint P₀ (gridShiftLaw 2) ms mx _ joint mr mb (fun _ => rfl) mo
+  have md : Measurable data := mr.comp ((ms.comp measurable_fst).prodMk measurable_snd)
+  have mv : Measurable V := mo.comp (md.prodMk (mx.comp measurable_fst))
+  have eq := condDistrib_ae_eq_of_measure_eq_compProd md mv _ J
+  exact (ae_of_ae_map md.aemeasurable eq).mono fun _ e => e.symm
+
 /-- Conditional distribution of the very observation entering the random-grid
 CP theorem, given the initial state, independent grid translation and prefix.
 The only operation on the fixed-grid graph law is translation of coordinates. -/
@@ -129,29 +159,9 @@ theorem random_grid_prefix_condDistrib {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam
     let data := planarPrefixRecord b N
     let V (p : IntervalSource × (Fin 2 → PhaseCircle)) := planarSample b lam p.1-planarGridOrigin p.2
     ∀ᵐ p ∂P, condDistrib V data P (data p) =
-      (prefixGraphMeasure b lam N (prefixGraphState b N p.1)).map (fun q => planarCoordinates q-planarGridOrigin p.2) := by
-  intro P data V
-  let P₀ := intervalSourceLaw (μ : Measure PhaseSpace)
-  let s (z : IntervalSource) := (parentObservation b N z,(prefixInputOrigin b N z,parentObservation b 0 z))
-  let point (z : IntervalSource) := (timeInput 0 z,sampledHeight b lam z)
-  have old := (parentObservation_wholePast b 0).mono (wholePast_zero_le_prefix (zero_lt_one.trans hb).ne' N) le_rfl
-  have joint := prefix_graph_marked_joint hb hs h1 μ hμ N _ old
-  let recd (q : (ParentObservation × (ℝ × ParentObservation)) × (Fin 2 → PhaseCircle)) : PlanarPrefixRecord :=
-    ((q.1.2.2,planarGridOrigin q.2),(q.1.1,q.1.2.1))
-  let back (q : PlanarPrefixRecord) := (q.2.1,(q.2.2,q.1.1))
-  let out (q : PlanarPrefixRecord × (ℝ × ℝ)) := planarCoordinates q.2-q.1.1.2
-  have mr : Measurable recd := (measurable_fst.snd.snd.prodMk (measurable_planarGridOrigin.comp measurable_snd)).prodMk
-    (measurable_fst.fst.prodMk measurable_fst.snd.fst)
-  have mb : Measurable back := measurable_snd.fst.prodMk (measurable_snd.snd.prodMk measurable_fst.fst)
-  have mo : Measurable out := (measurable_planarCoordinates.comp measurable_snd).sub measurable_fst.fst.snd
-  have mx : Measurable point := (timeInput_measurable 0).prodMk (measurable_sampledHeight hb hs h1)
-  have ms : Measurable s := (measurable_parentObservation b N).prodMk
-    (((prefixInputOrigin_wholePast b N).mono (wholePast_le b N) le_rfl).prodMk (measurable_parentObservation b 0))
-  have J := independent_record_joint P₀ (gridShiftLaw 2) ms mx _ joint mr mb (fun _ => rfl) mo
-  have md : Measurable data := mr.comp ((ms.comp measurable_fst).prodMk measurable_snd)
-  have mv : Measurable V := mo.comp (md.prodMk (mx.comp measurable_fst))
-  have eq := condDistrib_ae_eq_of_measure_eq_compProd md mv _ J
-  exact (ae_of_ae_map md.aemeasurable eq).mono fun _ e => e.symm
+      (prefixGraphMeasure b lam N (prefixGraphState b N p.1)).map (fun q => planarCoordinates q-planarGridOrigin p.2) :=
+  random_grid_mark_condDistrib hb hs h1 μ hμ N (parentObservation b 0)
+    ((parentObservation_wholePast b 0).mono (wholePast_zero_le_prefix (zero_lt_one.trans hb).ne' N) le_rfl)
 
 /-- For an observation visiting finitely many cells almost surely, its
 expected realised information is its mean conditional Shannon entropy. -/

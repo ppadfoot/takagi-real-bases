@@ -61,6 +61,37 @@ private theorem dyadic_one_range {d : ℕ} (q : ProbabilityMeasure (ObservationC
       simpa only [Real.negMulLog,neg_mul,mul_neg,neg_neg,mul_inv_cancel₀ lt.ne'] using h
   simpa using Finset.sum_le_sum (s := childAddresses d) (fun j _ => each j)
 
+theorem dyadic_one_bounded (d : ℕ) : ∃ M : ℝ, ∀ q : ProbabilityMeasure (ObservationCube d), ‖dyadicEntropy 1 q‖≤M := by
+  refine ⟨(childAddresses d).card,fun q => ?_⟩
+  have b := dyadic_one_range q
+  simpa only [Real.norm_eq_abs,abs_of_nonneg b.1] using b.2
+
+set_option maxHeartbeats 900000 in
+/-- A bounded test at a uniformly selected depth averages the same test
+over all individual depths of the window. -/
+theorem sampled_window_mean_test {Ω S W : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSpace W]
+    {d : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ] (length : ℕ → ℕ)
+    {s : Ω → S} (ms : Measurable s) {a u : Ω → Fin d → ℝ} (ma : Measurable a) (mu : Measurable u)
+    {w : Ω → W} (mw : Measurable w) (n : ℕ)
+    (f : ProbabilityMeasure (ObservationCube d) × ObservationCube d → ℝ) (mf : Measurable f)
+    (M : ℝ) (bound : ∀ p, ‖f p‖≤M) :
+    let P := cellWindowPair μ (fun x => ((s x,a x),w x)) a u
+    let Y := sampledWindowPair μ length s a u w n
+    (∫ p, f (Y p) ∂(windowDepthLaw length).prod μ) =
+      ((length n+1:ℕ):ℝ)⁻¹ * ∑ j ∈ Finset.range (length n+1), ∫ x, f (P (n+j) x) ∂μ := by
+  intro P Y
+  let g (j : ℕ) (x : Ω) := f (P (n+j) x)
+  have mg j : Measurable (g j) := mf.comp (measurable_cell_pair μ ((ms.prodMk ma).prodMk mw) ma mu (n+j))
+  have cap j x : ‖g j x‖≤M := bound _
+  have repl := (selected_cell_pair μ length ms ma mu mw n).2
+  calc
+    _ = ∫ p : (ℕ → ℕ) × Ω, g (p.1 n) p.2 ∂(windowDepthLaw length).prod μ := by
+      apply integral_congr_ae
+      filter_upwards [repl] with p hp
+      change f (Y p) = f (P (n+p.1 n) p.2)
+      exact congrArg f hp
+    _ = _ := integral_uniform_window_depth μ length n g mg M cap
+
 set_option maxHeartbeats 900000 in
 /-- Entropy at a uniformly selected depth equals the arithmetic mean
 of the individual depth entropies, using the same state and prefix. -/
@@ -72,22 +103,10 @@ theorem sampled_window_mean_entropy {Ω S W : Type*} [MeasurableSpace Ω] [Measu
     let Y := sampledWindowPair μ length s a u w n
     (∫ p, dyadicEntropy 1 (Y p).1 ∂(windowDepthLaw length).prod μ) =
       ((length n+1:ℕ):ℝ)⁻¹ * ∑ j ∈ Finset.range (length n+1), ∫ x, dyadicEntropy 1 (P (n+j) x).1 ∂μ := by
-  intro P Y
-  let g (j : ℕ) (x : Ω) := dyadicEntropy 1 (P (n+j) x).1
-  let M := ((childAddresses d).card:ℝ)
-  have mp (k : ℕ) : Measurable (P k) := measurable_cell_pair μ ((ms.prodMk ma).prodMk mw) ma mu k
-  have mg j : Measurable (g j) := (measurable_dyadic_one_entropy d).comp (mp (n+j)).fst
-  have cap j x : ‖g j x‖≤M := by
-    have e := dyadic_one_range (P (n+j) x).1
-    simpa only [Real.norm_eq_abs,g,abs_of_nonneg e.1] using e.2
-  have repl := (selected_cell_pair μ length ms ma mu mw n).2
-  calc
-    _ = ∫ p : (ℕ → ℕ) × Ω, g (p.1 n) p.2 ∂(windowDepthLaw length).prod μ := by
-      apply integral_congr_ae
-      filter_upwards [repl] with p hp
-      change dyadicEntropy 1 (Y p).1 = dyadicEntropy 1 (P (n+p.1 n) p.2).1
-      exact congrArg (fun y : ProbabilityMeasure (ObservationCube d) × ObservationCube d => dyadicEntropy 1 y.1) hp
-    _ = _ := integral_uniform_window_depth μ length n g mg M cap
+  apply sampled_window_mean_test μ length ms ma mu mw n _ ((measurable_dyadic_one_entropy d).comp measurable_fst) ((childAddresses d).card:ℝ)
+  intro p
+  have e := dyadic_one_range p.1
+  simpa only [Function.comp_apply,Real.norm_eq_abs,abs_of_nonneg e.1] using e.2
 
 /-- Passing the actual one-step entropy through a marked weak limit,
 on every measurable set of marks. Zero limiting boundary mass suffices. -/
