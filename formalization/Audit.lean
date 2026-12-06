@@ -91,3 +91,8 @@ run_cmd do
 #print axioms Takagi.zero_phase_sharp_of_haar_height
 #print axioms Takagi.golden_sharp_of_haar_height
 #print axioms Takagi.exp_four_sharp_of_haar_height
+
+#print axioms Takagi.periodic_profile_dimension_one
+#print axioms Takagi.prescribed_phase_graph_dimension
+#print axioms Takagi.torusHeight_strip_power
+#print axioms Takagi.uniform_positive_height_dimension

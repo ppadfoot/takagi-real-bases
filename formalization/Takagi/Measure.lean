@@ -21,9 +21,14 @@ theorem graphMap_continuous {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ
   simp only [Complex.mk_eq_add_mul_I]
   exact Complex.continuous_ofReal.add ((Complex.continuous_ofReal.comp (continuous_series hl h1 b p)).mul continuous_const)
 
-private theorem map_emb {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ) (p : ℕ → ℝ) :
-    MeasurableEmbedding (graphMap b lam p) :=
-  (graphMap_continuous hl h1 b p).measurableEmbedding (fun _ _ h => congrArg Complex.re h)
+/-- The probability obtained by lifting normalized interval length to the graph of f. -/
+def functionGraphMeasure (f : ℝ → ℝ) (I : Set ℝ) : Measure ℂ :=
+  Measure.map (fun x : ℝ => (⟨x, f x⟩ : ℂ)) ((volume I)⁻¹ • volume.restrict I)
+
+private theorem functionGraph_continuous {f : ℝ → ℝ} (hf : Continuous f) :
+    Continuous (fun x : ℝ => (⟨x,f x⟩ : ℂ)) := by
+  simp only [Complex.mk_eq_add_mul_I]
+  exact Complex.continuous_ofReal.add ((Complex.continuous_ofReal.comp hf).mul continuous_const)
 
 theorem graphMeasure_probability {b lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1)
     (p : ℕ → ℝ) {I : Set ℝ} (hi : (interior I).Nonempty) (hI : Bornology.IsBounded I) :
@@ -42,14 +47,13 @@ private theorem log_power_limit {c : ℝ} (hc : 0 < c) (s : ℝ) :
   rw [Real.log_mul hc.ne' (Real.rpow_pos_of_pos hr.1 s).ne', Real.log_rpow hr.1]
   rw [add_div, mul_div_cancel_right₀ _ (Real.log_neg hr.1 hr.2).ne]
 
-private theorem ball_comparison {b lam a : ℝ} (hb : 0 < b) (hl : 0 ≤ lam) (h1 : lam < 1)
-    (ha : 0 < a) (ha1 : a ≤ 1) (hs : lam*b^a < 1) (p : ℕ → ℝ) {I : Set ℝ} {x : ℝ}
-    (hx : x ∈ interior I) (hI : Bornology.IsBounded I) :
+private theorem ball_comparison {f : ℝ → ℝ} (hf : Continuous f) {a C : ℝ}
+    (ha : 0 < a) (ha1 : a ≤ 1) (hC : 0<C) (holder : ∀ x y, |f x-f y| ≤ C*|x-y|^a)
+    {I : Set ℝ} {x : ℝ} (hx : x ∈ interior I) (hI : Bornology.IsBounded I) :
     ∃ c d : ℝ, 0<c ∧ 0<d ∧ ∀ᶠ r : ℝ in 𝓝[>] 0,
-      c*r^(1/a) ≤ (graphMeasure b lam p I (ball (graphMap b lam p x) r)).toReal ∧
-      (graphMeasure b lam p I (ball (graphMap b lam p x) r)).toReal ≤ d*r := by
-  let C := (1-lam*b^a)⁻¹
-  have hC : 0 < C := inv_pos.mpr (sub_pos.mpr hs)
+      c*r^(1/a) ≤ (functionGraphMeasure f I (ball (⟨x,f x⟩ : ℂ) r)).toReal ∧
+      (functionGraphMeasure f I (ball (⟨x,f x⟩ : ℂ) r)).toReal ≤ d*r := by
+  let G (x : ℝ) : ℂ := ⟨x,f x⟩
   let A := 1+C
   have hA : 1 ≤ A := by dsimp [A]; linarith
   have hA0 := zero_lt_one.trans_le hA
@@ -66,23 +70,23 @@ private theorem ball_comparison {b lam a : ℝ} (hb : 0 < b) (hl : 0 ≤ lam) (h
   have hta : t^a = r/A := by rw [show t^a = (r/A)^((1/a)*a) by rw [Real.rpow_mul (div_pos hr0 hA0).le]]; simp [ha.ne']
   have ht1 : t ≤ 1 := Real.rpow_le_one (div_pos hr0 hA0).le ((div_le_one hA0).mpr (hr1.le.trans hA)) (by positivity)
   have ht : t ≤ r/A := hta ▸ Real.self_le_rpow_of_le_one ht0.le ht1 ha1
-  let U := (graphMap b lam p) ⁻¹' ball (graphMap b lam p x) r
-  have up : U ⊆ ball x r := fun y hy => (Complex.abs_re_le_norm (graphMap b lam p y - graphMap b lam p x)).trans_lt hy
+  let U := G ⁻¹' ball (G x) r
+  have up : U ⊆ ball x r := fun y hy => (Complex.abs_re_le_norm (G y - G x)).trans_lt hy
   have lo : ball x t ⊆ U := by
     intro y hy
     have H : |y-x| < t := hy
     have H' := Real.rpow_lt_rpow (abs_nonneg _) H ha
     rw [hta] at H'
-    have hheight := series_increment_rpow hb hl h1 ha.le ha1 hs p y x
-    change ‖graphMap b lam p y - graphMap b lam p x‖ < r
+    have hheight := holder y x
+    change ‖G y - G x‖ < r
     apply (Complex.norm_le_abs_re_add_abs_im _).trans_lt
-    change |y-x| + |series b lam p y - series b lam p x| < r
+    change |y-x| + |f y - f x| < r
     calc
       _ < r/A+C*(r/A) := add_lt_add (H.trans_le ht) (hheight.trans_lt (mul_lt_mul_of_pos_left H' hC))
       _ = r := by dsimp [A]; field_simp [(by linarith : 1+C ≠ 0)]; ring
   have hUI : U ⊆ I := up.trans ((ball_subset_ball (hr.2.trans_le (min_le_right _ _)).le).trans hi)
-  have hm := (graphMap_continuous hl h1 b p).measurable
-  rw [graphMeasure,Measure.map_apply hm isOpen_ball.measurableSet, Measure.smul_apply,
+  have hm := (functionGraph_continuous hf).measurable
+  rw [functionGraphMeasure,Measure.map_apply hm isOpen_ball.measurableSet, Measure.smul_apply,
     Measure.restrict_apply (hm isOpen_ball.measurableSet), smul_eq_mul, inter_eq_left.mpr hUI,
     ENNReal.toReal_mul]
   have finite : volume U ≠ ⊤ := ((measure_mono up).trans_lt (measure_ball_lt_top (μ:=volume))).ne
@@ -98,13 +102,14 @@ private theorem ball_comparison {b lam a : ℝ} (hb : 0 < b) (hl : 0 ≤ lam) (h
       _ ≤ v*(2*r) := mul_le_mul_of_nonneg_left upper hv.le
       _ = _ := by ring
 
-/-- Natural measure clause of Theorem A below and at the critical amplitude. -/
-theorem graphMeasure_exact_one {b lam : ℝ} (hb : 1<b) (hl : 0<lam) (hs : lam≤b⁻¹)
-    (p : ℕ → ℝ) {I : Set ℝ} (hc : I.OrdConnected) (hi : (interior I).Nonempty)
-    (hI : Bornology.IsBounded I) : ExactDimensional (graphMeasure b lam p I) 1 := by
-  have hb0 := zero_lt_one.trans hb
-  have h1 := hs.trans_lt ((inv_lt_one₀ hb0).mpr hb)
-  apply (map_emb hl.le h1 b p).ae_map_iff.mpr
+/-- A graph with Hölder bounds for every exponent strictly between zero and one
+has exact dimensional length image on every bounded nondegenerate interval. -/
+theorem functionGraphMeasure_exact_one {f : ℝ → ℝ} (hf : Continuous f)
+    (holder : ∀ a ∈ Ioo (0:ℝ) 1, ∃ C>0, ∀ x y, |f x-f y| ≤ C*|x-y|^a)
+    {I : Set ℝ} (hc : I.OrdConnected) (hi : (interior I).Nonempty)
+    (hI : Bornology.IsBounded I) : ExactDimensional (functionGraphMeasure f I) 1 := by
+  have emb := (functionGraph_continuous hf).measurableEmbedding (fun _ _ h => congrArg Complex.re h)
+  apply emb.ae_map_iff.mpr
   apply Measure.ae_smul_measure
   apply (ae_restrict_iff' hc.measurableSet).mpr
   have pt (q : ℝ) : ∀ᵐ x : ℝ ∂volume, x ≠ q := by
@@ -116,13 +121,12 @@ theorem graphMeasure_exact_one {b lam : ℝ} (hb : 1<b) (hl : 0<lam) (hs : lam�
   have hsub := (show IsConnected I from ⟨hi.mono interior_subset,hc.isPreconnected⟩).Ioo_csInf_csSup_subset hI.bddBelow hI.bddAbove
   have hin : x ∈ interior I := (interior_maximal hsub isOpen_Ioo)
     ⟨lt_of_le_of_ne ends.1 hbot.symm,lt_of_le_of_ne ends.2 htop⟩
-  let m (r : ℝ) := (graphMeasure b lam p I (ball (graphMap b lam p x) r)).toReal
+  let m (r : ℝ) := (functionGraphMeasure f I (ball (⟨x,f x⟩ : ℂ) r)).toReal
   have bounds (s : ℝ) (hs' : 1<s) : ∃ c d : ℝ, 0<c ∧ 0<d ∧ ∀ᶠ r : ℝ in 𝓝[>] 0, c*r^s ≤ m r ∧ m r ≤ d*r := by
     have ha : 1/s < 1 := by rw [one_div]; exact (inv_lt_one₀ (zero_lt_one.trans hs')).mpr hs'
-    have hz : lam*b^(1/s)<1 := calc
-      _ < lam*b^ (1:ℝ) := mul_lt_mul_of_pos_left (Real.rpow_lt_rpow_of_exponent_lt hb ha) hl
-      _ ≤ 1 := by rw [Real.rpow_one]; exact (mul_le_mul_of_nonneg_right hs hb0.le).trans (inv_mul_cancel₀ hb0.ne').le
-    simpa [m,one_div] using ball_comparison hb0 hl.le h1 (one_div_pos.mpr (zero_lt_one.trans hs')) ha.le hz p hin hI
+    have hpos := one_div_pos.mpr (zero_lt_one.trans hs')
+    obtain ⟨C,cpos,H⟩ := holder (1/s) ⟨hpos,ha⟩
+    simpa [m,one_div] using ball_comparison hf hpos ha.le cpos H hin hI
   change Tendsto (fun r : ℝ => Real.log (m r)/Real.log r) _ _
   apply tendsto_order.mpr
   constructor
@@ -140,4 +144,17 @@ theorem graphMeasure_exact_one {b lam : ℝ} (hb : 1<b) (hl : 0<lam) (hs : lam�
       (log_power_limit hc' s).eventually (gt_mem_nhds hsu)] with r hB hr hlim
     exact lt_of_le_of_lt (div_le_div_of_nonpos_of_le (Real.log_neg hr.1 hr.2).le
       (Real.log_le_log (mul_pos hc' (Real.rpow_pos_of_pos hr.1 _)) hB.1)) hlim
+/-- Natural measure clause of Theorem A below and at the critical amplitude. -/
+theorem graphMeasure_exact_one {b lam : ℝ} (hb : 1<b) (hl : 0<lam) (hs : lam≤b⁻¹)
+    (p : ℕ → ℝ) {I : Set ℝ} (hc : I.OrdConnected) (hi : (interior I).Nonempty)
+    (hI : Bornology.IsBounded I) : ExactDimensional (graphMeasure b lam p I) 1 := by
+  have hb0 := zero_lt_one.trans hb
+  have h1 := hs.trans_lt ((inv_lt_one₀ hb0).mpr hb)
+  apply functionGraphMeasure_exact_one (continuous_series hl.le h1 b p) _ hc hi hI
+  intro a ha
+  have hz : lam*b^a<1 := calc
+    _ < lam*b^ (1:ℝ) := mul_lt_mul_of_pos_left (Real.rpow_lt_rpow_of_exponent_lt hb ha.2) hl
+    _ ≤ 1 := by rw [Real.rpow_one]; exact (mul_le_mul_of_nonneg_right hs hb0.le).trans (inv_mul_cancel₀ hb0.ne').le
+  exact ⟨_,inv_pos.mpr (sub_pos.mpr hz),series_increment_rpow hb0 hl.le h1 ha.1.le ha.2.le hz p⟩
+
 end Takagi

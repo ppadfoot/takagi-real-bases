@@ -148,4 +148,22 @@ theorem sharp_graph_of_stationary_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<l
   have H := prescribed_phase_lower_local_dimension (t := 1) hb hs h1 zero_le_one hc sh tr heightOne hV hi hI
   simpa only [mul_one,←add_assoc,one_add_one_eq_two] using H
 
+/-- The conditional Hausdorff dimension formula also holds on unbounded
+intervals. A ball in the interior supplies the lower bound. -/
+theorem prescribed_phase_graph_dimension {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    {Y : Set PhaseSpace} (hc : IsClosed Y) (sh : MapsTo phaseShift Y Y)
+    (tr : ∀ w : orbitGroup b, MapsTo (fun z : PhaseSpace => z+w.val) Y Y)
+    (heightOne : StationaryHeightOne b lam Y) {V : ℤ → ℝ} (hV : (fun i => (V i:PhaseCircle)) ∈ Y)
+    {I : Set ℝ} (hi : (interior I).Nonempty) :
+    dimH (graph b lam (fun n => V n) I)=ENNReal.ofReal (2+Real.log lam/Real.log b) := by
+  obtain ⟨x,hx⟩ := hi
+  obtain ⟨r,hr,sub⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hx)
+  have nonempty : (interior (ball x r)).Nonempty := by
+    rw [isOpen_ball.interior_eq]
+    exact ⟨x,mem_ball_self hr⟩
+  have lower := (sharp_graph_of_stationary_height hb hs h1 hc sh tr heightOne hV nonempty isBounded_ball).1
+  apply le_antisymm (graph_dim_supercritical_upper hb hs h1 _ I)
+  rw [←lower]
+  exact dimH_mono (image_mono sub)
+
 end Takagi

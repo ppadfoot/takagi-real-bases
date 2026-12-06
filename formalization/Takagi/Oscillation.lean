@@ -116,6 +116,32 @@ private theorem phase_height_upper {b lam a : ℝ} (hb : 1 < b) (hs : b⁻¹ < l
     _ = (B/lam)*lam^(n+1) := by rw [pow_succ]; field_simp; ring
     _ ≤ _ := by gcongr
 
+/-- The two-sided stationary height oscillates by order r^α at every point
+of every phase. This statement directly applies to the circle-valued phases. -/
+theorem torusHeight_oscillation {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
+    let a := -Real.log lam/Real.log b
+    ∃ c C : ℝ, 0<c ∧ 0<C ∧ ∀ (V : PhaseSpace) (x r : ℝ), 0<r → r≤1 →
+      (∃ u : ℝ, |u|≤r ∧ c*r^a≤|torusHeight b lam V (x+u)-torusHeight b lam V x|) ∧
+      (∀ u : ℝ, |u|≤r → |torusHeight b lam V (x+u)-torusHeight b lam V x|≤C*r^a) := by
+  intro a
+  have hb0 := zero_lt_one.trans hb
+  have hl := (inv_pos.mpr hb0).trans hs
+  have ha := div_pos (neg_pos.mpr (Real.log_neg hl h1)) (Real.log_pos hb)
+  have he : (b⁻¹)^a=lam := by
+    rw [Real.rpow_def_of_pos (inv_pos.mpr hb0),Real.log_inv]
+    have eq : -Real.log b*a=Real.log lam := by dsimp [a]; field_simp [(Real.log_pos hb).ne']
+    rw [eq,Real.exp_log hl]
+  obtain ⟨c,hc,lo⟩ := phase_height_lower hb hs h1 ha he
+  obtain ⟨C,hC,up⟩ := phase_height_upper hb hs h1 ha he
+  refine ⟨c,C,hc,hC,?_⟩
+  intro V x r hr hr1
+  have lifts (j : ℤ) : ∃ t : ℝ, (t:PhaseCircle)=V j := QuotientAddGroup.mk_surjective _
+  choose W hW using lifts
+  have eq : (fun j => (W j : PhaseCircle))=V := funext hW
+  rw [←eq]; simp only [torusHeight_of_real]
+  obtain ⟨u,hu,inc⟩ := lo W x r hr hr1
+  exact ⟨⟨u,hu,inc.le⟩,fun u hu => up W x r u hr hr1 hu⟩
+
 /-- The matching oscillation bounds for the original one-sided series at its
 endpoint exponent. Both constants and the cutoff work for every phase and
 center. The lower bound supplies a real displacement at each requested radius. -/

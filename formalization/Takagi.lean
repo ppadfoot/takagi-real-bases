@@ -22,3 +22,5 @@ import Takagi.StationaryWindows
 import Takagi.StationaryComponents
 import Takagi.TransferExhaustion
 import Takagi.SharpZeroPhase
+import Takagi.PeriodicCritical
+import Takagi.HeightPower

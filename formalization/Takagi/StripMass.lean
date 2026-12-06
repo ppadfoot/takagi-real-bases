@@ -27,7 +27,8 @@ private theorem grid_cell {l s t : ℝ} {A : ℕ} (hA : 0 < A) (hs : 0 < s)
   · have hh := (div_lt_iff₀ hstep).mp (Nat.lt_floor_add_one z)
     change t < l+↑⌊z⌋₊*(s/A)+s/A; linarith
 
-private theorem recursive_strip_bound {A : ℕ} (hA : 2 ≤ A) (E : Set ℝ)
+/-- Removing at least one of A equal children per generation bounds the surviving length. -/
+theorem recursive_strip_bound {A : ℕ} (hA : 2 ≤ A) (E : Set ℝ)
     (n : ℕ) {s : ℝ} (hs : 0 < s)
     (holes : ∀ j : ℕ, j < n → ∀ l : ℝ, ∃ i : Fin A,
       E ∩ Ico (l+i.val*(s/(A:ℝ)^(j+1))) (l+i.val*(s/(A:ℝ)^(j+1)) + s/(A:ℝ)^(j+1)) = ∅)
@@ -66,13 +67,14 @@ private theorem recursive_strip_bound {A : ℕ} (hA : 2 ≤ A) (E : Set ℝ)
         rw [Nat.cast_sub (by omega : 1 ≤ A),Nat.cast_one,pow_succ]
         dsimp [w,q]; ring
 
-private theorem square_window_hole {b lam a c C r₀ : ℝ} (ha : 0 < a) (hc : 0 < c)
-    (osc : ∀ (θ : ℕ → ℝ) (x r : ℝ), 0 < r → r ≤ r₀ →
-      (∃ u : ℝ, |u| ≤ r ∧ c*r^a ≤ |series b lam θ (x+u)-series b lam θ x|) ∧
-      (∀ u : ℝ, |u| ≤ r → |series b lam θ (x+u)-series b lam θ x| ≤ C*r^a)) :
-    ∃ (A : ℕ) (κ : ℝ), 2 ≤ A ∧ 0 < κ ∧ ∀ (θ : ℕ → ℝ) (y l s r : ℝ),
+/-- Two-sided oscillation creates a whole missing child for every thin horizontal strip. -/
+theorem oscillation_strip_hole {ι : Type*} {F : ι → ℝ → ℝ} {a c C r₀ : ℝ} (ha : 0 < a) (hc : 0 < c)
+    (osc : ∀ (θ : ι) (x r : ℝ), 0 < r → r ≤ r₀ →
+      (∃ u : ℝ, |u| ≤ r ∧ c*r^a ≤ |F θ (x+u)-F θ x|) ∧
+      (∀ u : ℝ, |u| ≤ r → |F θ (x+u)-F θ x| ≤ C*r^a)) :
+    ∃ (A : ℕ) (κ : ℝ), 2 ≤ A ∧ 0 < κ ∧ ∀ (θ : ι) (y l s r : ℝ),
       0 < s → s ≤ r₀ → r ≤ κ*s^a → ∃ i : Fin A,
-        {t | |series b lam θ t - y| ≤ r} ∩
+        {t | |F θ t - y| ≤ r} ∩
           Ico (l+i.val*(s/A)) (l+i.val*(s/A) + s/A) = ∅ := by
   let κ := c*(1/4:ℝ)^a/8
   have hk : 0 < κ := by dsimp [κ]; positivity
@@ -90,12 +92,12 @@ private theorem square_window_hole {b lam a c C r₀ : ℝ} (ha : 0 < a) (hc : 0
   have hpower : c*(s/4)^a = 8*κ*s^a := by
     rw [show s/4 = (1/4)*s by ring,Real.mul_rpow (by norm_num) hs.le]; dsimp [κ]; ring
   rw [hpower] at hu'
-  have exist_t : ∃ t ∈ Ico l (l+s), 4*κ*s^a ≤ |series b lam θ t-y| := by
-    by_cases h : 4*κ*s^a ≤ |series b lam θ x-y|
+  have exist_t : ∃ t ∈ Ico l (l+s), 4*κ*s^a ≤ |F θ t-y| := by
+    by_cases h : 4*κ*s^a ≤ |F θ x-y|
     · exact ⟨x, ⟨by dsimp [x]; linarith, by dsimp [x]; linarith⟩,h⟩
     · refine ⟨x+u, ⟨by dsimp [x]; linarith [(abs_le.mp hu).1],
           by dsimp [x]; linarith [(abs_le.mp hu).2]⟩,?_⟩
-      have hh := abs_sub (series b lam θ (x+u)-y) (series b lam θ x-y)
+      have hh := abs_sub (F θ (x+u)-y) (F θ x-y)
       rw [sub_sub_sub_cancel_right] at hh
       linarith
   obtain ⟨t,ht,hty⟩ := exist_t
@@ -103,7 +105,7 @@ private theorem square_window_hole {b lam a c C r₀ : ℝ} (ha : 0 < a) (hc : 0
   refine ⟨i,Set.eq_empty_iff_forall_not_mem.mpr ?_⟩
   intro z hz
   obtain ⟨hzr,hz₁,hz₂⟩ := hz
-  change |series b lam θ z-y| ≤ r at hzr
+  change |F θ z-y| ≤ r at hzr
   have hzt : |z-t| ≤ s/A := by
     rw [abs_le]; constructor <;> linarith [hi.1,hi.2]
   have hw := (osc θ t (s/A) (div_pos hs hA0)
@@ -111,8 +113,8 @@ private theorem square_window_hole {b lam a c C r₀ : ℝ} (ha : 0 < a) (hc : 0
   rw [show t+(z-t)=z by ring, div_eq_mul_inv, Real.mul_rpow hs.le (inv_nonneg.mpr hA0.le)] at hw
   change C*((A:ℝ)⁻¹)^a < κ at hsmall
   have hsm := mul_lt_mul_of_pos_right hsmall (Real.rpow_pos_of_pos hs a)
-  have tri := abs_sub (series b lam θ t-series b lam θ z) (y-series b lam θ z)
-  rw [sub_sub_sub_cancel_right,abs_sub_comm (series b lam θ t) (series b lam θ z),abs_sub_comm y (series b lam θ z)] at tri
+  have tri := abs_sub (F θ t-F θ z) (y-F θ z)
+  rw [sub_sub_sub_cancel_right,abs_sub_comm (F θ t) (F θ z),abs_sub_comm y (F θ z)] at tri
   linarith [show 0 < κ*s^a by positivity,
     show C*(s^a*((A:ℝ)⁻¹)^a) = C*((A:ℝ)⁻¹)^a*s^a by ring]
 
@@ -133,7 +135,7 @@ private theorem geometric_square_gain {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < 
     rw [Real.log_inv] at hh
     linarith
   obtain ⟨c,C,r₀,hc,hC,hr₀,osc⟩ := tent_series_oscillation hb hs h1
-  obtain ⟨A,κ,hA,hk,hole⟩ := square_window_hole (a:=a) ha hc osc
+  obtain ⟨A,κ,hA,hk,hole⟩ := oscillation_strip_hole (a:=a) ha hc osc
   have ha2 : 2 ≤ (A:ℝ) := by exact_mod_cast hA
   have ha0 : 0 < (A:ℝ) := by linarith
   let q := ((A:ℝ)-1)/A
