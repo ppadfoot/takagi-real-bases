@@ -123,3 +123,7 @@ run_cmd do
 #print axioms Takagi.labelledObservation_joint
 #print axioms Takagi.labelledKernel_cell
 #print axioms Takagi.trajectoryCoding
+#print axioms Takagi.ergodic_phase_height_entropy
+#print axioms Takagi.conditional_height_to_window
+#print axioms Takagi.ergodic_phase_exact_height
+#print axioms Takagi.physicalHaar_exact_height
