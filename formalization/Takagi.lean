@@ -40,3 +40,5 @@ import Takagi.WindowInformation
 import Takagi.PlanarCP
 import Takagi.VerticalProjection
 import Takagi.MixedProjections
+import Takagi.MarkedVariableTest
+import Takagi.PieceProjection

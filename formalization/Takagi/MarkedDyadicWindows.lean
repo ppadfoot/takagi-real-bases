@@ -48,7 +48,7 @@ def dyadicWindowData {T : Type*} (w : Ω → T) (k : Ω → ℕ) (x : Ω) :=
 
 variable {s a u}
 
-private theorem measurable_cell (ma : Measurable a) (mu : Measurable u)
+theorem measurable_translatedCell_at_depth (ma : Measurable a) (mu : Measurable u)
     {k : Ω → ℕ} (mk : Measurable k) : Measurable (fun x => translatedCell (a x) (u x) (k x)) := by
   apply measurable_pi_lambda; intro i
   exact Int.measurable_floor.comp (((measurable_of_countable (f := fun j : ℕ => (2:ℝ)^j)).comp mk).mul
@@ -73,25 +73,16 @@ private theorem parent_read {B : MeasurableSpace Ω} {r : Ω → ℕ} {n : ℕ} 
 
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel
 
-/-- The normalized realized point and its actual conditional law given
-the state, translation, window prefix, chosen depth and dyadic cell have
-an adapted stable limit at almost every full mark. All measurable depths
-at least the window index and all measurable prefixes are allowed. -/
-theorem translated_dyadic_window_adaptation (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (ms : Measurable s) (ma : Measurable a) (mu : Measurable u)
-    (r : ℕ → Ω → ℕ) (mr : ∀ n, Measurable (r n)) (nr : ∀ n x, n ≤ r n x)
-    {T : ℕ → Type*} [mT : ∀ n, MeasurableSpace (T n)]
-    (w : (n : ℕ) → Ω → T n) (mw : ∀ n, Measurable (w n)) :
-    ∃ (k : ℕ → ℕ) (Q : Kernel ((S × (Fin d → ℝ)) × (Fin d → ℝ))
-        (ProbabilityMeasure (ObservationCube d) × ObservationCube d)),
-      StrictMono k ∧ IsMarkovKernel Q ∧
-      MarkedSampleLimit μ (fun x => ((s x,a x),u x))
-        (fun n => conditionalWindowPair μ (dyadicWindowData s a u (w n) (r n))
-          (fun x => translatedCellPoint (a x) (u x) (r n x))) k Q ∧
-      ∀ᵐ z ∂μ.map (fun x => ((s x,a x),u x)), AdaptedPairLaw (Q z) := by
+/-- The state, shift and input point are measurable in the limiting
+coarse filtration. Each deeper recorded cell contains the coarse field. -/
+theorem translated_cell_filtration (ms : Measurable s) (ma : Measurable a) (mu : Measurable u) :
+    ∃ F : Filtration ℕ mΩ,
+      Measurable[⨆ n, F n] (fun x => ((s x,a x),u x)) ∧
+      ∀ {T : Type*} [MeasurableSpace T] (w : Ω → T) (r : Ω → ℕ) (n : ℕ),
+      (∀ x, n ≤ r x) → F n ≤ MeasurableSpace.comap (dyadicWindowData s a u w r) inferInstance := by
   let C n := coarseCellData s a u n
   let A n := MeasurableSpace.comap (C n) inferInstance
-  have mC (n : ℕ) : Measurable (C n) := (ms.prodMk ma).prodMk (measurable_cell ma mu measurable_const)
+  have mC (n : ℕ) : Measurable (C n) := (ms.prodMk ma).prodMk (measurable_translatedCell_at_depth ma mu measurable_const)
   have obs (n : ℕ) : Measurable[A n] (C n) := Measurable.of_comap_le le_rfl
   let F : Filtration ℕ mΩ := {
     seq := A
@@ -124,13 +115,34 @@ theorem translated_dyadic_window_adaptation (μ : Measure Ω) [IsProbabilityMeas
         field_simp [pos.ne']; apply (div_le_div_iff_of_pos_right pos).2; nlinarith
     exact tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) err lim)
   letI : MeasurableSpace Ω := mΩ
+  refine ⟨F,(obs' 0).fst.prodMk point,?_⟩
+  intro T _ w r n nr
+  let data := dyadicWindowData s a u w r
+  have e : Measurable[MeasurableSpace.comap data inferInstance] data := Measurable.of_comap_le le_rfl
+  exact (e.fst.prodMk (parent_read nr e.snd.fst.fst e.snd.fst.snd)).comap_le
+
+/-- The normalized realized point and its actual conditional law given
+the state, translation, window prefix, chosen depth and dyadic cell have
+an adapted stable limit at almost every full mark. All measurable depths
+at least the window index and all measurable prefixes are allowed. -/
+theorem translated_dyadic_window_adaptation (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (ms : Measurable s) (ma : Measurable a) (mu : Measurable u)
+    (r : ℕ → Ω → ℕ) (mr : ∀ n, Measurable (r n)) (nr : ∀ n x, n ≤ r n x)
+    {T : ℕ → Type*} [mT : ∀ n, MeasurableSpace (T n)]
+    (w : (n : ℕ) → Ω → T n) (mw : ∀ n, Measurable (w n)) :
+    ∃ (k : ℕ → ℕ) (Q : Kernel ((S × (Fin d → ℝ)) × (Fin d → ℝ))
+        (ProbabilityMeasure (ObservationCube d) × ObservationCube d)),
+      StrictMono k ∧ IsMarkovKernel Q ∧
+      MarkedSampleLimit μ (fun x => ((s x,a x),u x))
+        (fun n => conditionalWindowPair μ (dyadicWindowData s a u (w n) (r n))
+          (fun x => translatedCellPoint (a x) (u x) (r n x))) k Q ∧
+      ∀ᵐ z ∂μ.map (fun x => ((s x,a x),u x)), AdaptedPairLaw (Q z) := by
+  obtain ⟨F,mark,sub⟩ := translated_cell_filtration (s := s) ms ma mu
   let data n := dyadicWindowData s a u (w n) (r n)
   have md (n : ℕ) : Measurable[mΩ] (data n) :=
-    (ms.prodMk ma).prodMk (((mr n).prodMk (measurable_cell ma mu (mr n))).prodMk (mw n))
-  apply conditional_window_adaptation μ F _ ((obs' 0).fst.prodMk point) data md
-  · intro n
-    have e : Measurable[MeasurableSpace.comap (data n) inferInstance] (data n) := Measurable.of_comap_le le_rfl
-    exact (e.fst.prodMk (parent_read (nr n) e.snd.fst.fst e.snd.fst.snd)).comap_le
+    (ms.prodMk ma).prodMk (((mr n).prodMk (measurable_translatedCell_at_depth ma mu (mr n))).prodMk (mw n))
+  apply conditional_window_adaptation μ F _ mark data md
+  · exact fun n => sub (w n) (r n) n (nr n)
   · exact fun n => measurable_cellPoint ma mu (mr n)
 
 end

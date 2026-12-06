@@ -41,6 +41,21 @@ theorem smoothProjectionScore_continuous (a : ℝ) {r : ℝ} (hr : 0<r) : Contin
   let f : C(PlanarPair,ℝ) := ⟨_,((continuous_const.max (innerMass_cont a r)).log (fun p => (lt_of_lt_of_le hr (le_max_left ..)).ne')).neg⟩
   exact varying_law_integral f (m := id) continuous_id
 
+/-- The direction and the law may vary together at every positive radius. -/
+theorem continuous_smoothProjectionScore {r : ℝ} (hr : 0 < r) :
+    Continuous (fun p : ℝ × PlanarLaw => smoothProjectionScore p.1 r p.2) := by
+  let Z := (ℝ × PlanarLaw) × ObservationCube 2
+  have c : Continuous (fun p : ℝ × ObservationCube 2 => scalarProjection p.1 p.2) := by
+    unfold scalarProjection
+    exact Continuous.div (by fun_prop) (by fun_prop) (fun x => (Real.sqrt_pos.2 (by positivity)).ne')
+  have ih : Continuous (fun p : Z => innerMass p.1.1 r (p.1.2,p.2)) := by
+    let f : C(Z × ObservationCube 2, ℝ) := ⟨_,(bump_cont r).comp
+      ((c.comp (((continuous_fst.comp continuous_fst).comp continuous_fst).prodMk (continuous_snd.comp continuous_fst))).prodMk
+       (c.comp (((continuous_fst.comp continuous_fst).comp continuous_fst).prodMk continuous_snd)))⟩
+    exact varying_law_integral f (continuous_snd.comp continuous_fst)
+  let f : C(Z,ℝ) := ⟨_,((continuous_const.max ih).log (fun _ => (hr.trans_le (le_max_left ..)).ne')).neg⟩
+  exact varying_law_integral f continuous_snd
+
 private theorem mass_bounds (ν : Measure ℝ) [IsProbabilityMeasure ν] {r : ℝ} (hr : 0<r) (x : ℝ) :
     ν.real (ball x r) ≤ ∫ y, bump r x y ∂ν ∧ (∫ y, bump r x y ∂ν) ≤ ν.real (ball x (2*r)) := by
   have nn y : 0≤bump r x y := le_min zero_le_one (le_max_left ..)
@@ -108,9 +123,9 @@ theorem smoothProjectionScore_sandwich (η : PlanarLaw) (a : ℝ) {r : ℝ} (hr 
     exact le_min (bounds x).2 (neg_le_neg (Real.log_le_log (ENNReal.toReal_pos (hx r hr).ne' (measure_ne_top _ _))
       ((mass_bounds ν hr x).1.trans (le_max_right ..))))
 
-private def depthCost (n : ℕ) := -Real.log (((2:ℝ)⁻¹)^(n+1))
+def depthCost (n : ℕ) := -Real.log (((2:ℝ)⁻¹)^(n+1))
 
-private theorem projected_nats (n : ℕ) (a : ℝ) (η : PlanarLaw) :
+theorem projected_nats (n : ℕ) (a : ℝ) (η : PlanarLaw) :
     projectedInformation n a η * depthCost n =
     ∫ y, clippedBallInfo (projectionKernel (a,η)) (((2:ℝ)⁻¹)^(n+1)) y ∂projectionKernel (a,η) := by
   have pos : 0<depthCost n := neg_pos.mpr (Real.log_neg (by positivity)

@@ -181,3 +181,8 @@ run_cmd do
 #print axioms Takagi.MarkedSampleLimit.projected_upper
 #print axioms Takagi.marked_window_reference_projection
 #print axioms Takagi.takagi_planar_cp_vertical_projection
+#print axioms Takagi.MarkedSampleLimit.variable_test
+#print axioms Takagi.MarkedSampleLimit.variable_projected_upper
+#print axioms Takagi.translated_window_piece_recovery
+#print axioms Takagi.clipped_information_piece_upper
+#print axioms Takagi.translated_window_piece_projection
