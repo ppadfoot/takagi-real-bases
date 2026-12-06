@@ -7,7 +7,8 @@ authors:
     email: "yuzhakovtimofei@gmail.com"
 version: "1.0.0"
 date-released: "2026-12-06"
-url: "https://github.com/ppadfoot/takagi-real-bases"
+url: "https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0"
+repository-code: "https://github.com/ppadfoot/takagi-real-bases"
 keywords:
   - Takagi function
   - Hausdorff dimension
@@ -26,5 +27,5 @@ preferred-citation:
   year: 2026
   month: 12
   date-released: "2026-12-06"
-  url: "https://github.com/ppadfoot/takagi-real-bases"
-  notes: "Preprint, version 1.0.0, 6 December 2026."
+  url: "https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0"
+  notes: "Preprint."

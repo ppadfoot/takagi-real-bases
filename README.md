@@ -1,54 +1,67 @@
 # Hausdorff dimension of Takagi graphs for real bases
 
-**Timofei Iuzhakov** · Preprint v1.0.0 · 6 December 2026 · <yuzhakovtimofei@gmail.com>
+Contact email: <yuzhakovtimofei@gmail.com>
 
-[Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [LaTeX source](iuzhakov-takagi-real-bases.tex) · [BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff)
+**Timofei Iuzhakov** · Preprint version **1.0.0** · 6 December 2026
 
-**Lean 4 verification.** The supplement proves the graph and natural-measure dimension formulas for every phase when $0<\lambda\le 1/b$. Above the threshold it proves upper bounds for both the graph dimension and the almost-everywhere upper local dimension of its measure and the uniform lower bound on the explicit first-harmonic series. It also checks the dimension-one consequence of cancellation for general profiles. The supercritical dimension equality and the full phase-spectrum theorem still require Lean proofs. [Proofs, coverage and reproduction instructions](formalization/README.md) · [Axiom audit](formalization/Audit.lean)
+[Article and abstract](https://ppadfoot.github.io/takagi-real-bases/) · [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [LaTeX source](iuzhakov-takagi-real-bases.tex) · [Lean 4 proofs](formalization/README.md) · [How to cite](#how-to-cite-this-preprint)
+
+What is the Hausdorff dimension of a Takagi graph when the frequency ratio can be any real number? **Theorem A gives the exact dimension on every interval of positive length, for every real base and every prescribed sequence of phases.** The classical Takagi function corresponds to base 2, amplitude ½ and zero phases. The same formula covers noninteger bases such as the golden ratio.
 
 ## The graph dimension theorem
 
-Let $\phi(u)=\operatorname{dist}(u,\mathbb Z)$ be the periodic tent function. Fix any real base $b>1$, any $0<\lambda<1$, and any sequence of phases $\theta_0,\theta_1,\ldots$ in $\mathbb R/\mathbb Z$. The paper considers the graph of
+Let φ be the tent function: φ(*t*) is the distance from *t* to the nearest integer. Choose a real base *b* > 1, an amplitude 0 < λ < 1 and a phase θ<sub>n</sub> for each term. The Takagi series is
 
-$$
-T_\theta(x)=\sum_{j=0}^\infty \lambda^j\phi(\theta_j+b^jx).
-$$
+![Tθ(x) equals the sum from n = 0 to infinity of λⁿ φ(bⁿx + θₙ).](assets/takagi-series.svg)
 
-On every interval $J$ of positive length, its Hausdorff dimension is
+Write *G*<sub>I</sub> for the graph on an interval *I* of positive length. Theorem A gives
 
-$$
-\dim_H\operatorname{graph}(T_\theta|_J)=
-\begin{cases}
-1, & 0<\lambda\le b^{-1},\\
-2+\dfrac{\log\lambda}{\log b}, & b^{-1}<\lambda<1.
-\end{cases}
-$$
+![The Hausdorff dimension of the graph is max{1, 2 + log(λ)/log(b)}.](assets/takagi-dimension.svg)
 
-The result includes the all-zero sequence and every prescribed sequence that varies with the scale. On each bounded interval $J$ of positive length, sampling $x$ uniformly from $J$ and mapping it to $(x,T_\theta(x))$ gives an exact-dimensional probability with the same dimension. Thus the local dimension exists and equals the displayed value for almost every sampled point. The exceptional set of inputs may depend on the phases.
+At and below the threshold λ = 1/*b*, the dimension is **1**. Above it, the dimension is **2 + log(λ)/log(*b*)**. On a bounded interval, sample *x* uniformly and plot the point (*x*, *T*<sub>θ</sub>(*x*)). The resulting measure is exact dimensional: its local dimension exists and equals the graph dimension at almost every sampled point. [Theorem A and its examples, PDF](iuzhakov-takagi-real-bases.pdf#page=1)
 
-The unshifted real-power question is stated explicitly by Yu, Selmi, Liang and Li. Earlier work of Mauldin and Williams gives a lower bound approaching the predicted exponent at large bases. The new assertion covers every real base and prescribed phase, including zero, with the same exponent for the natural graph measure. [Yu et al.](https://doi.org/10.1016/j.cam.2026.117799) · [Mauldin and Williams](https://doi.org/10.1090/S0002-9947-1986-0860394-7)
+| Base | Amplitude | Graph dimension |
+| --- | --- | --- |
+| 2 | ½ | 1 |
+| Golden ratio (1 + √5)/2 | *b*<sup>−3/4</sup> | 5/4 |
+| *e*<sup>4</sup> | *e*<sup>−2</sup> | 3/2 |
 
-## A worked test at the golden ratio
+## The real-base question
 
-Take $b=\varphi=(1+\sqrt5)/2$ and $\lambda=\varphi^{-3/4}$. Then $b^{-1}<\lambda<1$ and the formula gives $2+\log_b(\lambda)=5/4$. One can also see directly why the first Fourier harmonic used in the proof survives. If $\varphi^n$ were an integer for some $n\ge1$, its conjugate $(-\varphi^{-1})^n$ would be that same integer. Their absolute values lie on opposite sides of one.
+The dyadic Takagi–Landsberg graph was already understood above the threshold. For general real bases, Mauldin and Williams obtained a lower bound approaching the predicted dimension as the base grows. Yu, Selmi, Liang and Li explicitly ask for the Hausdorff dimension of the unshifted series built from ordinary powers of a real base. Theorem A of this preprint gives the matching lower bound even for a phase chosen separately at each scale. [Bárány, Hochman and Rapaport, Corollary 7.6](https://doi.org/10.1007/s00222-018-00849-y) · [Mauldin and Williams, Theorem 8](https://doi.org/10.1090/S0002-9947-1986-0860394-7) · [Yu et al., Introduction](https://doi.org/10.1016/j.cam.2026.117799)
 
-At frequency $1$, another scale can contribute only if $b^n$ is an integer for some $n\ge1$. At this base the sole contribution therefore has modulus $|\widehat\phi(1)|=1/\pi^2$ for every phase sequence. The paper's projection and transfer theorems turn this nonzero coefficient into the lower bound for the graph. The same calculation applies with arbitrary $\lambda\in(\varphi^{-1},1)$.
+The lower bound rests on a geometric observation. To find the mass of a small square around a graph point, rescale it and measure how long the height stays near its starting value. For the tent, the contributions from other scales cannot cancel the first Fourier harmonic. At the golden ratio the reason is particularly simple: no positive integer power of the golden ratio is an integer, so just one scale contributes. The paper uses projection estimates for these rescaled heights and transfers them to each prescribed phase, including zero.
 
-For an arbitrary base, the tent satisfies $\widehat\phi(k)=-1/(\pi^2k^2)$ at odd $k$ and $\widehat\phi(k)=0$ at nonzero even $k$. If $m=b^h$ is the first positive integral power taking an integer value, the other possible frequencies at this harmonic are $m^\ell$ for $\ell\ge1$. An even $m$ makes them all vanish. For odd $m\ge3$, the sum of their possible moduli, divided by $|\widehat\phi(1)|$, is at most
+## What changes for other periodic profiles?
 
-$$
-\sum_{\ell\ge1}(m^{-2}\lambda^{-h})^\ell < \frac{1}{m-1}\le\frac12
-\qquad(b^{-1}<\lambda<1).
-$$
+Replace the tent by a fixed nonconstant continuous periodic function made of finitely many line segments. Fix *b* and λ above the threshold, and write *D* = 2 + log(λ)/log(*b*). **Theorem B gives two possibilities.** Either every phase sequence gives graph dimension *D*, or varying the phases gives **every dimension from 1 to *D***.
 
-This gives the uniform lower bound $1/(2\pi^2)$ for the modulus of the frequency-one coefficient of the two-sided increment test, regardless of the phases.
+The second case occurs precisely when some phase sequence makes the rescaled two-sided height identically zero. One can then choose a periodic sequence witnessing this cancellation. For example, at *b* = 3/2 take the profile ψ(*t*) = φ(2*t*) − λφ(3*t*). At zero phase successive terms telescope to φ(2*x*), whose graph has dimension 1. Theorem B says that for this same profile, base and amplitude, other phases attain every intermediate dimension. For a fixed profile the paper describes all exceptional parameter pairs by a finite list and its simultaneous roots. [Theorem B, PDF](iuzhakov-takagi-real-bases.pdf#page=2)
 
-## Other periodic profiles
+## Lean 4 formalization
 
-For a fixed nonconstant continuous periodic polygonal profile, the paper also determines the set of graph dimensions attainable by changing the phases. In the range $b^{-1}<\lambda<1$, write $D=2+\log_b\lambda$. On every interval of positive length the spectrum is either $\{D\}$ or the full interval $[1,D]$. The latter case occurs exactly when a two-sided phase makes the increment series vanish identically. When this is possible, a periodic phase witnesses cancellation, and each $d\in[1,D]$ is attained simultaneously on all intervals by one sequence extending any prescribed finite prefix.
+Lean verifies **both conclusions of Theorem A for 0 < λ ≤ 1/*b***, including equality at the threshold. Above it, Lean verifies the upper bounds for the graph and the upper local dimension of its measure, the exact square-mass identity and the lower bound on the explicit first-harmonic series. The supercritical dimension equalities, including 5/4 and 3/2 in the table, still rely on the manuscript’s lower-bound argument. For Theorem B, Lean verifies the dimension-one consequence of cancellation and explicit cancelling examples. The full phase classification remains to be formalized.
 
-For each such profile, the exceptional parameter pairs admitting cancellation are all common integer roots $(R^{1/n},L^{1/n})$, $n\ge1$, of a finite list of pairs $(R,L)$ with rational $R>1$. The knots and slope jumps determine the test. For algebraic input data it is effective. For arbitrary real input it uses exact comparisons. The tent's first-harmonic estimate rules out this exceptional case at every base.
+The published check audited 47 public theorems and replayed 111 declarations through the Lean kernel. [Theorem map and reproduction instructions](formalization/README.md) · [Verification run](https://github.com/ppadfoot/takagi-real-bases/actions/runs/47611016568) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
 
-## Citation
+## How to cite this preprint
 
-Timofei Iuzhakov. *Hausdorff dimension of Takagi graphs for real bases*. Preprint, version 1.0.0, 6 December 2026. [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases*. Preprint, version 1.0.0, 6 December 2026. [GitHub release v1.0.0](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0)
+
+[Download BibTeX](https://raw.githubusercontent.com/ppadfoot/takagi-real-bases/main/CITATION.bib) · [Citation File Format](CITATION.cff)
+
+For LaTeX, add the following entry to your bibliography and cite it with `\cite{iuzhakov2026takagi}`.
+
+```bibtex
+@unpublished{iuzhakov2026takagi,
+  author   = {Iuzhakov, Timofei},
+  title    = {Hausdorff dimension of {Takagi} graphs for real bases},
+  year     = {2026},
+  month    = dec,
+  date     = {2026-12-06},
+  note     = {Preprint, version 1.0.0},
+  url      = {https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0},
+  keywords = {Takagi function, Hausdorff dimension, non-integer bases,
+              prescribed phases, exact-dimensional measures, polygonal profiles}
+}
+```
