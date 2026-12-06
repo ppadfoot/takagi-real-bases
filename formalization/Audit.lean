@@ -131,3 +131,6 @@ run_cmd do
 #print axioms Takagi.transcendental_graph_dimension_lower
 #print axioms Takagi.exp_four_graph_dimension_bounds
 #print axioms Takagi.ergodic_phase_exact_graphs
+#print axioms Takagi.marked_kernel_subsequence
+#print axioms Takagi.conditional_window_adaptation
+#print axioms Takagi.translated_dyadic_window_adaptation
