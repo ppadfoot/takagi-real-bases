@@ -11,3 +11,6 @@ import Takagi.PhaseAverages
 import Takagi.MassDistribution
 import Takagi.JumpTelescope
 import Takagi.ZeroAmplitude
+import Takagi.GoodScales
+import Takagi.TransferWindows
+import Takagi.ConjugatePhase

@@ -2,6 +2,7 @@ import Takagi.OrbitHarmonic
 import Takagi.Lacunary
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Topology.UrysohnsLemma
 
 /-! Adapted from the author’s companion Weierstrass formalization (PhaseAverages.lean).
 Physical-scale orbit averages of finite characters and their uniform
@@ -143,6 +144,44 @@ private def haarEvaluation (b : ℝ) (v : PhaseSpace) : C(PhaseSpace,ℂ) →L[�
 
 private theorem haarEvaluation_apply (b : ℝ) (v : PhaseSpace) (f : C(PhaseSpace,ℂ)) :
     haarEvaluation b v f = ∫ z : orbitGroup b, f (v+z.val) ∂orbitHaar b := rfl
+
+/-- The orbit closure on the bilateral torus is determined exactly by the
+integer characters with vanishing physical frequency. -/
+theorem mem_orbitGroup_iff {b : ℝ} (y : PhaseSpace) :
+    y ∈ orbitGroup b ↔ ∀ h : ℤ →₀ ℤ, phaseFrequency b h = 0 → phaseCharacter h y = 1 := by
+  classical
+  refine ⟨fun hy _ he => phaseCharacter_trivial he ⟨y,hy⟩,?_⟩
+  intro trivialAt
+  let D := haarEvaluation b y - haarEvaluation b 0
+  have annihilates (h : ℤ →₀ ℤ) : D (phaseCharacter h) = 0 := by
+    change haarEvaluation b y _ - haarEvaluation b 0 _ = 0
+    rw [haarEvaluation_apply,haarEvaluation_apply]
+    simp only [zero_add,phaseCharacter_add,integral_const_mul]
+    by_cases hz : phaseFrequency b h = 0
+    · simp [trivialAt h hz]
+    · simp [phaseCharacter_mean_zero hz]
+  have span : Submodule.span ℂ (range phaseCharacter) ≤ LinearMap.ker D :=
+    Submodule.span_le.mpr (by rintro _ ⟨h,rfl⟩; exact annihilates h)
+  have ker := Submodule.topologicalClosure_minimal _ span (isClosed_eq D.continuous continuous_const)
+  rw [phaseCharacters_dense] at ker
+  apply Classical.byContradiction
+  intro hy
+  let T := range (fun z : orbitGroup b => y+z.val)
+  have ht : IsClosed T := (isCompact_range (continuous_const.add continuous_subtype_val)).isClosed
+  have disj : Disjoint (orbitGroup b : Set PhaseSpace) T := by
+    apply disjoint_left.mpr
+    rintro _ hx ⟨z,rfl⟩
+    exact hy (by simpa using (orbitGroup b).sub_mem hx z.property)
+  obtain ⟨f,hzero,hone,_⟩ := exists_continuous_zero_one_of_isClosed
+    (translationOrbit b).range.isClosed_topologicalClosure ht disj
+  let F : C(PhaseSpace,ℂ) := ⟨fun z => f z,Complex.continuous_ofReal.comp f.continuous⟩
+  have zero (z : orbitGroup b) : F z.val = 0 := by
+    change ((f z.val : ℝ):ℂ) = 0; rw [hzero z.property]; norm_num
+  have one (z : orbitGroup b) : F (y+z.val) = 1 := by
+    change ((f (y+z.val) : ℝ):ℂ) = 1; rw [hone (mem_range_self z)]; norm_num
+  have hF : D F = 0 := ker (show F ∈ (⊤ : Submodule ℂ _) from trivial)
+  change haarEvaluation b y F - haarEvaluation b 0 F = 0 at hF
+  simp [haarEvaluation_apply,one,zero] at hF
 
 /-- Difference of empirical integration and its Haar coset mean at the same indices. -/
 private def discrepancy (b : ℝ) (S : Finset ℕ) (θ ψ : ℕ → PhaseSpace) :

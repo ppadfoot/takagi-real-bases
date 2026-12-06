@@ -50,3 +50,10 @@ run_cmd do
 #print axioms Takagi.golden_ratio_dimension_bounds
 #print axioms Takagi.exp_four_dimension_bounds
 #print axioms Takagi.finite_exception_realization
+#print axioms Takagi.stationary_good_scale_mass
+#print axioms Takagi.empirical_finite_good_scales
+#print axioms Takagi.tent_square_leaf_length
+#print axioms Takagi.remote_or_contracting_conjugate
+#print axioms Takagi.transcendental_orbitGroup_eq_top
+#print axioms Takagi.contracting_phase_of_remote_frequency
+#print axioms Takagi.golden_conjugate_phases

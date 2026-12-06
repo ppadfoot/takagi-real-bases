@@ -185,9 +185,9 @@ private theorem cont_term (b lam : ℝ) (V : ℤ → ℝ) (u : ℝ) (j : ℤ) :
   continuous_const.mul ((((cont_coord b j).add continuous_const).add continuous_const).norm.sub
     (((cont_coord b j).add continuous_const).norm))
 
-private theorem bound_term {b lam : ℝ} (hb : 0 < b) (hl : 0 < lam) (V : ℤ → ℝ)
-    (u : ℝ) (j : ℤ) (z : orbitGroup b) : ‖orbitTerm b lam V u j z‖ ≤ envelope b lam u j := by
-  let a := coord b j z + ((V j : ℝ):PhaseCircle)
+private theorem circle_increment_bound {b lam : ℝ} (hb : 0 < b) (hl : 0 < lam)
+    (a : PhaseCircle) (u : ℝ) (j : ℤ) :
+    ‖lam^j * (‖a+((b^j*u:ℝ):PhaseCircle)‖-‖a‖)‖ ≤ envelope b lam u j := by
   let d := ((b^j*u:ℝ):PhaseCircle)
   change ‖lam^j * (‖a+d‖ - ‖a‖)‖ ≤ _
   rw [norm_mul, Real.norm_of_nonneg (zpow_pos hl _).le]
@@ -199,6 +199,10 @@ private theorem bound_term {b lam : ℝ} (hb : 0 < b) (hl : 0 < lam) (V : ℤ �
     rw [add_sub_cancel_left] at h
     have hc : ‖d‖ ≤ ‖b^j*u‖ := QuotientAddGroup.norm_mk_le_norm
     exact h.trans (hc.trans_eq (by rw [norm_mul, Real.norm_of_nonneg (zpow_pos hb _).le,Real.norm_eq_abs]))
+
+private theorem bound_term {b lam : ℝ} (hb : 0 < b) (hl : 0 < lam) (V : ℤ → ℝ)
+    (u : ℝ) (j : ℤ) (z : orbitGroup b) : ‖orbitTerm b lam V u j z‖ ≤ envelope b lam u j :=
+  circle_increment_bound hb hl _ u j
 
 def orbitHeight (b lam : ℝ) (V : ℤ → ℝ) (u : ℝ) (z : orbitGroup b) : ℝ :=
   ∑' j, orbitTerm b lam V u j z
@@ -401,5 +405,34 @@ theorem tent_height_unit_bound {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h
   unfold envelope
   rw [abs_one]
   gcongr
+
+/-- The two-sided tent height on the full phase torus. -/
+def torusHeight (b lam : ℝ) (V : PhaseSpace) (u : ℝ) : ℝ :=
+  ∑' j : ℤ, lam^j * (‖V j + ((b^j*u:ℝ):PhaseCircle)‖ - ‖V j‖)
+
+theorem torusHeight_of_real (b lam : ℝ) (V : ℤ → ℝ) (u : ℝ) :
+    torusHeight b lam (fun j => (V j : PhaseCircle)) u = height tent b lam V u := by
+  apply tsum_congr; intro j
+  simp only [← AddCircle.coe_add,AddCircle.norm_eq,inv_one,one_mul,mul_one,incrementTerm,tent_eq_round]
+
+theorem continuous_torusHeight_window {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) :
+    Continuous (fun z : PhaseSpace × Set.Icc (-1:ℝ) 1 => torusHeight b lam z.1 z.2) := by
+  have hb₀ := zero_lt_one.trans hb
+  have hl := (inv_pos.mpr hb₀).trans hs
+  apply continuous_tsum (u := envelope b lam 1)
+  · intro j
+    have hc : Continuous (fun z : PhaseSpace × Set.Icc (-1:ℝ) 1 => z.1 j) :=
+      (continuous_apply j).comp continuous_fst
+    have hu : Continuous (fun z : PhaseSpace × Set.Icc (-1:ℝ) 1 => (z.2:ℝ)) :=
+      continuous_subtype_val.comp continuous_snd
+    exact continuous_const.mul ((hc.add ((AddCircle.continuous_mk' 1).comp
+      (continuous_const.mul hu))).norm.sub hc.norm)
+  · exact summable_envelope hb hs h1 1
+  · intro j z
+    apply (circle_increment_bound hb₀ hl (z.1 j) z.2 j).trans
+    have hu : |(z.2:ℝ)| ≤ 1 := abs_le.mpr z.2.property
+    unfold envelope
+    rw [abs_one]
+    gcongr
 
 end Takagi
