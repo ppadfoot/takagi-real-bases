@@ -49,3 +49,4 @@ run_cmd do
 #print axioms Takagi.tent_graph_dim_strict_lower
 #print axioms Takagi.golden_ratio_dimension_bounds
 #print axioms Takagi.exp_four_dimension_bounds
+#print axioms Takagi.finite_exception_realization

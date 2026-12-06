@@ -9,11 +9,11 @@ namespace Takagi
 open Set MeasureTheory Complex Real AddCircle
 open scoped Interval Topology
 
-private theorem tent_left {x : ℝ} (hx : x ∈ Icc 0 (1/2)) : tent x = x := by
+theorem tent_left {x : ℝ} (hx : x ∈ Icc 0 (1/2)) : tent x = x := by
   rw [tent_eq_round, abs_sub_round_eq_min, Int.fract_eq_self.mpr ⟨hx.1, by linarith [hx.2]⟩]
   exact min_eq_left (by linarith [hx.2])
 
-private theorem tent_right {x : ℝ} (hx : x ∈ Icc (1/2) 1) : tent x = 1-x := by
+theorem tent_right {x : ℝ} (hx : x ∈ Icc (1/2) 1) : tent x = 1-x := by
   rcases eq_or_lt_of_le hx.2 with rfl | h
   · norm_num [tent_eq_round]
   rw [tent_eq_round, abs_sub_round_eq_min, Int.fract_eq_self.mpr ⟨by linarith [hx.1], h⟩]

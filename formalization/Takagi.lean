@@ -10,3 +10,4 @@ import Takagi.Oscillation
 import Takagi.PhaseAverages
 import Takagi.MassDistribution
 import Takagi.JumpTelescope
+import Takagi.ZeroAmplitude
