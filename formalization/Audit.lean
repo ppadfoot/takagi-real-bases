@@ -86,3 +86,8 @@ run_cmd do
 #print axioms Takagi.tent_physical_square_mass
 #print axioms Takagi.tent_window_square_decay
 #print axioms Takagi.tent_stationary_square_exhaustion
+#print axioms Takagi.prescribed_phase_lower_local_dimension
+#print axioms Takagi.sharp_graph_of_stationary_height
+#print axioms Takagi.zero_phase_sharp_of_haar_height
+#print axioms Takagi.golden_sharp_of_haar_height
+#print axioms Takagi.exp_four_sharp_of_haar_height

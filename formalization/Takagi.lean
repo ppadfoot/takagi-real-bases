@@ -21,3 +21,4 @@ import Takagi.ZeroPhaseLaw
 import Takagi.StationaryWindows
 import Takagi.StationaryComponents
 import Takagi.TransferExhaustion
+import Takagi.SharpZeroPhase
