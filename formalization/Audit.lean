@@ -197,3 +197,10 @@ run_cmd do
 #print axioms Takagi.exp_four_marked_slopes
 #print axioms Takagi.exp_four_affine_at_actual_marks
 #print axioms Takagi.exp_four_height_one_from_scalar_pieces
+#print axioms Takagi.measurable_affine_piece_selection
+#print axioms Takagi.localProjectionRate_of_absolutelyContinuous
+#print axioms Takagi.scalar_piece_model_of_observation
+#print axioms Takagi.ergodic_phase_paired_exact_height
+#print axioms Takagi.exp_four_scalar_piece_models
+#print axioms Takagi.exp_four_stationary_height_one
+#print axioms Takagi.exp_four_all_phases_of_wu_and_decomposition

@@ -53,13 +53,16 @@ private theorem unitHeight_component {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) 
 The measure at each such phase is the image of ordinary length on
 [0,1] under the actual two-sided height. The same t controls all
 sublevel tests on [-1,2] used in the transfer to the graph. -/
-theorem ergodic_phase_exact_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+theorem ergodic_phase_paired_exact_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
     (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace)) :
     ∃ t : ℝ, 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam μ t ∧
+      (∀ᵐ z ∂intervalSourceLaw (μ : Measure PhaseSpace), Tendsto (fun u : ℝ =>
+        Real.log (parentHeightKernel hb hs h1 (parentObservation b 0 z) (ball (sampledHeight b lam z) u)).toReal/Real.log u)
+        (𝓝[>] 0) (𝓝 t)) ∧
       ∀ᵐ V ∂(μ : Measure PhaseSpace), ∀ᵐ y ∂unitHeightKernel hb hs h1 V,
         Tendsto (fun u : ℝ => Real.log (unitHeightKernel hb hs h1 V (ball y u)).toReal/Real.log u) (𝓝[>] 0) (𝓝 t) := by
   obtain ⟨t,tp,t1,lower,rate⟩ := ergodic_phase_height_lower hb hs h1 μ hμ erg
-  refine ⟨t,tp,t1,lower,?_⟩
+  refine ⟨t,tp,t1,lower,rate,?_⟩
   let P := intervalSourceLaw (μ : Measure PhaseSpace)
   let θ := unitHeightKernel hb hs h1
   let y := sampledHeight b lam
@@ -97,6 +100,14 @@ theorem ergodic_phase_exact_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h
   apply (measure_mono (t := {x : ℝ | x∈Icc (-1) 2 ∧ |torusHeight b lam V x-y z|≤u}) ?_).trans hu
   rintro x ⟨hx,hI⟩
   exact ⟨⟨by linarith [hI.1],by linarith [hI.2]⟩,(show |torusHeight b lam V x-y z|<u from hx).le⟩
+
+theorem ergodic_phase_exact_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace)) :
+    ∃ t : ℝ, 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam μ t ∧
+      ∀ᵐ V ∂(μ : Measure PhaseSpace), ∀ᵐ y ∂unitHeightKernel hb hs h1 V,
+        Tendsto (fun u : ℝ => Real.log (unitHeightKernel hb hs h1 V (ball y u)).toReal/Real.log u) (𝓝[>] 0) (𝓝 t) := by
+  obtain ⟨t,ht,h1t,low,_,rate⟩ := ergodic_phase_paired_exact_height hb hs h1 μ hμ erg
+  exact ⟨t,ht,h1t,low,rate⟩
 
 /-- The single physical Haar law needed at zero phase has an exact
 positive stationary height dimension throughout the supercritical range. -/
