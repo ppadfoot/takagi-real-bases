@@ -24,4 +24,7 @@ import Takagi.TransferExhaustion
 import Takagi.SharpZeroPhase
 import Takagi.PeriodicCritical
 import Takagi.HeightPower
-import Takagi.HeightEntropy
+import Takagi.ResolvedBranch
+import Takagi.ConditionalIntervals
+import Takagi.IntervalHeightBound
+import Takagi.ResampledHeight

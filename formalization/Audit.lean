@@ -106,3 +106,11 @@ run_cmd do
 #print axioms Takagi.scalar_rate_bounds
 #print axioms Takagi.interval_branch_entropy
 #print axioms Takagi.stationary_takagi_height_entropy
+#print axioms Takagi.conditional_interval_limit
+#print axioms Takagi.takagi_graph_posterior_zero
+#print axioms Takagi.conditional_height_dimension_lower
+#print axioms Takagi.exp_nat_transcendental
+#print axioms Takagi.exp_four_physical_group
+#print axioms Takagi.exp_four_height_directions
+#print axioms Takagi.exp_four_resampling_preserves_full_sets
+#print axioms Takagi.exp_four_all_phases_of_haar_height
