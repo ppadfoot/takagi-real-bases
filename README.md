@@ -40,9 +40,11 @@ The second case occurs precisely when some phase sequence makes the rescaled two
 
 ## Lean 4 formalization
 
-Lean verifies **both conclusions of Theorem A for 0 < λ ≤ 1/*b***, including equality at the threshold. Above it, Lean verifies the upper bounds for the graph and the upper local dimension of its measure, the exact square-mass identity and the lower bound on the explicit first-harmonic series. The supercritical dimension equalities, including 5/4 and 3/2 in the table, still rely on the manuscript’s lower-bound argument. For Theorem B, Lean verifies the dimension-one consequence of cancellation and explicit cancelling examples. The full phase classification remains to be formalized.
+Lean verifies **both conclusions of Theorem A for 0 < λ ≤ 1/*b***, including equality at the threshold. In the supercritical range, it also proves a sharp result about the actual one-sided series. On every sufficiently small interval centered at *x*, its largest deviation from its value at *x* lies between two positive multiples of *r*<sup>α</sup>, where *r* is the radius and α = −log(λ)/log(*b*). The constants work for every center and every prescribed phase sequence, including zero. The proof identifies the first harmonic on the translation-orbit closure and rules out cancellation for every real base.
 
-The published check audited 47 public theorems and replayed 111 declarations through the Lean kernel. [Theorem map and reproduction instructions](formalization/README.md) · [Verification run](https://github.com/ppadfoot/takagi-real-bases/actions/runs/47611016568) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
+Lean also verifies the graph and measure upper bounds, the square-mass identity, and translation invariance of physical phase averages for almost every horizontal input at each prescribed phase. The missing step for the supercritical equalities, including **5/4** and **3/2** above, is control of the measure of inputs returning to a small vertical interval. The paper derives this from its stationary projection and counting arguments. For Theorem B the formalization verifies the dimension-one implication of cancellation and the telescoping formula for bounded Lipschitz primitives of any lag. The full phase classification remains open in Lean.
+
+[Lean theorem map and reproduction instructions](formalization/README.md) · [Verification runs](https://github.com/ppadfoot/takagi-real-bases/actions/workflows/lean.yml) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
 
 ## How to cite this preprint
 

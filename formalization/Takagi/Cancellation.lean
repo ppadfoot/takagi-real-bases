@@ -10,17 +10,17 @@ def profileSeries (f : ℝ → ℝ) (b lam : ℝ) (V : ℤ → ℝ) (x : ℝ) :=
   ∑' n : ℕ, lam^n * f (V n + b^n*x)
 
 /-- Passing between a one-sided series and any two-sided extension adds a Lipschitz function. -/
-theorem profile_minus_height_lipschitz {f : ℝ → ℝ} {M b lam : ℝ} {K : ℝ≥0}
+theorem uniform_profile_minus_height_lipschitz {f : ℝ → ℝ} {M b lam : ℝ} {K : ℝ≥0}
     (hf : LipschitzWith K f) (hm : ∀ t, ‖f t‖ ≤ M)
-    (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (V : ℤ → ℝ) :
-    ∃ C : ℝ≥0, LipschitzWith C (fun x => profileSeries f b lam V x - height f b lam V x) := by
+    (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) :
+    ∃ C : ℝ≥0, ∀ V : ℤ → ℝ, LipschitzWith C (fun x => profileSeries f b lam V x - height f b lam V x) := by
   let q := (b*lam)⁻¹
   have hb0 := zero_lt_one.trans hb
   have hl := (inv_pos.mpr hb0).trans hs
   have hp := (inv_lt_iff_one_lt_mul₀' hb0).mp hs
   have hq : 0 < q := inv_pos.mpr (mul_pos hb0 hl)
   have hq1 : q < 1 := (inv_lt_one₀ (mul_pos hb0 hl)).mpr hp
-  refine ⟨⟨(K:ℝ)*(1-q)⁻¹, mul_nonneg K.2 (inv_nonneg.mpr (sub_nonneg.mpr hq1.le))⟩, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+  refine ⟨⟨(K:ℝ)*(1-q)⁻¹, mul_nonneg K.2 (inv_nonneg.mpr (sub_nonneg.mpr hq1.le))⟩, fun V => LipschitzWith.of_dist_le_mul fun x y => ?_⟩
   let d (j : ℤ) := incrementTerm f b lam V j x - incrementTerm f b lam V j y
   have hd : Summable d := (summable_increment hf hm hb hs h1 V x).sub (summable_increment hf hm hb hs h1 V y)
   have hz : ∑' j, d j = height f b lam V x - height f b lam V y :=
@@ -59,6 +59,13 @@ theorem profile_minus_height_lipschitz {f : ℝ → ℝ} {M b lam : ℝ} {K : �
   rw [Real.dist_eq, Real.dist_eq, eqd, abs_neg]
   simpa only [Real.norm_eq_abs, NNReal.coe_mk, mul_right_comm] using bound
 
+
+theorem profile_minus_height_lipschitz {f : ℝ → ℝ} {M b lam : ℝ} {K : ℝ≥0}
+    (hf : LipschitzWith K f) (hm : ∀ t, ‖f t‖ ≤ M)
+    (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (V : ℤ → ℝ) :
+    ∃ C : ℝ≥0, LipschitzWith C (fun x => profileSeries f b lam V x - height f b lam V x) := by
+  obtain ⟨C,hC⟩ := uniform_profile_minus_height_lipschitz hf hm hb hs h1
+  exact ⟨C,hC V⟩
 
 theorem cancelling_lipschitz {f : ℝ → ℝ} {M b lam : ℝ} {K : ℝ≥0}
     (hf : LipschitzWith K f) (hm : ∀ t, ‖f t‖ ≤ M)

@@ -6,3 +6,7 @@ import Takagi.Measure
 import Takagi.Resonance
 import Takagi.Examples
 import Takagi.MeasureUpper
+import Takagi.Oscillation
+import Takagi.PhaseAverages
+import Takagi.MassDistribution
+import Takagi.JumpTelescope

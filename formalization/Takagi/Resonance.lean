@@ -127,7 +127,7 @@ def firstTerm (b lam : ℝ) (z : ℕ → ℂ) (n : ℕ) : ℂ :=
     ((lam:ℂ)⁻¹)^n * z n * tentCoeff (Classical.choose H)
   else 0
 
-private theorem firstTerm_eq {b lam : ℝ} (z : ℕ → ℂ) {n k : ℕ} (h : b^n = k) :
+theorem firstTerm_eq {b lam : ℝ} (z : ℕ → ℂ) {n k : ℕ} (h : b^n = k) :
     firstTerm b lam z n = ((lam:ℂ)⁻¹)^n * z n * tentCoeff k := by
   classical
   have H : IntegralPower b n := ⟨k,h⟩

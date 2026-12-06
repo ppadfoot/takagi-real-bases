@@ -8,7 +8,7 @@ run_cmd do
   let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
   let mut count := 0
   for (name, info) in (← getEnv).constants.toList do
-    if name.getPrefix == `Takagi then
+    if !name.isInternal && (`Takagi).isPrefixOf name then
       if info.isAxiom then
         throwError "Unexpected project axiom: {name}"
       if info.isTheorem then
@@ -35,3 +35,13 @@ run_cmd do
 #print axioms Takagi.coboundary_height_zero
 #print axioms Takagi.ae_upper_local_dimension_graphMeasure
 #print axioms Takagi.graphMeasure_exact_iff_lower
+
+#print axioms Takagi.orbitTest_eq_first_harmonic
+#print axioms Takagi.orbitTest_half_lower
+#print axioms Takagi.tent_no_cancelling_phase
+#print axioms Takagi.tent_half_increment_gt
+#print axioms Takagi.tent_series_oscillation
+#print axioms Takagi.Lacunary.average_tendsto_zero_ae
+#print axioms Takagi.prescribed_phase_window_invariance
+#print axioms Takagi.supercritical_conclusions_iff_lower
+#print axioms Takagi.jump_primitive_telescope
