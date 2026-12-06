@@ -6,7 +6,7 @@ noncomputable section
 namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory
 
-def forgetOldest (n : ℕ) (s : FiniteObservation (n+1)) : FiniteObservation n :=
+noncomputable def forgetOldest (n : ℕ) (s : FiniteObservation (n+1)) : FiniteObservation n :=
   ((s.1.1,fun i => s.1.2 (i+1)),fun i => s.2 i.succ)
 
 theorem forgetOldest_observation (b : ℝ) (j : ℤ) (n : ℕ) (z : IntervalSource) :
@@ -25,7 +25,7 @@ theorem measurable_forgetOldest (n : ℕ) : Measurable (forgetOldest n) :=
     (measurable_pi_apply (i+1)).comp (measurable_snd.comp measurable_fst))).prodMk
     (measurable_pi_lambda _ fun i => (measurable_pi_apply i.succ).comp measurable_snd)
 
-def pastFiltration (b : ℝ) (j : ℤ) : Filtration ℕ (inferInstance : MeasurableSpace IntervalSource) where
+noncomputable def pastFiltration (b : ℝ) (j : ℤ) : Filtration ℕ (inferInstance : MeasurableSpace IntervalSource) where
   seq n := MeasurableSpace.comap (finiteObservation b j n) inferInstance
   mono' := by
     apply monotone_nat_of_le_succ; intro n

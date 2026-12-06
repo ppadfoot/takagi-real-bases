@@ -10,12 +10,12 @@ open scoped ENNReal symmDiff
 
 variable {B I E : Type*} [mB : MeasurableSpace B] [mE : MeasurableSpace E]
 
-private def finiteObservation : Set (Set (B × (I → E))) :=
+private def finitePathEvents : Set (Set (B × (I → E))) :=
   {A | MeasurableSet A ∧ ∃ s : Finset I, ∀ (u : B) (v w : I → E),
     (∀ i ∈ s, v i=w i) → ((u,v) ∈ A ↔ (u,w) ∈ A)}
 
-private theorem finiteObservation_dense (μ : Measure (B × (I → E))) [IsFiniteMeasure μ] :
-    μ.MeasureDense finiteObservation := by
+private theorem finitePathEvents_dense (μ : Measure (B × (I → E))) [IsFiniteMeasure μ] :
+    μ.MeasureDense finitePathEvents := by
   classical
   apply Measure.MeasureDense.of_generateFrom_isSetAlgebra_finite
   · constructor
@@ -57,7 +57,7 @@ theorem ae_agree_of_finite_observations {Ω : Type*} [MeasurableSpace Ω] (P : M
   apply le_antisymm _ bot_le
   apply ENNReal.le_of_forall_pos_le_add
   intro ε pos _
-  obtain ⟨C,⟨mC,s,depends⟩,small⟩ := (finiteObservation_dense μ).approx A mA
+  obtain ⟨C,⟨mC,s,depends⟩,small⟩ := (finitePathEvents_dense μ).approx A mA
     (measure_ne_top μ _) ((ε:ℝ)/2) (by positivity)
   obtain ⟨f,g,pf,pg,hp,hq,eq⟩ := couple s
   have same : f ⁻¹' C=g ⁻¹' C := by

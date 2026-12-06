@@ -119,3 +119,7 @@ run_cmd do
 #print axioms Takagi.finite_past_disintegration
 #print axioms Takagi.pastInterval_noncollapse
 #print axioms Takagi.fullPast_conditional_length
+#print axioms Takagi.parentObservation_joint
+#print axioms Takagi.labelledObservation_joint
+#print axioms Takagi.labelledKernel_cell
+#print axioms Takagi.trajectoryCoding
