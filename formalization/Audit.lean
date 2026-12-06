@@ -57,3 +57,7 @@ run_cmd do
 #print axioms Takagi.transcendental_orbitGroup_eq_top
 #print axioms Takagi.contracting_phase_of_remote_frequency
 #print axioms Takagi.golden_conjugate_phases
+#print axioms Takagi.unmatched_real_kink
+#print axioms Takagi.realSlopeSeries_no_continuous_representative
+#print axioms Takagi.realSlopeSeries_triangle
+#print axioms Takagi.golden_slope_triangle
