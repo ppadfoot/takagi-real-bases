@@ -14,4 +14,4 @@ import Takagi.ZeroAmplitude
 import Takagi.GoodScales
 import Takagi.TransferWindows
 import Takagi.ConjugatePhase
-import Takagi.RealSimplex
+import Takagi.LineEscape

@@ -38,6 +38,10 @@ private lemma tail_bound {q : ℝ} (hq : 0 ≤ q) (h1 : q < 1)
     _ ≤ ∑' i : ℕ, ‖f (i+n)‖ := norm_tsum_le_tsum_norm shift
     _ = _ := by simp_rw [size,pow_add]; rw [tsum_mul_right,tsum_geometric_of_lt_one hq h1]; ring
 
+theorem realSlopeSeries_abs_le {q : ℝ} (hq : 0 ≤ q) (h1 : q < 1)
+    (c : ℝ) (U : ℕ → ℝ) (x : ℝ) : |realSlopeSeries c q U x| ≤ 1/(1-q) := by
+  simpa [slopePrefix] using tail_bound hq h1 c U 0 x
+
 private lemma slopes_away {c y d : ℝ} (hc : c ≠ 0) (U : ℕ → ℝ) (i : ℕ)
     (hy : y ∉ kinkLattice c (U i) i) :
     ∀ᶠ t : ℝ in 𝓝 0,

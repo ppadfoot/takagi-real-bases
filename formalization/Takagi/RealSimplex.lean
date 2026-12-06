@@ -8,27 +8,38 @@ namespace Takagi
 open Set Filter MeasureTheory
 open scoped Topology
 
-theorem realSlopeSeries_ae_continuousAt {c q : ℝ} (hc : c ≠ 0) (hq : 0 ≤ q)
-    (h1 : q < 1) (U : ℕ → ℝ) : ∀ᵐ x : ℝ ∂volume, ContinuousAt (realSlopeSeries c q U) x := by
-  have avoid (i : ℕ) : ∀ᵐ x : ℝ ∂volume, x ∉ kinkLattice c (U i) i := by
-    exact (Set.countable_range _).ae_not_mem _
-  filter_upwards [ae_all_iff.2 avoid] with x hx
-  let f (z : ℝ) (i : ℕ) := q^i * tentSlope (U i+z/c^i)
+/-- The slope series depends continuously on both phase and position at a
+parameter for which the horizontal coordinate avoids all kink levels. -/
+theorem realSlopeSeries_continuousAt_family {X : Type*} [TopologicalSpace X]
+    {c q : ℝ} (hc : c ≠ 0) (hq : 0 ≤ q) (h1 : q < 1)
+    (U : X → ℕ → ℝ) (v : X → ℝ) (x : X)
+    (hU : ∀ i, ContinuousAt (fun z => U z i) x) (hv : ContinuousAt v x)
+    (regular : ∀ i, v x ∉ kinkLattice c (U x i) i) :
+    ContinuousAt (fun z => realSlopeSeries c q (U z) (v z)) x := by
+  let f (z : X) (i : ℕ) := q^i * tentSlope (U z i+v z/c^i)
   change Tendsto (fun z => ∑' i, f z i) (𝓝 x) (𝓝 (∑' i, f x i))
   apply tendsto_tsum_of_dominated_convergence (summable_geometric_of_lt_one hq h1)
   · intro i
-    let s (z : ℝ) := 2*(U i+z/c^i)
+    let s (z : X) := 2*(U z i+v z/c^i)
     let k := ⌊s x⌋
     have low : (k : ℝ) < s x := (Int.floor_le _).lt_of_ne (by
-      intro e; exact hx i ((mem_kinkLattice_iff hc i).2 ⟨k,e.symm⟩))
+      intro e; exact regular i ((mem_kinkLattice_iff hc i).2 ⟨k,e.symm⟩))
     have top := Int.lt_floor_add_one (s x)
-    have H : ContinuousAt s x := by dsimp [s]; fun_prop
+    have H : ContinuousAt s x := continuousAt_const.mul ((hU i).add (hv.div_const _))
     have nearby := H (isOpen_Ioo.mem_nhds (show s x ∈ Ioo (k:ℝ) (k+1) from ⟨low,top⟩))
     apply tendsto_const_nhds.congr'
     filter_upwards [nearby] with w hw
     change q^i*(-1:ℝ)^k = q^i*(-1:ℝ)^⌊s w⌋
     rw [Int.floor_eq_iff.mpr ⟨hw.1.le,hw.2⟩]
   · exact Eventually.of_forall (fun z i => by simp [f,tentSlope,norm_mul,norm_zpow,abs_of_nonneg hq,Real.norm_of_nonneg])
+
+theorem realSlopeSeries_ae_continuousAt {c q : ℝ} (hc : c ≠ 0) (hq : 0 ≤ q)
+    (h1 : q < 1) (U : ℕ → ℝ) : ∀ᵐ x : ℝ ∂volume, ContinuousAt (realSlopeSeries c q U) x := by
+  have avoid (i : ℕ) : ∀ᵐ x : ℝ ∂volume, x ∉ kinkLattice c (U i) i :=
+    (Set.countable_range _).ae_not_mem _
+  filter_upwards [ae_all_iff.2 avoid] with x hx
+  exact realSlopeSeries_continuousAt_family hc hq h1 (fun _ => U) id x
+    (fun _ => continuousAt_const) continuousAt_id hx
 
 private lemma open_interval_at {s : Set ℝ} (hs : IsOpen s) {x : ℝ} (hx : x ∈ s) :
     ∃ a b : ℝ, a < x ∧ x < b ∧ Ioo a b ⊆ s := by

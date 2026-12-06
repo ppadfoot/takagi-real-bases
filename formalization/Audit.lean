@@ -61,3 +61,5 @@ run_cmd do
 #print axioms Takagi.realSlopeSeries_no_continuous_representative
 #print axioms Takagi.realSlopeSeries_triangle
 #print axioms Takagi.golden_slope_triangle
+#print axioms Takagi.realSlopeSeries_uniform_triangle
+#print axioms Takagi.realSlopeSeries_line_escape
