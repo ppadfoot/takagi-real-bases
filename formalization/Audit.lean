@@ -186,3 +186,8 @@ run_cmd do
 #print axioms Takagi.translated_window_piece_recovery
 #print axioms Takagi.clipped_information_piece_upper
 #print axioms Takagi.translated_window_piece_projection
+#print axioms Takagi.forget_window_label
+#print axioms Takagi.state_projected_cell_increment
+#print axioms Takagi.scalar_address_information_rate
+#print axioms Takagi.recorded_direction_window_upper
+#print axioms Takagi.marked_piece_projection_upper

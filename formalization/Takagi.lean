@@ -42,3 +42,4 @@ import Takagi.VerticalProjection
 import Takagi.MixedProjections
 import Takagi.MarkedVariableTest
 import Takagi.PieceProjection
+import Takagi.PieceWindowLimit

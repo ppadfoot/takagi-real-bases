@@ -44,65 +44,69 @@ theorem measurable_scalarAddress (k : ℕ) : Measurable (scalarAddress k) := Int
 /-- The expected clipped ball information in the projected actual cell,
 in nats, is at most the scalar output entropy increment plus five.
 The cell law conditions on the full supplied state and the input cell. -/
-theorem reference_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+theorem state_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {u : Ω → Fin 2 → ℝ}
-    (ms : Measurable s) (mu : Measurable u) (o : S → Fin 2 → ℝ) (mo : Measurable o) (a : ℝ) (k l : ℕ)
+    (ms : Measurable s) (mu : Measurable u) (o : S → Fin 2 → ℝ) (mo : Measurable o) (a : S → ℝ) (ma : Measurable a) (k l : ℕ)
     (prior : Kernel S ℝ) [IsMarkovKernel prior]
-    (nz : ∀ i, ∀ᵐ x ∂μ, prior (s x) (scalarAddress i ⁻¹' {outputIndex a i (u x)})≠0)
-    (it : ∀ i, Integrable (fun x => scalarCellInfo (prior (s x)) i (planarForm a (u x))) μ) :
+    (nz : ∀ i, ∀ᵐ x ∂μ, prior (s x) (scalarAddress i ⁻¹' {outputIndex (a (s x)) i (u x)})≠0)
+    (it : ∀ i, Integrable (fun x => scalarCellInfo (prior (s x)) i (planarForm (a (s x)) (u x))) μ) :
     let Y := cellWindowPair μ s (o ∘ s) u k
-    let J (i : ℕ) := ∫ x, scalarCellInfo (prior (s x)) i (planarForm a (u x)) ∂μ
+    let J (i : ℕ) := ∫ x, scalarCellInfo (prior (s x)) i (planarForm (a (s x)) (u x)) ∂μ
     let L := -Real.log (((2:ℝ)⁻¹)^(l+1))
-    (∫ x, projectedInformation l a (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
+    (∫ x, projectedInformation l (a (s x)) (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
   intro Y J L
   let c (x : Ω) := translatedCell (o (s x)) (u x) k
   let v (x : Ω) := translatedCellPoint (o (s x)) (u x) k
   let data x := (s x,c x)
   let K := condDistrib v data μ
   let law (z : S × (Fin 2 → ℤ)) : PlanarLaw := ⟨K z,inferInstance⟩
-  let out (i : ℕ) := outputIndex a i ∘ u
+  let out (i : ℕ) (x : Ω) := outputIndex (a (s x)) i (u x)
   let j := out (k+(l+1))
   let r := ((2:ℝ)⁻¹)^(l+1)
-  let F (z : (S × (Fin 2 → ℤ)) × ObservationCube 2) := ⌊(2:ℝ)^(l+1)*((cellOffset a z.1.2+(2:ℝ)^k*planarForm a (o z.1.1))+scalarProjection a z.2)⌋
+  let F (z : (S × (Fin 2 → ℤ)) × ObservationCube 2) := ⌊(2:ℝ)^(l+1)*((cellOffset (a z.1.1) z.1.2+(2:ℝ)^k*planarForm (a z.1.1) (o z.1.1))+scalarProjection (a z.1.1) z.2)⌋
   have cf := translated_cell_measurable (mo.comp ms) mu k
   have md : Measurable data := ms.prodMk cf.1
-  have pi : Measurable (scalarProjection a) := measurable_scalarProjection.comp (measurable_const.prodMk measurable_id)
-  have ofm : Measurable (cellOffset a) := measurable_of_countable _
-  have mform : Measurable (planarForm a) := (((measurable_const.mul (measurable_pi_apply 0)).add (measurable_pi_apply 1)).div_const _)
-  have offs : Measurable (fun z : S × (Fin 2 → ℤ) => cellOffset a z.2+(2:ℝ)^k*planarForm a (o z.1)) := (ofm.comp measurable_snd).add (measurable_const.mul ((mform.comp mo).comp measurable_fst))
-  have mf : Measurable F := Int.measurable_floor.comp (measurable_const.mul ((offs.comp measurable_fst).add (pi.comp measurable_snd)))
-  have mout i : Measurable (out i) := Int.measurable_floor.comp (measurable_const.mul
-    (((measurable_const.mul ((measurable_pi_apply 0).comp mu)).add ((measurable_pi_apply 1).comp mu)).div_const _))
-  have jeq : (fun x => F (data x,v x))=j := funext fun x => (output_recenter a (u x) (o (s x)) k (l+1)).symm
+  have pi (t : S) : Measurable (scalarProjection (a t)) := measurable_scalarProjection.comp (measurable_const.prodMk measurable_id)
+  have mp : Measurable (fun z : (S × (Fin 2 → ℤ)) × ObservationCube 2 => scalarProjection (a z.1.1) z.2) :=
+    measurable_scalarProjection.comp ((ma.comp measurable_fst.fst).prodMk measurable_snd)
+  have form : Measurable (fun p : ℝ × (Fin 2 → ℝ) => planarForm p.1 p.2) := by unfold planarForm; fun_prop
+  have output := form.comp ((ma.comp ms).prodMk mu)
+  have ofm : Measurable (fun z : S × (Fin 2 → ℤ) => cellOffset (a z.1) z.2) :=
+    form.comp ((ma.comp measurable_fst).prodMk ((measurable_of_countable (f := fun z : Fin 2 → ℤ => fun j => (z j : ℝ))).comp measurable_snd))
+  have offs : Measurable (fun z : S × (Fin 2 → ℤ) => cellOffset (a z.1) z.2+(2:ℝ)^k*planarForm (a z.1) (o z.1)) :=
+    ofm.add (measurable_const.mul ((form.comp (ma.prodMk mo)).comp measurable_fst))
+  have mf : Measurable F := Int.measurable_floor.comp (measurable_const.mul ((offs.comp measurable_fst).add mp))
+  have mout i : Measurable (out i) := (measurable_scalarAddress i).comp output
+  have jeq : (fun x => F (data x,v x))=j := funext fun x => (output_recenter (a (s x)) (u x) (o (s x)) k (l+1)).symm
   have joint := observableKernel_joint μ (μ.map data) K data v md cf.2 (compProd_map_condDistrib cf.2.aemeasurable).symm F mf
   rw [show (fun x => (data x,F (data x,v x)))=(fun x => (data x,j x)) from funext (fun x => congrArg (Prod.mk _) (congrFun jeq x))] at joint
   have eq := condDistrib_ae_eq_of_measure_eq_compProd md (mout _) _ joint
-  let nu (z : S × (Fin 2 → ℤ)) := projectionKernel (a,law z)
-  let G (p : (S × (Fin 2 → ℤ)) × ObservationCube 2) := clippedBallInfo (nu p.1) r (scalarProjection a p.2)
+  let nu (z : S × (Fin 2 → ℤ)) := projectionKernel (a z.1,law z)
+  let G (p : (S × (Fin 2 → ℤ)) × ObservationCube 2) := clippedBallInfo (nu p.1) r (scalarProjection (a p.1.1) p.2)
   have rp : 0<r := by positivity
   have r1 : r<1 := pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
   have lpos : 0<L := neg_pos.mpr (Real.log_neg rp r1)
-  have mnu : Measurable (fun z : S × (Fin 2 → ℤ) => (a,law z)) := measurable_const.prodMk (kernelLaw_measurable K)
-  let source := projectionKernel.comap (fun z : S × (Fin 2 → ℤ) => (a,law z)) mnu
+  have mnu : Measurable (fun z : S × (Fin 2 → ℤ) => (a z.1,law z)) := (ma.comp measurable_fst).prodMk (kernelLaw_measurable K)
+  let source := projectionKernel.comap (fun z : S × (Fin 2 → ℤ) => (a z.1,law z)) mnu
   let K' : Kernel ((S × (Fin 2 → ℤ)) × ObservationCube 2) ℝ := source.comap Prod.fst measurable_fst
-  have ballset : MeasurableSet {q : ((S × (Fin 2 → ℤ)) × ObservationCube 2) × ℝ | dist q.2 (scalarProjection a q.1.2)<r} :=
-    measurableSet_lt (measurable_snd.dist (pi.comp measurable_fst.snd)) measurable_const
-  have mass : Measurable (fun p : (S × (Fin 2 → ℤ)) × ObservationCube 2 => nu p.1 (ball (scalarProjection a p.2) r)) :=
+  have ballset : MeasurableSet {q : ((S × (Fin 2 → ℤ)) × ObservationCube 2) × ℝ | dist q.2 (scalarProjection (a q.1.1.1) q.1.2)<r} :=
+    measurableSet_lt (measurable_snd.dist (mp.comp measurable_fst)) measurable_const
+  have mass : Measurable (fun p : (S × (Fin 2 → ℤ)) × ObservationCube 2 => nu p.1 (ball (scalarProjection (a p.1.1) p.2) r)) :=
     Kernel.measurable_kernel_prodMk_left (κ := K') ballset
   have mG : Measurable G := measurable_const.min (Real.measurable_log.comp mass.ennreal_toReal).neg
   have intG : Integrable G (μ.map (fun x => (data x,v x))) := by
     apply (integrable_const L).mono' mG.aestronglyMeasurable
     exact Eventually.of_forall fun p => by
-      have h := clippedBallInfo_bounds (nu p.1) rp r1.le (scalarProjection a p.2)
+      have h := clippedBallInfo_bounds (nu p.1) rp r1.le (scalarProjection (a p.1.1) p.2)
       simpa only [G,Real.norm_eq_abs,abs_of_nonneg h.1] using h.2
   have itf := (integrable_map_measure mG.aestronglyMeasurable (md.prodMk cf.2).aemeasurable).1 intG
-  let candidate (i : Fin 5) (z : S × (Fin 2 → ℤ)) := ⌊cellOffset a z.2+(2:ℝ)^k*planarForm a (o z.1)⌋+i.val-2
+  let candidate (i : Fin 5) (z : S × (Fin 2 → ℤ)) := ⌊cellOffset (a z.1) z.2+(2:ℝ)^k*planarForm (a z.1) (o z.1)⌋+i.val-2
   have mcand i : Measurable (candidate i) := ((Int.measurable_floor.comp offs).add_const _).sub_const _
-  have bound := reference_output_cell_bound μ md (mform.comp mu) (measurable_scalarAddress (k+(l+1))) (measurable_scalarAddress k) (prior.comap Prod.fst measurable_fst)
+  have bound := reference_output_cell_bound μ md output (measurable_scalarAddress (k+(l+1))) (measurable_scalarAddress k) (prior.comap Prod.fst measurable_fst)
     (parent := fun z => z/(2:ℤ)^(l+1)) (fun x => by
       have H := translatedCell_parent (Nat.le_add_right k (l+1)) (0 : Fin 1 → ℝ) (fun _ => x) (0:Fin 1)
       simpa only [translatedCell,Pi.zero_apply,sub_zero,Nat.add_sub_cancel_left] using H)
-    candidate mcand (Eventually.of_forall fun x => translated_output_candidates a (u x) (o (s x)) k)
+    candidate mcand (Eventually.of_forall fun x => translated_output_candidates (a (s x)) (u x) (o (s x)) k)
     (nz _) (it _) (it _) itf
   have score : ∀ᵐ x ∂μ, G (data x,v x) ≤ -Real.log ((condDistrib j data μ (data x)).real {j x}) := by
     filter_upwards [ae_of_ae_map md.aemeasurable eq,conditional_atom_positive μ md (mout (k+(l+1)))] with x hx nz
@@ -110,14 +114,14 @@ theorem reference_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [
     have massEq : (condDistrib j data μ (data x)) {j x} = K (data x) D := by
       rw [←hx]; exact Measure.map_apply (mf.comp measurable_prodMk_left) (measurableSet_singleton _)
     -- The realised fine cell is contained in the projected open ball.
-    have into : D ⊆ scalarProjection a ⁻¹' ball (scalarProjection a (v x)) r := by
+    have into : D ⊆ scalarProjection (a (s x)) ⁻¹' ball (scalarProjection (a (s x)) (v x)) r := by
       intro z hz
       have he : F (data x,z) = F (data x,v x) := (show F (data x,z)=j x from hz).trans (congrFun jeq x).symm
       simpa only [r,inv_pow] using close_of_index ((2:ℝ)^(l+1)) _ _ _ (by positivity) he
-    have le : (condDistrib j data μ (data x)).real {j x} ≤ (nu (data x)).real (ball (scalarProjection a (v x)) r) := by
+    have le : (condDistrib j data μ (data x)).real {j x} ≤ (nu (data x)).real (ball (scalarProjection (a (s x)) (v x)) r) := by
       apply ENNReal.toReal_mono (measure_ne_top _ _); rw [massEq]
-      change _ ≤ (Measure.map (scalarProjection a) (K (data x))) _
-      rw [Measure.map_apply pi measurableSet_ball]; exact measure_mono into
+      change _ ≤ (Measure.map (scalarProjection (a (s x))) (K (data x))) _
+      rw [Measure.map_apply (pi _) measurableSet_ball]; exact measure_mono into
     apply (min_le_right ..).trans
     apply neg_le_neg; apply Real.log_le_log _ le
     exact ENNReal.toReal_pos nz (measure_ne_top _ _)
@@ -129,8 +133,22 @@ theorem reference_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [
   rw [intEq]; apply integral_congr_ae; apply Eventually.of_forall; intro x
   change (∫ y, clippedBallInfo (nu (data x)) r y / L ∂nu (data x))*L = _
   rw [integral_div,div_mul_cancel₀ _ lpos.ne']
-  change (∫ y, clippedBallInfo (nu (data x)) r y ∂(K (data x)).map (scalarProjection a)) = _
-  exact integral_map (μ := K (data x)) pi.aemeasurable (clippedBallInfo_integrable (nu (data x)) rp r1.le).aestronglyMeasurable
+  change (∫ y, clippedBallInfo (nu (data x)) r y ∂(K (data x)).map (scalarProjection (a (s x)))) = _
+  exact integral_map (μ := K (data x)) (pi _).aemeasurable (clippedBallInfo_integrable (nu (data x)) rp r1.le).aestronglyMeasurable
+
+
+/-- Fixed-direction specialization. -/
+theorem reference_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {u : Ω → Fin 2 → ℝ}
+    (ms : Measurable s) (mu : Measurable u) (o : S → Fin 2 → ℝ) (mo : Measurable o) (a : ℝ) (k l : ℕ)
+    (prior : Kernel S ℝ) [IsMarkovKernel prior]
+    (nz : ∀ i, ∀ᵐ x ∂μ, prior (s x) (scalarAddress i ⁻¹' {outputIndex a i (u x)})≠0)
+    (it : ∀ i, Integrable (fun x => scalarCellInfo (prior (s x)) i (planarForm a (u x))) μ) :
+    let Y := cellWindowPair μ s (o ∘ s) u k
+    let J (i : ℕ) := ∫ x, scalarCellInfo (prior (s x)) i (planarForm a (u x)) ∂μ
+    let L := -Real.log (((2:ℝ)⁻¹)^(l+1))
+    (∫ x, projectedInformation l a (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
+  exact state_projected_cell_increment μ ms mu o mo (fun _ => a) measurable_const k l prior nz it
 
 /-- The expected clipped ball information in the projected actual cell,
 in nats, is at most the scalar output entropy increment plus five.

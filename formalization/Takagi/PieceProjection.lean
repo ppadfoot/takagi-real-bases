@@ -100,6 +100,76 @@ theorem conditional_piece_projection_upper {Ω S I : Type*} [MeasurableSpace Ω]
 unrestricted window cell is bounded by the information after revealing
 that event, with a single error tending to zero in mean. The bound holds
 simultaneously for all directions, random depths and prefix records. -/
+theorem translated_window_label_projection {Ω S T I : Type*} [m : MeasurableSpace Ω]
+    [MeasurableSpace S] [StandardBorelSpace S] [MeasurableSpace T]
+    [MeasurableSpace I] [MeasurableSingletonClass I] [StandardBorelSpace I] [Countable I] [Nonempty I]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {a u : Ω → Fin 2 → ℝ}
+    (ms : Measurable s) (ma : Measurable a) (mu : Measurable u)
+    {labelOf : ((S × (Fin 2 → ℝ)) × (Fin 2 → ℝ)) → I} (mlab : Measurable labelOf) (j : I)
+    {ε : ℝ} (hε : 0 < ε) :
+    let label x := labelOf ((s x,a x),u x)
+    let E := label ⁻¹' {j}
+    ∀ᶠ n in atTop, ∀ (w : Ω → T) (r : Ω → ℕ), Measurable w → Measurable r → (∀ x, n ≤ r x) →
+      let data := dyadicWindowData s a u w r
+      let v x := translatedCellPoint (a x) (u x) (r x)
+      ∃ δ : Ω → ℝ, (∀ x, 0 ≤ δ x) ∧ Integrable δ μ ∧ (∫ x, δ x ∂μ) < ε ∧
+        ∀ᵐ x ∂μ, x ∈ E →
+          let full : PlanarLaw := ⟨condDistrib v data μ (data x),inferInstance⟩
+          let piece : PlanarLaw := ⟨condDistrib v (fun y => (data y,label y)) μ (data x,label x),inferInstance⟩
+          ∀ (θ : ℝ) (l : ℕ), projectedInformation l θ full * depthCost l ≤
+            projectedInformation l θ piece * depthCost l + δ x*(1+depthCost l) := by
+  classical
+  intro label E
+  let A := labelOf ⁻¹' {j}
+  have mA : MeasurableSet A := mlab (measurableSet_singleton _)
+  let f (x : Ω) := A.indicator (fun _ => (1:ℝ)) ((s x,a x),u x)
+  have mE : MeasurableSet E := ((ms.prodMk ma).prodMk mu) mA
+  have it : Integrable f μ := (integrable_const (1:ℝ)).mono'
+    (((measurable_const.indicator mA).comp ((ms.prodMk ma).prodMk mu)).aestronglyMeasurable)
+    (Eventually.of_forall fun x => by by_cases h : ((s x,a x),u x) ∈ A <;> simp [f,h])
+  filter_upwards [translated_window_piece_recovery (T := T) μ ms ma mu mA hε] with n hn
+  intro w r mw mr nr data v
+  let B := MeasurableSpace.comap data inferInstance
+  letI : MeasurableSpace Ω := m
+  have md : Measurable data := (ms.prodMk ma).prodMk ((mr.prodMk (measurable_translatedCell_at_depth ma mu mr)).prodMk mw)
+  have mv : Measurable v := by
+    apply measurable_pi_lambda; intro j; apply Measurable.subtype_mk
+    exact measurable_fract.comp (((measurable_of_countable (f := fun k : ℕ => (2:ℝ)^k)).comp mr).mul
+      (((measurable_pi_apply j).comp mu).sub ((measurable_pi_apply j).comp ma)))
+  have ml : Measurable label := mlab.comp ((ms.prodMk ma).prodMk mu)
+  let obs x := (label x,v x)
+  let D : Set (I × ObservationCube 2) := Prod.fst ⁻¹' {j}
+  have mD : MeasurableSet D := measurable_fst (measurableSet_singleton j)
+  let h := D.indicator (fun _ => (1:ℝ))
+  have mh : Measurable h := measurable_const.indicator mD
+  have eq : (fun x => h (obs x)) = f := by
+    funext x; by_cases e : label x = j
+    · have hD : obs x ∈ D := e
+      have hA : ((s x,a x),u x) ∈ A := e
+      simp only [h,f,Set.indicator_of_mem hD,Set.indicator_of_mem hA]
+    · have hD : obs x ∉ D := e
+      have hA : ((s x,a x),u x) ∉ A := e
+      simp only [h,f,Set.indicator_of_not_mem hD,Set.indicator_of_not_mem hA]
+  have ce := condExp_ae_eq_integral_condDistrib (μ := μ) md (ml.prodMk mv).aemeasurable mh.stronglyMeasurable (eq.symm ▸ it)
+  rw [eq] at ce
+  refine ⟨fun x => |f x - (μ[f|B]) x|,fun _ => abs_nonneg _,(it.sub integrable_condExp).abs,hn w r mw mr nr,?_⟩
+  filter_upwards [conditional_piece_projection_upper μ md ml mv,ce] with x hx hce
+  intro e full piece θ l
+  have hA : ((s x,a x),u x) ∈ A := e
+  have lab : label x = j := e
+  let K := condDistrib obs data μ (data x)
+  have vce : (μ[f|B]) x = K.real D := hce.trans (by
+    change (∫ y, D.indicator (fun _ => (1:ℝ)) y ∂K) = _
+    rw [integral_indicator mD,setIntegral_const,smul_eq_mul,mul_one])
+  have p1 : K.real D ≤ 1 := (measureReal_mono (subset_univ D)).trans_eq (measureReal_univ_eq_one (μ := K))
+  have eqδ : |f x - (μ[f|B]) x| = 1 - K.real D := by
+    rw [vce, show f x = 1 from Set.indicator_of_mem hA _,abs_of_nonneg (sub_nonneg.2 p1)]
+  rw [eqδ]
+  have main := hx θ l
+  change _ ≤ _ + (1 - K.real (Prod.fst ⁻¹' {label x})) * _ at main
+  simpa only [full,piece,D,lab] using main
+
+/-- Binary membership specialization of the countable-piece comparison. -/
 theorem translated_window_piece_projection {Ω S T : Type*} [m : MeasurableSpace Ω]
     [MeasurableSpace S] [StandardBorelSpace S] [MeasurableSpace T]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {a u : Ω → Fin 2 → ℝ}
@@ -118,50 +188,24 @@ theorem translated_window_piece_projection {Ω S T : Type*} [m : MeasurableSpace
           ∀ (θ : ℝ) (l : ℕ), projectedInformation l θ full * depthCost l ≤
             projectedInformation l θ piece * depthCost l + δ x*(1+depthCost l) := by
   classical
+  let code := A.indicator (fun _ => (1:ℕ))
+  have mc : Measurable code := measurable_const.indicator mA
+  have H := translated_window_label_projection (T := T) μ ms ma mu mc 1 hε
   intro E
-  let f (x : Ω) := A.indicator (fun _ => (1:ℝ)) ((s x,a x),u x)
-  have mE : MeasurableSet E := ((ms.prodMk ma).prodMk mu) mA
-  have it : Integrable f μ := (integrable_const (1:ℝ)).mono'
-    (((measurable_const.indicator mA).comp ((ms.prodMk ma).prodMk mu)).aestronglyMeasurable)
-    (Eventually.of_forall fun x => by by_cases h : ((s x,a x),u x) ∈ A <;> simp [f,h])
-  filter_upwards [translated_window_piece_recovery (T := T) μ ms ma mu mA hε] with n hn
-  intro w r mw mr nr data v label
-  let B := MeasurableSpace.comap data inferInstance
-  letI : MeasurableSpace Ω := m
-  have md : Measurable data := (ms.prodMk ma).prodMk ((mr.prodMk (measurable_translatedCell_at_depth ma mu mr)).prodMk mw)
-  have mv : Measurable v := by
-    apply measurable_pi_lambda; intro j; apply Measurable.subtype_mk
-    exact measurable_fract.comp (((measurable_of_countable (f := fun k : ℕ => (2:ℝ)^k)).comp mr).mul
-      (((measurable_pi_apply j).comp mu).sub ((measurable_pi_apply j).comp ma)))
-  have ml : Measurable label := measurable_const.indicator mE
-  let obs x := (label x,v x)
-  let D : Set (ℕ × ObservationCube 2) := Prod.fst ⁻¹' {1}
-  have mD : MeasurableSet D := measurable_fst (measurableSet_singleton 1)
-  let h := D.indicator (fun _ => (1:ℝ))
-  have mh : Measurable h := measurable_const.indicator mD
-  have eq : (fun x => h (obs x)) = f := by
+  have eq : (fun x => code ((s x,a x),u x)) = E.indicator (fun _ => (1:ℕ)) := by
     funext x; by_cases e : x ∈ E
     · have hA : ((s x,a x),u x) ∈ A := e
-      simp [h,D,obs,label,f,e,hA]
+      simp [code,e,hA]
     · have hA : ((s x,a x),u x) ∉ A := e
-      simp [h,D,obs,label,f,e,hA]
-  have ce := condExp_ae_eq_integral_condDistrib (μ := μ) md (ml.prodMk mv).aemeasurable mh.stronglyMeasurable (eq.symm ▸ it)
-  rw [eq] at ce
-  refine ⟨fun x => |f x - (μ[f|B]) x|,(it.sub integrable_condExp).abs,hn w r mw mr nr,?_⟩
-  filter_upwards [conditional_piece_projection_upper μ md ml mv,ce] with x hx hce
-  intro e full piece θ l
-  have hA : ((s x,a x),u x) ∈ A := e
-  have lab : label x = 1 := Set.indicator_of_mem e _
-  let K := condDistrib obs data μ (data x)
-  have vce : (μ[f|B]) x = K.real D := hce.trans (by
-    change (∫ y, D.indicator (fun _ => (1:ℝ)) y ∂K) = _
-    rw [integral_indicator mD,setIntegral_const,smul_eq_mul,mul_one])
-  have p1 : K.real D ≤ 1 := (measureReal_mono (subset_univ D)).trans_eq (measureReal_univ_eq_one (μ := K))
-  have eqδ : |f x - (μ[f|B]) x| = 1 - K.real D := by
-    rw [vce, show f x = 1 from Set.indicator_of_mem hA _,abs_of_nonneg (sub_nonneg.2 p1)]
-  rw [eqδ]
-  have main := hx θ l
-  change _ ≤ _ + (1 - K.real (Prod.fst ⁻¹' {label x})) * _ at main
-  simpa only [full,piece,D,lab] using main
+      simp [code,e,hA]
+  dsimp only at H
+  rw [eq] at H
+  have event : (E.indicator (fun _ => (1:ℕ))) ⁻¹' {1} = E := by
+    ext x; by_cases e : x ∈ E <;> simp [e]
+  rw [event] at H
+  filter_upwards [H] with n hn
+  intro w r mw mr nr data v label
+  obtain ⟨δ,_,it,small,good⟩ := hn w r mw mr nr
+  exact ⟨δ,it,small,good⟩
 
 end Takagi

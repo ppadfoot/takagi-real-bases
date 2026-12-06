@@ -1,3 +1,4 @@
+import Takagi.ScalarReferenceRate
 import Takagi.LimitProjectionBound
 import Takagi.PlanarCPLower
 
@@ -25,37 +26,8 @@ private theorem parent_scalar_information {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<
   have ms := measurable_parentObservation b 0
   have my := measurable_sampledHeight hb hs h1
   have joint := parentHeight_joint hb hs h1 μ hμ
-  have eq := ae_of_ae_map ms.aemeasurable (condDistrib_ae_eq_of_measure_eq_compProd ms my κ joint)
-  obtain ⟨R,Rp,H⟩ := torus_unit_bound hb hs h1
-  have Y x : y x ∈ Icc (-R) R := abs_le.1 (H _ _ ⟨(unitRep_spec _).1.1,(unitRep_spec _).1.2.le⟩)
-  let r (i : ℕ) := ((2:ℝ)⁻¹)^i
-  have rp i : 0<r i ∧ r i≤1 := ⟨by positivity,pow_le_one₀ (by norm_num) (by norm_num)⟩
-  have tiny : Tendsto r atTop (𝓝 0) := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have gr i : scalarGridIndex 0 (r i)=scalarAddress i := by
-    funext x; simp [scalarGridIndex,scalarAddress,r,div_eq_mul_inv,inv_pow,mul_comm]
-  have same i : (fun x => scalarCellInfo (κ (s x)) i (y x)) =ᵐ[P]
-    fun x => -Real.log ((condDistrib y s P (s x)).real (scalarAddress i ⁻¹' {scalarAddress i (y x)})) :=
-    eq.mono fun x e => congrArg (fun m : Measure ℝ => scalarCellInfo m i (y x)) e
-  have stats i : Integrable (fun x => scalarCellInfo (κ (s x)) i (y x)) P ∧
-      (∫ x, scalarCellInfo (κ (s x)) i (y x) ∂P)=∫ x, scalarGridEntropy (κ (s x)) 0 (r i) ∂P := by
-    let A := Finset.Icc (scalarAddress i (-R)) (scalarAddress i R)
-    have mono : Monotone (scalarAddress i) := fun _ _ h => Int.floor_le_floor (mul_le_mul_of_nonneg_left h (by positivity))
-    have rangeA : ∀ᵐ x ∂P, scalarAddress i (y x)∈A := Eventually.of_forall fun x => Finset.mem_Icc.2 ⟨mono (Y x).1,mono (Y x).2⟩
-    have H := finite_conditional_information P ms my (measurable_scalarAddress i) A rangeA
-    refine ⟨H.1.congr (same i).symm,(integral_congr_ae (same i)).trans (H.2.2.trans ?_)⟩
-    apply integral_congr_ae; filter_upwards [eq] with x e
-    unfold observationEntropy scalarGridEntropy scalarGridCell; rw [gr,←e]
-  have pos i : ∀ᵐ x ∂P, κ (s x) (scalarAddress i ⁻¹' {scalarAddress i (y x)})≠0 := by
-    have h := conditional_law_refine_cell P ms my (measurable_scalarAddress i) measurable_id
-    filter_upwards [h,eq] with x hx e; rw [e]; exact hx.1
-  refine ⟨pos,fun n => (stats n).1,?_⟩
-  have mean := mean_clipped_rate P κ ms my joint (r := r) rp tiny t1 rate
-  obtain ⟨B,hB,supp⟩ := parent_height_bounded hb hs h1
-  have grid := moving_grid_rate P κ ms hB supp rp tiny mean (fun _ => id) (fun _ => MeasurePreserving.id _) (fun _ _ => 0) (fun _ => measurable_const)
-  apply (grid.mul_const (Real.log 2)).congr'; filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  change (∫ x, scalarGridEntropy (κ (s x)) 0 (r n) ∂P)/(-Real.log (r n))*Real.log 2=_
-  rw [(stats n).2]; dsimp [r]; rw [Real.log_pow,Real.log_inv]
-  field_simp [(Real.log_pos (by norm_num : (1:ℝ)<2)).ne',show (n:ℝ)≠0 by exact_mod_cast hn.ne']; ring
+  obtain ⟨R,hR,supp⟩ := parent_height_bounded hb hs h1
+  exact scalar_address_information_rate P κ ms my joint hR supp t1 rate
 
 /-- The same marked CP limit has mean entropy at least one bit and vanishing
 expected realised deficit relative to its stationary height rate. Its
