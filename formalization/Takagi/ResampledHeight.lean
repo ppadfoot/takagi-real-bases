@@ -52,7 +52,7 @@ theorem pastFlip_height_on_piece {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 
     (fun n => by simp [f,tentSlope,norm_mul,norm_zpow,pow_succ,Real.norm_of_nonneg (pow_nonneg q0.le _),Real.norm_of_nonneg q0.le])
   have negterm (n : ℕ) : d (Int.negSucc n) = (f W n-f V n)*t := by
     let j := Int.negSucc n
-    have hw : pastFlip L v j=0 ∨ pastFlip L v j=1/2 := by dsimp [j,pastFlip]; split <;> simp
+    have hw := pastFlip_zero_or_half L v j
     have same := floor_half_shift (clear n) hw
     have same' : ⌊2*(W j+b^j*t)⌋=⌊2*W j⌋ := by
       convert same using 2 <;> dsimp only [W,j] <;> ring
@@ -66,7 +66,7 @@ theorem pastFlip_height_on_piece {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 
   rw [←(sm W).tsum_sub (sm V)]
   change (∑' j, d j)=_
   rw [tsum_of_nat_of_neg_add_one Dnat Dneg]
-  have zero (n : ℕ) : d (n:ℤ)=0 := by simp [d,incrementTerm,W,pastFlip]
+  have zero (n : ℕ) : d (n:ℤ)=0 := by simp [d,incrementTerm,W,pastFlip_future]
   simp_rw [zero]; rw [tsum_zero,zero_add]
   change (∑' n : ℕ, d (Int.negSucc n))=_
   simp_rw [negterm]

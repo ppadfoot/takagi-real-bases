@@ -98,6 +98,14 @@ def pastFlip (L : ℕ) (v : FlipAddress) : ℤ → ℝ
   | .ofNat _ => 0
   | .negSucc k => if L ∣ k ∧ v (k/L)≠0 then 1/2 else 0
 
+theorem pastFlip_future (L : ℕ) (v : FlipAddress) (n : ℕ) : pastFlip L v (n:ℤ)=0 := rfl
+
+theorem pastFlip_zero_or_half (L : ℕ) (v : FlipAddress) (j : ℤ) :
+    pastFlip L v j=0 ∨ pastFlip L v j=1/2 := by
+  cases j with
+  | ofNat n => exact Or.inl rfl
+  | negSucc n => dsimp [pastFlip]; split <;> simp
+
 def pastSlopeValue (q : ℝ) (V : ℤ → ℝ) :=
   ∑' k : ℕ, q^(k+1)*tentSlope (V (Int.negSucc k))
 
