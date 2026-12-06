@@ -24,3 +24,4 @@ import Takagi.TransferExhaustion
 import Takagi.SharpZeroPhase
 import Takagi.PeriodicCritical
 import Takagi.HeightPower
+import Takagi.HeightEntropy

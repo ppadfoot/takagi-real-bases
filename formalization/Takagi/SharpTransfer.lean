@@ -1,3 +1,4 @@
+import Takagi.BranchInformation
 import Takagi.TransferDensity
 
 /-! The transfer implication of Theorem A for all real bases. Its stationary
@@ -44,18 +45,6 @@ private lemma geometric_height_test {lam a C T : ℝ} (hl : 0<lam) (h1 : lam<1) 
   have eq : lam^t=(lam^(t-a))*lam^a := by rw [←Real.rpow_add hl,sub_add_cancel]
   rw [Real.mul_rpow hC.le (pow_nonneg hl.le _),←Real.rpow_pow_comm hl.le t n,eq,mul_pow,←mul_assoc]
   linarith [mul_lt_mul_of_pos_right cutoff (pow_pos (Real.rpow_pos_of_pos hl a) n)]
-
-private lemma ae_positive_balls (μ : Measure ℂ) :
-    ∀ᵐ z ∂μ, ∀ r>0, 0<μ (ball z r) := by
-  have point (U : Set ℂ) : ∀ᵐ z ∂μ, μ U=0 → z ∉ U := by
-    by_cases h : μ U=0
-    · exact (measure_zero_iff_ae_nmem.mp h).mono (fun _ hx _ => hx)
-    · exact Eventually.of_forall (fun _ H => (h H).elim)
-  filter_upwards [(eventually_countable_ball (countable_countableBasis ℂ)).2
-    (fun U _ => point U)] with z test
-  intro r hr
-  obtain ⟨U,hU,hz,sub⟩ := (isBasis_countableBasis ℂ).exists_subset_of_mem_open (mem_ball_self hr) isOpen_ball
-  exact (pos_iff_ne_zero.mpr (fun zero => test U hU zero hz)).trans_le (measure_mono sub)
 
 private lemma subcritical_test_exponent {b lam : ℝ} (hb : 1<b) (hl : 0<lam) (h1 : lam<1)
     (a t : ℝ) : 1-a*Real.log (lam^(t*a))/Real.log 2*(1/Real.logb 2 lam⁻¹-1/Real.logb 2 b) =

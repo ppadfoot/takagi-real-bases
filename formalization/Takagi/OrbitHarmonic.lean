@@ -435,4 +435,20 @@ theorem continuous_torusHeight_window {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < 
     rw [abs_one]
     gcongr
 
+/-- Joint Borel measurability on the full real input line. -/
+theorem measurable_torusHeight {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) :
+    Measurable (fun z : PhaseSpace × ℝ => torusHeight b lam z.1 z.2) := by
+  let f (j : ℤ) (z : PhaseSpace × ℝ) :=
+    lam^j * (‖z.1 j + ((b^j*z.2:ℝ):PhaseCircle)‖ - ‖z.1 j‖)
+  have hc (j : ℤ) : Continuous (f j) := by
+    have coord : Continuous (fun z : PhaseSpace × ℝ => z.1 j) := (continuous_apply j).comp continuous_fst
+    exact continuous_const.mul ((coord.add ((AddCircle.continuous_mk' 1).comp
+      (continuous_const.mul continuous_snd))).norm.sub coord.norm)
+  apply measurable_of_tendsto_metrizable' (atTop : Filter (Finset ℤ))
+    (f := fun I z => ∑ j ∈ I, f j z) _ (tendsto_pi_nhds.2 (fun z => ?_))
+  · intro I; exact (continuous_finset_sum I (fun j _ => hc j)).measurable
+  · have h := zero_lt_one.trans hb
+    exact (Summable.of_norm_bounded (f := fun j => f j z) _ (summable_envelope hb hs h1 z.2)
+      (fun j => circle_increment_bound h ((inv_pos.mpr h).trans hs) (z.1 j) z.2 j)).hasSum
+
 end Takagi

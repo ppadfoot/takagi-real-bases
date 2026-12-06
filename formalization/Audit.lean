@@ -96,3 +96,13 @@ run_cmd do
 #print axioms Takagi.prescribed_phase_graph_dimension
 #print axioms Takagi.torusHeight_strip_power
 #print axioms Takagi.uniform_positive_height_dimension
+#print axioms Takagi.ergodic_timeMean
+#print axioms Takagi.ergodic_diagonal_mean
+#print axioms Takagi.branchBallInfo_dominated
+#print axioms Takagi.stationary_similarity_dimension
+#print axioms Takagi.conditional_dimension_of_sample_rate
+#print axioms Takagi.torusHeight_branch
+#print axioms Takagi.affine_interval_branch
+#print axioms Takagi.scalar_rate_bounds
+#print axioms Takagi.interval_branch_entropy
+#print axioms Takagi.stationary_takagi_height_entropy
