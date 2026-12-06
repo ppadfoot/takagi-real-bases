@@ -45,3 +45,5 @@ import Takagi.PieceProjection
 import Takagi.PieceWindowLimit
 import Takagi.MarkedFlip
 import Takagi.ExponentialHeightOne
+import Takagi.ErgodicMarkLift
+import Takagi.PlanarStationaryHeight

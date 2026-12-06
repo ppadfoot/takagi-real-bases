@@ -9,34 +9,35 @@ open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel weakLawProb
 
-def expFourCenteredPhase (z : ProjectionMark ParentObservation) :=
-  z.1.1.1.1 + translationOrbit (Real.exp 4) (z.2 0)
+def flipCenteredPhase (b : ℝ) (z : ProjectionMark ParentObservation) :=
+  z.1.1.1.1 + translationOrbit b (z.2 0)
 
-def expFourMarkedSlope (p : ProjectionMark ParentObservation × FlipAddress) :=
-  let U := fun j => phaseLift (expFourCenteredPhase p.1 j)
-  let q := ((Real.exp 4)*(Real.exp (-2)))⁻¹
-  pastSlopeValue q (fun j => U j + pastFlip 1 p.2 j) - pastSlopeValue q U
+def flipMarkedSlope (b lam : ℝ) (L : ℕ) (p : ProjectionMark ParentObservation × FlipAddress) :=
+  let U := fun j => phaseLift ((flipCenteredPhase b) p.1 j)
+  let q := (b*lam)⁻¹
+  pastSlopeValue q (fun j => U j + pastFlip L p.2 j) - pastSlopeValue q U
 
-theorem exp_four_marked_slopes :
-    Measurable expFourMarkedSlope ∧ ∀ z, NoAtoms (flipLaw.map (fun v => expFourMarkedSlope (z,v))) := by
+theorem flip_marked_slopes {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) {L : ℕ}
+    (atom : ∀ U : ℤ → ℝ, NoAtoms (flipLaw.map (fun v => pastSlopeValue (b*lam)⁻¹ (fun j => U j+pastFlip L v j)-pastSlopeValue (b*lam)⁻¹ U))) :
+    Measurable (flipMarkedSlope b lam L) ∧ ∀ z, NoAtoms (flipLaw.map (fun v => (flipMarkedSlope b lam L) (z,v))) := by
   constructor
-  · have mc : Measurable expFourCenteredPhase := by
+  · have mc : Measurable (flipCenteredPhase b) := by
       apply measurable_pi_lambda; intro j
       exact ((measurable_pi_apply j).comp measurable_fst.fst.fst.fst).add
         ((AddCircle.continuous_mk' (1:ℝ)).measurable.comp (measurable_const.mul ((measurable_pi_apply 0).comp measurable_snd)))
-    have mU (j : ℤ) : Measurable (fun p : ProjectionMark ParentObservation × FlipAddress => phaseLift (expFourCenteredPhase p.1 j)) := measurePreserving_phaseLift.measurable.comp (((measurable_pi_apply j).comp mc).comp measurable_fst)
-    have mF (j : ℤ) : Measurable (fun p : ProjectionMark ParentObservation × FlipAddress => pastFlip 1 p.2 j) := by
+    have mU (j : ℤ) : Measurable (fun p : ProjectionMark ParentObservation × FlipAddress => phaseLift ((flipCenteredPhase b) p.1 j)) := measurePreserving_phaseLift.measurable.comp (((measurable_pi_apply j).comp mc).comp measurable_fst)
+    have mF (j : ℤ) : Measurable (fun p : ProjectionMark ParentObservation × FlipAddress => pastFlip L p.2 j) := by
       cases j with
       | ofNat j => exact measurable_const
       | negSucc j =>
-        let f (z : Fin 2) := if 1 ∣ j ∧ z≠0 then (1/2:ℝ) else 0
-        exact (measurable_of_countable (f := f)).comp ((measurable_pi_apply (j/1)).comp measurable_snd)
+        let f (z : Fin 2) := if L ∣ j ∧ z≠0 then (1/2:ℝ) else 0
+        exact (measurable_of_countable (f := f)).comp ((measurable_pi_apply (j/L)).comp measurable_snd)
     have mt : Measurable tentSlope := (measurable_of_countable (f := fun j : ℤ => (-1:ℝ)^j)).comp (Int.measurable_floor.comp (measurable_const.mul measurable_id))
-    let q := ((Real.exp 4)*(Real.exp (-2)))⁻¹
-    have q0 : 0 ≤ q := by positivity
-    have q1 : q < 1 := by
-      dsimp [q]; rw [←Real.exp_add,inv_lt_one₀ (Real.exp_pos _)]
-      exact Real.one_lt_exp_iff.2 (by norm_num)
+    let q := (b*lam)⁻¹
+    have b0 := zero_lt_one.trans hb
+    have pos := mul_pos b0 ((inv_pos.mpr b0).trans hs)
+    have q0 : 0 ≤ q := (inv_pos.mpr pos).le
+    have q1 : q < 1 := (inv_lt_one₀ pos).2 ((inv_lt_iff_one_lt_mul₀' b0).1 hs)
     have series : Measurable (pastSlopeValue q) := by
       let f (j : ℕ) (U : ℤ → ℝ) := q^(j+1)*tentSlope (U (Int.negSucc j))
       apply measurable_of_tendsto_metrizable' (atTop : Filter (Finset ℕ)) (f := fun J U => ∑ j ∈ J, f j U)
@@ -47,7 +48,16 @@ theorem exp_four_marked_slopes :
     exact (series.comp (measurable_pi_lambda _ fun j => (mU j).add (mF j))).sub
       (series.comp (measurable_pi_lambda _ mU))
   · intro z
-    exact (exp_four_atomless_directions.2.2 (fun j => phaseLift (expFourCenteredPhase z j))).2.2
+    exact atom (fun j => phaseLift ((flipCenteredPhase b) z j))
+
+abbrev expFourCenteredPhase := flipCenteredPhase (Real.exp 4)
+abbrev expFourMarkedSlope := flipMarkedSlope (Real.exp 4) (Real.exp (-2)) 1
+
+theorem exp_four_marked_slopes :
+    Measurable expFourMarkedSlope ∧ ∀ z, NoAtoms (flipLaw.map (fun v => expFourMarkedSlope (z,v))) := by
+  have hb : 1<Real.exp 4 := Real.one_lt_exp_iff.2 (by norm_num)
+  have hs : (Real.exp 4)⁻¹ < Real.exp (-2) := by rw [←Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
+  exact flip_marked_slopes hb hs (fun U => (exp_four_atomless_directions.2.2 U).2.2)
 
 private theorem torus_recenter {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (V : PhaseSpace) (x h : ℝ) :
     torusHeight b lam (V+translationOrbit b x) h = torusHeight b lam V (x+h) - torusHeight b lam V x := by
@@ -61,6 +71,43 @@ private theorem torus_recenter {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : 
 /-- At almost every actual Takagi mark the same neighborhood works for
 all perturbations. On that interval the perturbed height differs from
 the unperturbed height by an affine function with the marked slope. -/
+theorem flip_affine_at_actual_marks {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (hl : lam<1) (L : ℕ) :
+    let P := (intervalSourceLaw (physicalHaar b : Measure PhaseSpace)).prod (gridShiftLaw 2)
+    let mark (p : ShiftedPlanarSource) := ((parentObservation b 0 p.1,planarGridOrigin p.2),planarSample b lam p.1)
+    ∀ᵐ p ∂P, ∃ d : ℝ, 0<d ∧ ∀ (v : FlipAddress) (h : ℝ), |h|<d →
+      let V := timePhase b 0 p.1
+      let x := timeInput 0 p.1
+      let W := V + (fun j => (pastFlip L v j : PhaseCircle))
+      (torusHeight b lam W (x+h)-torusHeight b lam W x) -
+        (torusHeight b lam V (x+h)-torusHeight b lam V x) = flipMarkedSlope b lam L (mark p,v)*h := by
+  intro P mark
+  have fp : MeasurePreserving (fun p : ShiftedPlanarSource => p.1.1) P (physicalHaar b : Measure PhaseSpace) := by
+    have e : MeasurePreserving (Prod.fst : ShiftedPlanarSource → _) P (intervalSourceLaw (physicalHaar b : Measure PhaseSpace)) :=
+      ⟨measurable_fst,by simp [P]⟩
+    exact (show MeasurePreserving (Prod.fst : IntervalSource → _) (intervalSourceLaw (physicalHaar b : Measure PhaseSpace)) _ from
+      ⟨measurable_fst,by simp [intervalSourceLaw]⟩).comp e
+  filter_upwards [fp.quasiMeasurePreserving.ae (stationary_past_avoids_knots hb (physicalHaar b) (physicalHaar_stationary hb).2)] with p hp
+  obtain ⟨d,pos,H⟩ := hp
+  refine ⟨d,pos,?_⟩
+  intro v h small V x W
+  let U j := phaseLift (p.1.1 j)
+  let F (j : ℤ) : PhaseCircle := pastFlip L v j
+  have shift : V+translationOrbit b x=p.1.1 := by
+    change (fun j => p.1.1 (j+0))-translationOrbit b x+translationOrbit b x=_
+    simp
+  have center : flipCenteredPhase b (mark p) = p.1.1 := by
+    change timePhase b 0 p.1 + translationOrbit b ((planarSample b lam p.1) 0) = _
+    simpa only [planarSample,planarCoordinates,if_pos rfl] using shift
+  have eqU : (fun j => (U j : PhaseCircle))=p.1.1 := funext fun j => (phaseLift_spec _).2
+  have eqF : (fun j => (↑(U j + pastFlip L v j) : PhaseCircle)) = p.1.1 + F := by
+    funext j; rw [AddCircle.coe_add,(phaseLift_spec _).2]; rfl
+  have shiftW : W+translationOrbit b x=p.1.1+F := by
+    change V+F+translationOrbit b x=_
+    rw [add_right_comm,shift]
+  rw [←torus_recenter hb hs hl W x h,←torus_recenter hb hs hl V x h,shiftW,shift,←eqF,←eqU,torusHeight_of_real,torusHeight_of_real]
+  unfold flipMarkedSlope; rw [center]
+  exact pastFlip_height_on_piece hb hs hl U L v h (H h small)
+
 theorem exp_four_affine_at_actual_marks :
     let b := Real.exp 4
     let lam := Real.exp (-2)
@@ -72,36 +119,11 @@ theorem exp_four_affine_at_actual_marks :
       let W := V + (fun j => (pastFlip 1 v j : PhaseCircle))
       (torusHeight b lam W (x+h)-torusHeight b lam W x) -
         (torusHeight b lam V (x+h)-torusHeight b lam V x) = expFourMarkedSlope (mark p,v)*h := by
-  intro b lam P mark
+  intro b lam
   have hb : 1<b := Real.one_lt_exp_iff.2 (by norm_num)
   have hs : b⁻¹<lam := by dsimp [b,lam]; rw [←Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
   have hl : lam<1 := Real.exp_lt_one_iff.2 (by norm_num)
-  have fp : MeasurePreserving (fun p : ShiftedPlanarSource => p.1.1) P (physicalHaar b : Measure PhaseSpace) := by
-    have e : MeasurePreserving (Prod.fst : ShiftedPlanarSource → _) P (intervalSourceLaw (physicalHaar b : Measure PhaseSpace)) :=
-      ⟨measurable_fst,by simp [P]⟩
-    exact (show MeasurePreserving (Prod.fst : IntervalSource → _) (intervalSourceLaw (physicalHaar b : Measure PhaseSpace)) _ from
-      ⟨measurable_fst,by simp [intervalSourceLaw]⟩).comp e
-  filter_upwards [fp.quasiMeasurePreserving.ae exp_four_height_directions] with p hp
-  obtain ⟨d,pos,H⟩ := hp
-  refine ⟨d,pos,?_⟩
-  intro v h small V x W
-  let U j := phaseLift (p.1.1 j)
-  let F (j : ℤ) : PhaseCircle := pastFlip 1 v j
-  have shift : V+translationOrbit b x=p.1.1 := by
-    change (fun j => p.1.1 (j+0))-translationOrbit b x+translationOrbit b x=_
-    simp
-  have center : expFourCenteredPhase (mark p) = p.1.1 := by
-    change timePhase b 0 p.1 + translationOrbit b ((planarSample b lam p.1) 0) = _
-    simpa only [planarSample,planarCoordinates,if_pos rfl] using shift
-  have eqU : (fun j => (U j : PhaseCircle))=p.1.1 := funext fun j => (phaseLift_spec _).2
-  have eqF : (fun j => (↑(U j + pastFlip 1 v j) : PhaseCircle)) = p.1.1 + F := by
-    funext j; rw [AddCircle.coe_add,(phaseLift_spec _).2]; rfl
-  have shiftW : W+translationOrbit b x=p.1.1+F := by
-    change V+F+translationOrbit b x=_
-    rw [add_right_comm,shift]
-  rw [←torus_recenter hb hs hl W x h,←torus_recenter hb hs hl V x h,shiftW,shift,←eqF,←eqU,torusHeight_of_real,torusHeight_of_real]
-  unfold expFourMarkedSlope; rw [center]
-  exact H.2 v h small
+  exact flip_affine_at_actual_marks hb hs hl 1
 
 /-- The two remaining inputs for the exponential test are the scalar laws
 on the selected pieces and a marked ergodic decomposition. Atomlessness

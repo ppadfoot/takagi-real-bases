@@ -41,6 +41,34 @@ theorem wu_mixture_projection_limit {E : Type*} [MeasurableSpace E] (wu : MengWu
   exact tendsto_integral_of_dominated_convergence (fun _ => (1:ℝ)) (fun n => (m n).aestronglyMeasurable)
     (integrable_const _) (fun n => Eventually.of_forall (cap n)) rate
 
+/-- The measured upper estimate upgrades, before using mean dimension
+at least one, to exact projected dimension t for almost every component,
+almost every direction of that component and almost every displayed law. -/
+theorem ae_same_component_projected_rate {E : Type*} [MeasurableSpace E] (wu : MengWuPlanarProjection)
+    (ν : Measure E) [IsProbabilityMeasure ν] (C : Kernel E PlanarPair) [IsMarkovKernel C] (W : Kernel E ℝ) [IsMarkovKernel W]
+    (good : ∀ᵐ e ∂ν, DyadicCP (C e) ∧ Ergodic dyadicMagnify (C e) ∧ NoAtoms (W e) ∧
+      ∀ᵐ p ∂C e, p.2 ∉ rationalCubeFaces 2 ∧ p.1.val (rationalCubeFaces 2)=0)
+    {t : ℝ} (ht : 0≤t) (t1 : t≤1)
+    (deficit : Tendsto (fun l => ∫ p, blockDeficit t l p ∂(ν ⊗ₘ C).snd) atTop (𝓝 0))
+    (upper : ∀ ε : ℝ, 0<ε → ∀ᶠ n in atTop, (∫ e, componentProjectionTest C W n e ∂ν)≤t+ε) :
+    ∀ᵐ e ∂ν, t≤cpEntropyDimension (C e) ∧ ∀ᵐ a ∂W e, ∀ᵐ η ∂(C e).fst,
+      localProjectionRate (projectionKernel (a,η)) t := by
+  obtain ⟨B,hB⟩ := dyadic_one_bounded 2
+  have md := (measurable_dyadic_one_entropy 2).stronglyMeasurable.integral_kernel (κ := C.fst)
+  have ig := (integrable_const (μ := ν) B).mono' md.aestronglyMeasurable
+    (Eventually.of_forall fun e => (norm_integral_le_of_norm_le_const (μ := (C.fst e)) (C := B) (Eventually.of_forall hB)).trans_eq (by simp))
+  have gd : Integrable (fun e => cpEntropyDimension (C e)) ν := ig.div_const _
+  have low := ae_component_dimension_ge ν C (good.mono fun _ h => ⟨h.1,h.2.1⟩) ht deficit
+  have limit := wu_mixture_projection_limit wu ν C W good
+  have ub : (∫ e, min 1 (cpEntropyDimension (C e)) ∂ν) ≤ t := by
+    apply le_of_forall_pos_le_add; intro ε hε; exact le_of_tendsto limit (upper ε hε)
+  filter_upwards [low,good,ae_truncated_dimension_eq ν gd t1 low ub] with e le h eq
+  refine ⟨le,?_⟩
+  letI := h.2.2.1
+  obtain ⟨A,count,rate⟩ := wu (C e) h.1 h.2.1 h.2.2.2
+  filter_upwards [count.ae_not_mem (W e)] with a ha
+  exact eq ▸ rate a ha
+
 /-- The measured projection upper bound, the mean one-bit estimate and the
 vanishing deficit imply t=1 for the same mixture. Wu is an explicit input. -/
 theorem height_one_of_same_law_projection_bound {E : Type*} [MeasurableSpace E] (wu : MengWuPlanarProjection)

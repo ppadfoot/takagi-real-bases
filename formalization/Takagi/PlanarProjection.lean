@@ -122,13 +122,12 @@ theorem wu_direction_average (wu : MengWuPlanarProjection) (P : Measure PlanarPa
       exact (norm_integral_le_of_norm_le_const (μ := P.fst) (Eventually.of_forall (bd n a))).trans_eq (by simp)) inner
   simpa using result
 
-/-- The arithmetic conclusion of the planar projection argument on one
-probability space of components. -/
-theorem height_one_of_component_estimates {E : Type*} [MeasurableSpace E] (μ : Measure E) [IsProbabilityMeasure μ]
+/-- Before using the one-bit mean bound, the lower component estimate
+and the upper projection average already force the truncated dimension
+of almost every component to equal t. -/
+theorem ae_truncated_dimension_eq {E : Type*} [MeasurableSpace E] (μ : Measure E) [IsProbabilityMeasure μ]
     {g : E → ℝ} (ig : Integrable g μ) {t : ℝ} (t1 : t≤1) (lower : ∀ᵐ e ∂μ, t≤g e)
-    (mean : 1≤∫ e, g e ∂μ) (upper : (∫ e, min 1 (g e) ∂μ) ≤ t) : t=1 := by
-  apply le_antisymm t1
-  apply le_of_not_gt; intro lt
+    (upper : (∫ e, min 1 (g e) ∂μ) ≤ t) : ∀ᵐ e ∂μ, min 1 (g e) = t := by
   have it : Integrable (fun e => min 1 (g e)) μ := by
     have h := (ig.sub (integrable_const 1)).pos_part
     exact (ig.sub h).congr (Eventually.of_forall fun e => by simp only [Pi.sub_apply]; rcases le_total (g e) 1 with h|h <;> simp [h,sub_nonpos,sub_nonneg] )
@@ -137,11 +136,21 @@ theorem height_one_of_component_estimates {E : Type*} [MeasurableSpace E] (μ : 
     apply le_antisymm _ (integral_nonneg_of_ae nn)
     rw [integral_sub it (integrable_const t)]; simpa using sub_nonpos.mpr upper
   have same := (integral_eq_zero_iff_of_nonneg_ae nn (it.sub (integrable_const t))).1 zero
+  filter_upwards [same] with e he
+  exact sub_eq_zero.mp he
+
+/-- The arithmetic conclusion of the planar projection argument on one
+probability space of components. -/
+theorem height_one_of_component_estimates {E : Type*} [MeasurableSpace E] (μ : Measure E) [IsProbabilityMeasure μ]
+    {g : E → ℝ} (ig : Integrable g μ) {t : ℝ} (t1 : t≤1) (lower : ∀ᵐ e ∂μ, t≤g e)
+    (mean : 1≤∫ e, g e ∂μ) (upper : (∫ e, min 1 (g e) ∂μ) ≤ t) : t=1 := by
+  apply le_antisymm t1
+  apply le_of_not_gt; intro lt
+  have same := ae_truncated_dimension_eq μ ig t1 lower upper
   have gEq : g =ᵐ[μ] fun _ => t := by
     filter_upwards [same] with e he
-    change min 1 (g e)-t=0 at he
     rcases le_total (g e) 1 with h|h
-    · simpa only [min_eq_right h,sub_eq_zero] using he
+    · simpa only [min_eq_right h] using he
     · rw [min_eq_left h] at he; linarith
   rw [integral_congr_ae gEq] at mean; exact (not_le_of_gt lt) (by simpa using mean)
 

@@ -204,3 +204,13 @@ run_cmd do
 #print axioms Takagi.exp_four_scalar_piece_models
 #print axioms Takagi.exp_four_stationary_height_one
 #print axioms Takagi.exp_four_all_phases_of_wu_and_decomposition
+#print axioms Takagi.lift_ordinary_cp_decomposition
+#print axioms Takagi.exp_four_height_of_wu_and_ordinary_decomposition
+#print axioms Takagi.exp_four_graph_of_wu_and_ordinary_decomposition
+#print axioms Takagi.ae_truncated_dimension_eq
+#print axioms Takagi.ae_same_component_projected_rate
+#print axioms Takagi.height_and_component_rates_of_scalar_pieces
+#print axioms Takagi.physical_scalar_pieces_of_affine_perturbation
+#print axioms Takagi.stationary_height_one_of_affine_perturbations
+#print axioms Takagi.full_torus_stationary_height_one
+#print axioms Takagi.transcendental_graph_of_wu_and_decomposition

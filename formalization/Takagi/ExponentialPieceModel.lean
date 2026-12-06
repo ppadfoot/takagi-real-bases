@@ -17,29 +17,29 @@ private theorem parent_input_ac (s : ParentObservation) : parentKernel s ≪ vol
   exact Icc_subset_Icc s.2.property.1 s.2.property.2.2
 
 set_option maxHeartbeats 650000 in
-/-- At every flip the resampled scalar output on the piece has the exact
-dimension of the stationary height. The label is chosen from rational
-secants at the actual center. -/
-theorem exp_four_scalar_piece_models :
-    let b := Real.exp 4
-    let lam := Real.exp (-2)
-    let hb : 1 < b := Real.one_lt_exp_iff.2 (by norm_num)
-    let hs : b⁻¹ < lam := by dsimp [b,lam]; rw [←Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
-    let hl : lam < 1 := Real.exp_lt_one_iff.2 (by norm_num)
-    let η := physicalHaar b
+/-- A fixed physical phase perturbation with a measurable local affine
+slope gives exact-dimensional scalar laws on countably many pieces. -/
+theorem physical_scalar_pieces_of_affine_perturbation {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (hl : lam<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (flip : PhaseSpace) (phys : flip ∈ orbitGroup b) {dir : ProjectionMark ParentObservation → ℝ}
+    (md : Measurable dir) :
     let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
     let P := P₀.prod (gridShiftLaw 2)
     let s (p : ShiftedPlanarSource) := parentObservation b 0 p.1
     let a (p : ShiftedPlanarSource) := planarGridOrigin p.2
     let u (p : ShiftedPlanarSource) := planarSample b lam p.1
+    let mark (p : ShiftedPlanarSource) := ((s p,a p),u p)
+    (∀ᵐ p ∂P, ∃ d : ℝ, 0<d ∧ ∀ h : ℝ, |h|<d →
+      let V := (s p).1.1
+      let x := timeInput 0 p.1
+      (torusHeight b lam (V+flip) (x+h) - torusHeight b lam (V+flip) x) -
+        (torusHeight b lam V (x+h) - torusHeight b lam V x) = dir (mark p)*h) →
     ∀ {t : ℝ}, (∀ᵐ V ∂(η : Measure PhaseSpace), localProjectionRate (unitHeightKernel hb hs hl V) t) →
-      ∀ v : FlipAddress, ScalarPieceModel ℕ P s a u (fun z => expFourMarkedSlope (z,v)) t := by
-  intro b lam hb hs hl η P₀ P s a u t typ v
-  let flip := fun j => (pastFlip 1 v j : PhaseCircle)
+      ScalarPieceModel ℕ P s a u dir t := by
+  intro P₀ P s a u mark aff t typ
   let W (p : ParentObservation) := p.1.1 + flip
   let X (p : ShiftedPlanarSource) := timeInput 0 p.1
   let Y (p : ShiftedPlanarSource) := torusHeight b lam (W (s p)) (X p)
-  let mark p := ((s p,a p),u p)
   have ms : Measurable s := (measurable_parentObservation b 0).comp measurable_fst
   have ma : Measurable a := measurable_planarGridOrigin.comp measurable_snd
   have mu : Measurable u := (measurable_planarSample hb hs hl).comp measurable_fst
@@ -60,9 +60,6 @@ theorem exp_four_scalar_piece_models :
     base0
   have subtract := mf.sub differenceBase
   have mΔ : Measurable Δ := subtract
-  have pairFlip : Measurable (fun z : ProjectionMark ParentObservation => (z,v)) := measurable_id.prodMk measurable_const
-  have md0 := exp_four_marked_slopes.1.comp pairFlip
-  have md : Measurable (fun z => expFourMarkedSlope (z,v)) := md0
   obtain ⟨label,θ,c,ml,mθ,mc,select⟩ := measurable_affine_piece_selection
     (s := fun z : ProjectionMark ParentObservation => z.1.1) measurable_fst.fst
     (x := fun z => z.2 0) ((measurable_pi_apply 0).comp measurable_snd) mΔ md
@@ -70,19 +67,19 @@ theorem exp_four_scalar_piece_models :
   have dx (p : ShiftedPlanarSource) : u p 0 = X p := by simp [u,X,planarSample,planarCoordinates]
   have dy (p : ShiftedPlanarSource) : u p 1 = torusHeight b lam (s p).1.1 (X p) := by
     simp [u,s,X,planarSample,planarCoordinates,sampledHeight,Function.comp_def,parentObservation]
-  have same : ∀ᵐ p ∂P, expFourMarkedSlope (mark p,v) = θ (st p) ∧
+  have same : ∀ᵐ p ∂P, dir (mark p) = θ (st p) ∧
       Δ (s p,X p) = θ (st p)*X p+c (st p) := by
-    filter_upwards [exp_four_affine_at_actual_marks] with p hp
+    filter_upwards [aff] with p hp
     obtain ⟨d,pos,H⟩ := hp
     have e := select (mark p) ⟨d,pos,fun h small => by
       change Δ (s p,u p 0+h) - Δ (s p,u p 0) = _
       rw [dx]; dsimp [Δ]
-      have B := H v h small
+      have B := H h small
       change (torusHeight b lam (W (s p)) (X p+h)-torusHeight b lam (W (s p)) (X p)) -
         (torusHeight b lam (s p).1.1 (X p+h)-torusHeight b lam (s p).1.1 (X p)) = _ at B
       linarith only [B]⟩
     exact ⟨e.1,by simpa only [mark,dx,st] using e.2⟩
-  have stLaw := physicalHaar_stationary hb
+  have stLaw := stat
   have fp : MeasurePreserving (Prod.fst : ShiftedPlanarSource → _) P P₀ := ⟨measurable_fst,by simp [P]⟩
   have xjoint : P.map (fun p => (s p,X p)) = P.map s ⊗ₘ parentKernel := by
     let s₀ := parentObservation b 0
@@ -100,7 +97,7 @@ theorem exp_four_scalar_piece_models :
     have first : MeasurePreserving (Prod.fst : IntervalSource → PhaseSpace) (intervalSourceLaw (η : Measure PhaseSpace)) (η : Measure PhaseSpace) :=
       ⟨measurable_fst,by simp [intervalSourceLaw]⟩
     exact (first.comp H).comp fp
-  have moved := ((stLaw.2 ⟨flip,exp_four_atomless_directions.1 v⟩).comp Vpres).quasiMeasurePreserving.ae typ
+  have moved := ((stLaw.2 ⟨flip,phys⟩).comp Vpres).quasiMeasurePreserving.ae typ
   have ytyp : ∀ᵐ p ∂P, localProjectionRate (condDistrib Y s P (s p)) t := by
     filter_upwards [eq,moved] with p h g
     rw [←h]
@@ -132,5 +129,33 @@ theorem exp_four_scalar_piece_models :
     rw [abs_mul,abs_of_nonneg unit.1] at lhs
     nlinarith only [lhs,mul_le_of_le_one_right (abs_nonneg (θ (st p))) unit.2,dθ,bnd (s p).1.1 (X p) unit,
       mul_le_mul_of_nonneg_left d1 hB.le]
+
+set_option maxHeartbeats 650000 in
+/-- At every flip the resampled scalar output on the piece has the exact
+dimension of the stationary height. The label is chosen from rational
+secants at the actual center. -/
+theorem exp_four_scalar_piece_models :
+    let b := Real.exp 4
+    let lam := Real.exp (-2)
+    let hb : 1 < b := Real.one_lt_exp_iff.2 (by norm_num)
+    let hs : b⁻¹ < lam := by dsimp [b,lam]; rw [←Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
+    let hl : lam < 1 := Real.exp_lt_one_iff.2 (by norm_num)
+    let η := physicalHaar b
+    let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 2)
+    let s (p : ShiftedPlanarSource) := parentObservation b 0 p.1
+    let a (p : ShiftedPlanarSource) := planarGridOrigin p.2
+    let u (p : ShiftedPlanarSource) := planarSample b lam p.1
+    ∀ {t : ℝ}, (∀ᵐ V ∂(η : Measure PhaseSpace), localProjectionRate (unitHeightKernel hb hs hl V) t) →
+      ∀ v : FlipAddress, ScalarPieceModel ℕ P s a u (fun z => expFourMarkedSlope (z,v)) t := by
+  intro b lam hb hs hl η P₀ P s a u t typ v
+  let w (j : ℤ) : PhaseCircle := pastFlip 1 v j
+  have pairFlip : Measurable (fun z : ProjectionMark ParentObservation => (z,v)) := measurable_id.prodMk measurable_const
+  have md := exp_four_marked_slopes.1.comp pairFlip
+  apply physical_scalar_pieces_of_affine_perturbation hb hs hl η (physicalHaar_stationary hb) w
+    (exp_four_atomless_directions.1 v) md _ typ
+  filter_upwards [exp_four_affine_at_actual_marks] with p hp
+  obtain ⟨d,pos,H⟩ := hp
+  exact ⟨d,pos,H v⟩
 
 end Takagi
