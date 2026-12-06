@@ -5,3 +5,4 @@ import Takagi.Cancellation
 import Takagi.Measure
 import Takagi.Resonance
 import Takagi.Examples
+import Takagi.MeasureUpper

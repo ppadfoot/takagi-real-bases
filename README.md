@@ -4,7 +4,7 @@
 
 [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [LaTeX source](iuzhakov-takagi-real-bases.tex) · [BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff)
 
-**Lean 4 verification.** The supplement proves the graph and natural-measure dimension formulas for every phase when $0<\lambda\le 1/b$. Above the threshold it proves the graph upper bound and the uniform lower bound on the explicit first-harmonic series. It also checks the dimension-one consequence of cancellation for general profiles. The supercritical dimension equality and the full phase-spectrum theorem still require Lean proofs. [Proofs, coverage and reproduction instructions](formalization/README.md) · [Axiom audit](formalization/Audit.lean)
+**Lean 4 verification.** The supplement proves the graph and natural-measure dimension formulas for every phase when $0<\lambda\le 1/b$. Above the threshold it proves upper bounds for both the graph dimension and the almost-everywhere upper local dimension of its measure and the uniform lower bound on the explicit first-harmonic series. It also checks the dimension-one consequence of cancellation for general profiles. The supercritical dimension equality and the full phase-spectrum theorem still require Lean proofs. [Proofs, coverage and reproduction instructions](formalization/README.md) · [Axiom audit](formalization/Audit.lean)
 
 ## The graph dimension theorem
 

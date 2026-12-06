@@ -15,7 +15,7 @@ def graphMeasure (b lam : ℝ) (phase : ℕ → ℝ) (I : Set ℝ) : Measure ℂ
 def ExactDimensional (μ : Measure ℂ) (d : ℝ) : Prop :=
   ∀ᵐ z ∂μ, Tendsto (fun r : ℝ => Real.log (μ (ball z r)).toReal / Real.log r) (𝓝[>] 0) (𝓝 d)
 
-private theorem map_cont {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ) (p : ℕ → ℝ) :
+theorem graphMap_continuous {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ) (p : ℕ → ℝ) :
     Continuous (graphMap b lam p) := by
   change Continuous (fun x : ℝ => (⟨x, series b lam p x⟩ : ℂ))
   simp only [Complex.mk_eq_add_mul_I]
@@ -23,13 +23,13 @@ private theorem map_cont {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ) (
 
 private theorem map_emb {lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1) (b : ℝ) (p : ℕ → ℝ) :
     MeasurableEmbedding (graphMap b lam p) :=
-  (map_cont hl h1 b p).measurableEmbedding (fun _ _ h => congrArg Complex.re h)
+  (graphMap_continuous hl h1 b p).measurableEmbedding (fun _ _ h => congrArg Complex.re h)
 
 theorem graphMeasure_probability {b lam : ℝ} (hl : 0 ≤ lam) (h1 : lam < 1)
     (p : ℕ → ℝ) {I : Set ℝ} (hi : (interior I).Nonempty) (hI : Bornology.IsBounded I) :
     IsProbabilityMeasure (graphMeasure b lam p I) := by
   constructor
-  rw [graphMeasure, Measure.map_apply (map_cont hl h1 b p).measurable MeasurableSet.univ,
+  rw [graphMeasure, Measure.map_apply (graphMap_continuous hl h1 b p).measurable MeasurableSet.univ,
     preimage_univ, Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (Measure.measure_pos_of_nonempty_interior volume hi).ne' (hI.measure_lt_top (μ:=volume)).ne
 
@@ -81,7 +81,7 @@ private theorem ball_comparison {b lam a : ℝ} (hb : 0 < b) (hl : 0 ≤ lam) (h
       _ < r/A+C*(r/A) := add_lt_add (H.trans_le ht) (hheight.trans_lt (mul_lt_mul_of_pos_left H' hC))
       _ = r := by dsimp [A]; field_simp [(by linarith : 1+C ≠ 0)]; ring
   have hUI : U ⊆ I := up.trans ((ball_subset_ball (hr.2.trans_le (min_le_right _ _)).le).trans hi)
-  have hm := (map_cont hl h1 b p).measurable
+  have hm := (graphMap_continuous hl h1 b p).measurable
   rw [graphMeasure,Measure.map_apply hm isOpen_ball.measurableSet, Measure.smul_apply,
     Measure.restrict_apply (hm isOpen_ball.measurableSet), smul_eq_mul, inter_eq_left.mpr hUI,
     ENNReal.toReal_mul]

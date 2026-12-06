@@ -33,3 +33,5 @@ run_cmd do
 #print axioms Takagi.golden_ratio_upper
 #print axioms Takagi.exp_four_upper
 #print axioms Takagi.coboundary_height_zero
+#print axioms Takagi.ae_upper_local_dimension_graphMeasure
+#print axioms Takagi.graphMeasure_exact_iff_lower
