@@ -8,10 +8,10 @@ namespace Takagi
 open Set Filter MeasureTheory
 open scoped ENNReal Topology BoundedContinuousFunction
 
-local instance (b : ℝ) : MeasurableSpace (orbitGroup b) := borel _
-local instance (b : ℝ) : BorelSpace (orbitGroup b) := ⟨rfl⟩
-local instance (b : ℝ) : (orbitHaar b).IsAddHaarMeasure := by unfold orbitHaar; infer_instance
-local instance (b : ℝ) : IsProbabilityMeasure (orbitHaar b) := ⟨Measure.addHaarMeasure_self⟩
+local instance sharpZeroOrbitMeasurable (b : ℝ) : MeasurableSpace (orbitGroup b) := borel _
+local instance sharpZeroOrbitBorel (b : ℝ) : BorelSpace (orbitGroup b) := ⟨rfl⟩
+local instance sharpZeroAddHaar (b : ℝ) : (orbitHaar b).IsAddHaarMeasure := by unfold orbitHaar; infer_instance
+local instance sharpZeroProbability (b : ℝ) : IsProbabilityMeasure (orbitHaar b) := ⟨Measure.addHaarMeasure_self⟩
 
 /-- A probability on the ambient torus concentrated on the physical orbit
 closure and invariant under its translations is the physical Haar law. -/
