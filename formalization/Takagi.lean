@@ -37,3 +37,4 @@ import Takagi.ConditionalCP
 import Takagi.CPDimension
 import Takagi.LongPlanarWindow
 import Takagi.WindowInformation
+import Takagi.PlanarCP

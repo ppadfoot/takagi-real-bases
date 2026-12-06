@@ -8,14 +8,13 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 
-/-- With a fixed prefix at depths K and K+K², the normalized difference
-of their mean entropies is eventually at least 1−ε. This is a finite
-window statement in the original coordinates, for every translated grid. -/
-theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+/-- The grid origin may change arbitrarily between windows. The same
+origin and the same prefix are used at the two endpoints of any window. -/
+theorem takagi_long_planar_window_moving {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
     (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace))
-    (a c : ℝ) :
+    (a c : ℕ → ℝ) :
     let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
-    let H (j n : ℕ) := prefixGridEntropy b lam μ (N n) a c (((2:ℝ)⁻¹)^j)
+    let H (j n : ℕ) := prefixGridEntropy b lam μ (N n) (a n) (c n) (((2:ℝ)⁻¹)^j)
     ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
       1-ε ≤ (H (n+n*n) n - H n n)/((n:ℝ)^2*Real.log 2) := by
   intro N H
@@ -23,13 +22,13 @@ theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1
   let W (n : ℕ) := (n:ℝ)^2*Real.log 2
   let r (j n : ℕ) := ((2:ℝ)⁻¹)^j*b^(N n)
   let h (j n : ℕ) := ((2:ℝ)⁻¹)^j/lam^(N n)
-  let A (n : ℕ) z := (a-prefixInputOrigin b (N n) z)/(b⁻¹)^(N n)
-  let C (n : ℕ) z := (c-prefixHeightOrigin b lam (N n) (timePhase b (N n) z) (prefixInputOrigin b (N n) z))/lam^(N n)
+  let A (n : ℕ) z := (a n-prefixInputOrigin b (N n) z)/(b⁻¹)^(N n)
+  let C (n : ℕ) z := (c n-prefixHeightOrigin b lam (N n) (timePhase b (N n) z) (prefixInputOrigin b (N n) z))/lam^(N n)
   let V (n : ℕ) := terminalHeightGridEntropy hb hs h1 μ (N n) (C n) (h n n)
   let X (n : ℕ) := ∫ z, scalarGridEntropy (parentKernel (parentObservation b (N n) z)) (A n z) (r (L n) n)
     ∂intervalSourceLaw (μ : Measure PhaseSpace)
-  have mA n : Measurable (A n) := (measurable_prefix_grid_origins hb hs h1 (N n) a c).1
-  have mC n : Measurable (C n) := (measurable_prefix_grid_origins hb hs h1 (N n) a c).2
+  have mA n : Measurable (A n) := (measurable_prefix_grid_origins hb hs h1 (N n) (a n) (c n)).1
+  have mC n : Measurable (C n) := (measurable_prefix_grid_origins hb hs h1 (N n) (a n) (c n)).2
   have bp := zero_lt_one.trans hb
   have lp := (inv_pos.mpr bp).trans hs
   have lnpos : 0<Real.log 2 := Real.log_pos (by norm_num)
@@ -63,7 +62,7 @@ theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1
   obtain ⟨B,hB⟩ := terminal_height_entropy_bound hb hs h1
   let cost := B+(b+2)
   have coarse n : H n n ≤ (n:ℝ)*Real.log 2+cost := by
-    have eq := prefix_grid_entropy_recenter hb hs h1 μ (N n) a c (pow_pos (by norm_num : (0:ℝ)<2⁻¹) n)
+    have eq := prefix_grid_entropy_recenter hb hs h1 μ (N n) (a n) (c n) (pow_pos (by norm_num : (0:ℝ)<2⁻¹) n)
     change H n n = terminalGraphGridEntropy b lam μ (N n) (A n) (C n) (r n n) (h n n) at eq
     have e := (terminal_graph_entropy_cost hb hs h1 μ (N n) (mA n) (mC n) (rp n n) (hp n n) (matched n).2.1).2
     have upper := hB μ (N n) (mC n) (hp n n) (matched n).2.1
@@ -74,7 +73,7 @@ theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1
     have matchX : (r n n)⁻¹ ≤ b := (matched n).1
     rw [eq]; dsimp [cost]; linarith
   have fine n : X n ≤ H (L n) n := by
-    have eq := prefix_grid_entropy_recenter hb hs h1 μ (N n) a c (pow_pos (by norm_num : (0:ℝ)<2⁻¹) (L n))
+    have eq := prefix_grid_entropy_recenter hb hs h1 μ (N n) (a n) (c n) (pow_pos (by norm_num : (0:ℝ)<2⁻¹) (L n))
     change H (L n) n = terminalGraphGridEntropy b lam μ (N n) (A n) (C n) (r (L n) n) (h (L n) n) at eq
     rw [eq]; exact (terminal_graph_entropy_bounds hb hs h1 μ (N n) (mA n) (mC n) (rp ..) (hp ..) (hsmall n)).2
   have castBig := tendsto_natCast_atTop_atTop (R := ℝ)
@@ -106,5 +105,38 @@ theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1
   have mult := mul_le_mul_of_nonneg_left ld (show 0≤1-δ by linarith)
   have slack := mul_nonneg (show 0≤ε-2*δ by linarith) hw.le
   nlinarith only [xf,ef,mult,slack,fine n,coarse n]
+
+/-- For sufficiently deep windows the bound holds simultaneously for
+all translations. Thus it can be integrated against the random grid. -/
+theorem takagi_long_planar_window_uniform {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace)) :
+    let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
+    let H (j n : ℕ) (g : ℝ × ℝ) := prefixGridEntropy b lam μ (N n) g.1 g.2 (((2:ℝ)⁻¹)^j)
+    ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop, ∀ g,
+      1-ε ≤ (H (n+n*n) n g - H n n g)/((n:ℝ)^2*Real.log 2) := by
+  classical
+  intro N H ε hp
+  let ok (n : ℕ) (g : ℝ × ℝ) := 1-ε ≤ (H (n+n*n) n g-H n n g)/((n:ℝ)^2*Real.log 2)
+  let pick (n : ℕ) : ℝ × ℝ := if h : ∃ g, ¬ok n g then h.choose else (0,0)
+  have e := takagi_long_planar_window_moving hb hs h1 μ hμ erg (fun n => (pick n).1) (fun n => (pick n).2) ε hp
+  filter_upwards [e] with n hn
+  change ok n (pick n) at hn
+  intro g
+  by_contra bad
+  have hex : ∃ x, ¬ok n x := ⟨g,bad⟩
+  have hbad : ¬ok n (pick n) := by simpa only [pick,dif_pos hex] using hex.choose_spec
+  exact hbad hn
+
+/-- With a fixed prefix at depths K and K+K², the normalized difference
+of their mean entropies is eventually at least 1−ε. This is a finite
+window statement in the original coordinates, for every translated grid. -/
+theorem takagi_long_planar_window {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace))
+    (a c : ℝ) :
+    let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
+    let H (j n : ℕ) := prefixGridEntropy b lam μ (N n) a c (((2:ℝ)⁻¹)^j)
+    ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
+      1-ε ≤ (H (n+n*n) n - H n n)/((n:ℝ)^2*Real.log 2) :=
+  takagi_long_planar_window_moving hb hs h1 μ hμ erg (fun _ => a) (fun _ => c)
 
 end Takagi

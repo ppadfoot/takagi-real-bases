@@ -157,3 +157,10 @@ run_cmd do
 #print axioms Takagi.conditional_dyadic_cp_entropy
 #print axioms Takagi.sampled_window_endpoint_entropy
 #print axioms Takagi.conditional_cp_endpoint_entropy
+#print axioms Takagi.wholePast_le_next
+#print axioms Takagi.independent_record_joint
+#print axioms Takagi.finite_conditional_information
+#print axioms Takagi.random_grid_prefix_condDistrib
+#print axioms Takagi.random_grid_prefix_information
+#print axioms Takagi.takagi_long_planar_window_uniform
+#print axioms Takagi.takagi_planar_cp_entropy_ge_one_bit
