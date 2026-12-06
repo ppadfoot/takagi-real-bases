@@ -124,7 +124,7 @@ theorem parent_at_iterate (b : ℝ) (N : ℕ) (j : ℤ) (x : IntervalSource) :
   | zero => simp
   | succ N ih => rw [Function.iterate_succ_apply',parentObservation_shift,ih]; push_cast; ring_nf
 
-private theorem parent_height_bounded {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
+theorem parent_height_bounded {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
     ∃ R : ℝ, 0≤R ∧ ∀ s, ∀ᵐ y ∂parentHeightKernel hb hs h1 s, y∈Icc (-R) R := by
   obtain ⟨R,Rp,H⟩ := torus_unit_bound hb hs h1
   refine ⟨R,Rp.le,fun s => ?_⟩

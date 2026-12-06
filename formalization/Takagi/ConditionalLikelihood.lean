@@ -9,10 +9,10 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-theorem conditional_likelihood_bound {Ω S J : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+theorem subprobability_likelihood_bound {Ω S J : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     [Countable J] [MeasurableSpace J] [MeasurableSingletonClass J]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {j : Ω → J} (ms : Measurable s) (mj : Measurable j)
-    (κ q : Kernel S J) [IsMarkovKernel κ] [IsMarkovKernel q]
+    (κ q : Kernel S J) [IsMarkovKernel κ] [IsFiniteKernel q] (cap : ∀ a, q a univ≤1)
     (joint : μ.map (fun x => (s x,j x))=μ.map s ⊗ₘ κ) :
     let ratio (x : Ω) := (q (s x) {j x})/(κ (s x) {j x})
     Integrable (fun x => (ratio x).toReal) μ ∧ (∫ x, (ratio x).toReal ∂μ)≤1 := by
@@ -30,9 +30,9 @@ theorem conditional_likelihood_bound {Ω S J : Type*} [MeasurableSpace Ω] [Meas
         by_cases h : κ a {i}=0
         · simp [h]
         · exact (ENNReal.div_mul_cancel h (measure_ne_top _ _)).le
-      _ = 1 := by
+      _ ≤ 1 := by
         have e := lintegral_countable' (μ := q a) (fun _ => (1:ℝ≥0∞))
-        simpa using e.symm
+        exact (by simpa using e.symm : (∑' i : J, q a {i})=q a univ).le.trans (cap a)
   have bound : (∫⁻ x, ratio x ∂μ) ≤ 1 := by
     change (∫⁻ x, f (s x,j x) ∂μ) ≤ 1
     rw [←lintegral_map mf (ms.prodMk mj),joint,Measure.lintegral_compProd mf]
@@ -41,6 +41,15 @@ theorem conditional_likelihood_bound {Ω S J : Type*} [MeasurableSpace Ω] [Meas
   refine ⟨integrable_toReal_of_lintegral_ne_top mr.aemeasurable fin.ne,?_⟩
   rw [integral_toReal mr.aemeasurable (ae_lt_top' mr.aemeasurable fin.ne)]
   exact (ENNReal.toReal_mono (by simp) bound).trans_eq (by simp)
+
+theorem conditional_likelihood_bound {Ω S J : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    [Countable J] [MeasurableSpace J] [MeasurableSingletonClass J]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {j : Ω → J} (ms : Measurable s) (mj : Measurable j)
+    (κ q : Kernel S J) [IsMarkovKernel κ] [IsMarkovKernel q]
+    (joint : μ.map (fun x => (s x,j x))=μ.map s ⊗ₘ κ) :
+    let ratio (x : Ω) := (q (s x) {j x})/(κ (s x) {j x})
+    Integrable (fun x => (ratio x).toReal) μ ∧ (∫ x, (ratio x).toReal ∂μ)≤1 :=
+  subprobability_likelihood_bound μ ms mj κ q (fun _ => prob_le_one) joint
 
 /-- The predictor and the true law are evaluated on the same realised
 symbol. This pointwise comparison handles both signs of their log ratio. -/

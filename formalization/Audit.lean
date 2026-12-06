@@ -176,3 +176,8 @@ run_cmd do
 #print axioms Takagi.projected_window_upper
 #print axioms Takagi.wu_mixture_projection_limit
 #print axioms Takagi.height_one_of_same_law_projection_bound
+#print axioms Takagi.reference_output_cell_bound
+#print axioms Takagi.smoothProjectionScore_sandwich
+#print axioms Takagi.MarkedSampleLimit.projected_upper
+#print axioms Takagi.marked_window_reference_projection
+#print axioms Takagi.takagi_planar_cp_vertical_projection

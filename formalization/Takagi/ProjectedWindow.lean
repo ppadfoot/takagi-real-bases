@@ -14,11 +14,11 @@ def outputIndex (a : ℝ) (k : ℕ) (u : Fin 2 → ℝ) := ⌊(2:ℝ)^k*planarFo
 
 private def cellOffset (a : ℝ) (c : Fin 2 → ℤ) := planarForm a (fun i => (c i:ℝ))
 
-private theorem output_recenter (a : ℝ) (u : Fin 2 → ℝ) (k l : ℕ) :
-    outputIndex a (k+l) u = ⌊(2:ℝ)^l*(cellOffset a (translatedCell 0 u k)+scalarProjection a (translatedCellPoint 0 u k))⌋ := by
+private theorem output_recenter (a : ℝ) (u o : Fin 2 → ℝ) (k l : ℕ) :
+    outputIndex a (k+l) u = ⌊(2:ℝ)^l*((cellOffset a (translatedCell o u k)+(2:ℝ)^k*planarForm a o)+scalarProjection a (translatedCellPoint o u k))⌋ := by
   unfold outputIndex
   apply congrArg Int.floor
-  have E i : (2:ℝ)^k*u i=(translatedCell 0 u k i:ℝ)+(translatedCellPoint 0 u k i:ℝ) := by
+  have E i : (2:ℝ)^k*(u i-o i)=(translatedCell o u k i:ℝ)+(translatedCellPoint o u k i:ℝ) := by
     simp [translatedCell,translatedCellPoint,add_comm]
   unfold cellOffset scalarProjection planarForm
   rw [pow_add]; linear_combination (2:ℝ)^l*a*(Real.sqrt (1+a^2))⁻¹ * E 0 + (2:ℝ)^l*(Real.sqrt (1+a^2))⁻¹ * E 1
@@ -32,35 +32,48 @@ private theorem close_of_index (L x y d : ℝ) (pos : 0<L) (e : ⌊L*(d+x)⌋=�
   rw [Real.dist_eq,abs_lt,←one_div,←neg_div]
   exact ⟨(div_lt_iff₀ pos).2 (by nlinarith),(lt_div_iff₀ pos).2 (by nlinarith)⟩
 
+def scalarAddress (k : ℕ) (y : ℝ) : ℤ := ⌊(2:ℝ)^k*y⌋
+
+def scalarCellInfo (ν : Measure ℝ) (k : ℕ) (y : ℝ) := -Real.log (ν.real (scalarAddress k ⁻¹' {scalarAddress k y}))
+
+theorem measurable_planarForm (a : ℝ) : Measurable (planarForm a) :=
+  (((measurable_const.mul (measurable_pi_apply 0)).add (measurable_pi_apply 1)).div_const _)
+
+theorem measurable_scalarAddress (k : ℕ) : Measurable (scalarAddress k) := Int.measurable_floor.comp (measurable_const.mul measurable_id)
+
 /-- The expected clipped ball information in the projected actual cell,
 in nats, is at most the scalar output entropy increment plus five.
 The cell law conditions on the full supplied state and the input cell. -/
-theorem projected_cell_entropy_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+theorem reference_projected_cell_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {u : Ω → Fin 2 → ℝ}
-    (ms : Measurable s) (mu : Measurable u) (a : ℝ) (k l : ℕ)
-    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ) :
-    let Y := cellWindowPair μ s (fun _ => 0) u k
-    let J (i : ℕ) := observationEntropy μ (outputIndex a i ∘ u)
+    (ms : Measurable s) (mu : Measurable u) (o : S → Fin 2 → ℝ) (mo : Measurable o) (a : ℝ) (k l : ℕ)
+    (prior : Kernel S ℝ) [IsMarkovKernel prior]
+    (nz : ∀ i, ∀ᵐ x ∂μ, prior (s x) (scalarAddress i ⁻¹' {outputIndex a i (u x)})≠0)
+    (it : ∀ i, Integrable (fun x => scalarCellInfo (prior (s x)) i (planarForm a (u x))) μ) :
+    let Y := cellWindowPair μ s (o ∘ s) u k
+    let J (i : ℕ) := ∫ x, scalarCellInfo (prior (s x)) i (planarForm a (u x)) ∂μ
     let L := -Real.log (((2:ℝ)⁻¹)^(l+1))
     (∫ x, projectedInformation l a (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
   intro Y J L
-  let c (x : Ω) := translatedCell 0 (u x) k
-  let v (x : Ω) := translatedCellPoint 0 (u x) k
+  let c (x : Ω) := translatedCell (o (s x)) (u x) k
+  let v (x : Ω) := translatedCellPoint (o (s x)) (u x) k
   let data x := (s x,c x)
   let K := condDistrib v data μ
   let law (z : S × (Fin 2 → ℤ)) : PlanarLaw := ⟨K z,inferInstance⟩
   let out (i : ℕ) := outputIndex a i ∘ u
   let j := out (k+(l+1))
   let r := ((2:ℝ)⁻¹)^(l+1)
-  let F (z : (S × (Fin 2 → ℤ)) × ObservationCube 2) := ⌊(2:ℝ)^(l+1)*(cellOffset a z.1.2+scalarProjection a z.2)⌋
-  have cf := translated_cell_measurable (a := fun _ => 0) measurable_const mu k
+  let F (z : (S × (Fin 2 → ℤ)) × ObservationCube 2) := ⌊(2:ℝ)^(l+1)*((cellOffset a z.1.2+(2:ℝ)^k*planarForm a (o z.1.1))+scalarProjection a z.2)⌋
+  have cf := translated_cell_measurable (mo.comp ms) mu k
   have md : Measurable data := ms.prodMk cf.1
   have pi : Measurable (scalarProjection a) := measurable_scalarProjection.comp (measurable_const.prodMk measurable_id)
   have ofm : Measurable (cellOffset a) := measurable_of_countable _
-  have mf : Measurable F := Int.measurable_floor.comp (measurable_const.mul ((ofm.comp measurable_fst.snd).add (pi.comp measurable_snd)))
+  have mform : Measurable (planarForm a) := (((measurable_const.mul (measurable_pi_apply 0)).add (measurable_pi_apply 1)).div_const _)
+  have offs : Measurable (fun z : S × (Fin 2 → ℤ) => cellOffset a z.2+(2:ℝ)^k*planarForm a (o z.1)) := (ofm.comp measurable_snd).add (measurable_const.mul ((mform.comp mo).comp measurable_fst))
+  have mf : Measurable F := Int.measurable_floor.comp (measurable_const.mul ((offs.comp measurable_fst).add (pi.comp measurable_snd)))
   have mout i : Measurable (out i) := Int.measurable_floor.comp (measurable_const.mul
     (((measurable_const.mul ((measurable_pi_apply 0).comp mu)).add ((measurable_pi_apply 1).comp mu)).div_const _))
-  have jeq : (fun x => F (data x,v x))=j := funext fun x => (output_recenter a (u x) k (l+1)).symm
+  have jeq : (fun x => F (data x,v x))=j := funext fun x => (output_recenter a (u x) (o (s x)) k (l+1)).symm
   have joint := observableKernel_joint μ (μ.map data) K data v md cf.2 (compProd_map_condDistrib cf.2.aemeasurable).symm F mf
   rw [show (fun x => (data x,F (data x,v x)))=(fun x => (data x,j x)) from funext (fun x => congrArg (Prod.mk _) (congrFun jeq x))] at joint
   have eq := condDistrib_ae_eq_of_measure_eq_compProd md (mout _) _ joint
@@ -83,14 +96,14 @@ theorem projected_cell_entropy_increment {Ω S : Type*} [MeasurableSpace Ω] [Me
       have h := clippedBallInfo_bounds (nu p.1) rp r1.le (scalarProjection a p.2)
       simpa only [G,Real.norm_eq_abs,abs_of_nonneg h.1] using h.2
   have itf := (integrable_map_measure mG.aestronglyMeasurable (md.prodMk cf.2).aemeasurable).1 intG
-  let candidate (i : Fin 5) (z : S × (Fin 2 → ℤ)) := ⌊cellOffset a z.2⌋+i.val-2
-  have mcand i : Measurable (candidate i) := ((Int.measurable_floor.comp (ofm.comp measurable_snd)).add_const _).sub_const _
-  have bound := conditional_output_cell_bound μ md (mout (k+(l+1))) (mout k)
+  let candidate (i : Fin 5) (z : S × (Fin 2 → ℤ)) := ⌊cellOffset a z.2+(2:ℝ)^k*planarForm a (o z.1)⌋+i.val-2
+  have mcand i : Measurable (candidate i) := ((Int.measurable_floor.comp offs).add_const _).sub_const _
+  have bound := reference_output_cell_bound μ md (mform.comp mu) (measurable_scalarAddress (k+(l+1))) (measurable_scalarAddress k) (prior.comap Prod.fst measurable_fst)
     (parent := fun z => z/(2:ℤ)^(l+1)) (fun x => by
-      have H := translatedCell_parent (Nat.le_add_right k (l+1)) (0 : Fin 1 → ℝ) (fun _ => planarForm a (u x)) (0:Fin 1)
+      have H := translatedCell_parent (Nat.le_add_right k (l+1)) (0 : Fin 1 → ℝ) (fun _ => x) (0:Fin 1)
       simpa only [translatedCell,Pi.zero_apply,sub_zero,Nat.add_sub_cancel_left] using H)
-    candidate mcand (Eventually.of_forall fun x => planar_output_candidates a (u x) k)
-    (it _) (it _) itf
+    candidate mcand (Eventually.of_forall fun x => translated_output_candidates a (u x) (o (s x)) k)
+    (nz _) (it _) (it _) itf
   have score : ∀ᵐ x ∂μ, G (data x,v x) ≤ -Real.log ((condDistrib j data μ (data x)).real {j x}) := by
     filter_upwards [ae_of_ae_map md.aemeasurable eq,conditional_atom_positive μ md (mout (k+(l+1)))] with x hx nz
     let D := (fun z => F (data x,z)) ⁻¹' {j x}
@@ -118,5 +131,39 @@ theorem projected_cell_entropy_increment {Ω S : Type*} [MeasurableSpace Ω] [Me
   rw [integral_div,div_mul_cancel₀ _ lpos.ne']
   change (∫ y, clippedBallInfo (nu (data x)) r y ∂(K (data x)).map (scalarProjection a)) = _
   exact integral_map (μ := K (data x)) pi.aemeasurable (clippedBallInfo_integrable (nu (data x)) rp r1.le).aestronglyMeasurable
+
+/-- The expected clipped ball information in the projected actual cell,
+in nats, is at most the scalar output entropy increment plus five.
+The cell law conditions on the full supplied state and the input cell. -/
+theorem shifted_projected_cell_entropy_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {u : Ω → Fin 2 → ℝ}
+    (ms : Measurable s) (mu : Measurable u) (o : S → Fin 2 → ℝ) (mo : Measurable o) (a : ℝ) (k l : ℕ)
+    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ) :
+    let Y := cellWindowPair μ s (o ∘ s) u k
+    let J (i : ℕ) := observationEntropy μ (outputIndex a i ∘ u)
+    let L := -Real.log (((2:ℝ)⁻¹)^(l+1))
+    (∫ x, projectedInformation l a (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
+  let y := planarForm a ∘ u
+  have my : Measurable y := (measurable_planarForm a).comp mu
+  let prior := Kernel.const S (μ.map y)
+  letI : IsProbabilityMeasure (μ.map y) := isProbabilityMeasure_map my.aemeasurable
+  have mass i x : prior (s x) (scalarAddress i ⁻¹' {outputIndex a i (u x)}) = μ ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}) :=
+    Measure.map_apply my ((measurable_scalarAddress i) (measurableSet_singleton _))
+  have pos i : ∀ᵐ x ∂μ, prior (s x) (scalarAddress i ⁻¹' {outputIndex a i (u x)})≠0 := by
+    simp_rw [mass]; exact output_atom_positive μ ((measurable_scalarAddress i).comp my)
+  have cost i x : scalarCellInfo (prior (s x)) i (planarForm a (u x)) = -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)})) :=
+    congrArg (fun m : ℝ≥0∞ => -Real.log m.toReal) (mass i x)
+  have result := reference_projected_cell_increment μ ms mu o mo a k l prior pos (fun i => (it i).congr (Eventually.of_forall fun x => (cost i x).symm))
+  simpa only [cost,observationEntropy] using result
+
+theorem projected_cell_entropy_increment {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {u : Ω → Fin 2 → ℝ}
+    (ms : Measurable s) (mu : Measurable u) (a : ℝ) (k l : ℕ)
+    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ) :
+    let Y := cellWindowPair μ s (fun _ => 0) u k
+    let J (i : ℕ) := observationEntropy μ (outputIndex a i ∘ u)
+    let L := -Real.log (((2:ℝ)⁻¹)^(l+1))
+    (∫ x, projectedInformation l a (Y x).1 * L ∂μ) ≤ J (k+(l+1))-J k+5 := by
+  exact shifted_projected_cell_entropy_increment μ ms mu (fun _ => 0) measurable_const a k l it
 
 end Takagi

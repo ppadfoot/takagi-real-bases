@@ -44,28 +44,17 @@ private theorem quadratic_endpoints (J : ℕ → ℝ) {v : ℝ} (rate : Tendsto 
   simp_rw [sum_block_endpoints,Finset.sum_div]
   simpa using tendsto_finset_sum (Finset.range l) (fun i _ => each i)
 
-/-- For a fixed projection of the original source with scalar entropy
-rate v nats per depth, the same actual magnifications have projected
-information at most v / log 2 in the iterated limit. The prefix record
-can vary with K. -/
-theorem projected_window_upper {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : ℕ → Ω → S} {u : Ω → Fin 2 → ℝ}
-    (ms : ∀ n, Measurable (s n)) (mu : Measurable u) (a : ℝ)
-    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ)
-    {v : ℝ} (rate : Tendsto (fun n : ℕ => observationEntropy μ (outputIndex a n ∘ u)/n) atTop (𝓝 v)) :
-    let Y n k := cellWindowPair μ (s n) (fun _ => 0) u k
+theorem projected_window_of_increments (J : ℕ → ℝ) (score : ℕ → ℕ → ℕ → ℝ) {v : ℝ}
+    (rate : Tendsto (fun n : ℕ => J n/n) atTop (𝓝 v))
+    (step : ∀ n i l, score n i l*(-Real.log (((2:ℝ)⁻¹)^(l+1)))≤J (n+i+(l+1))-J (n+i)+5) :
     ∀ l : ℕ, ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
-      (∑ i ∈ Finset.range (n*n), ∫ x, projectedInformation l a ((Y n (n+i)) x).1 ∂μ)/(n:ℝ)^2
-      ≤ v/Real.log 2+5/(((l+1:ℕ):ℝ)*Real.log 2)+ε := by
-  intro Y l ε hp
-  let J k := observationEntropy μ (outputIndex a k ∘ u)
+      (∑ i ∈ Finset.range (n*n), score n i l)/(n:ℝ)^2≤v/Real.log 2+5/(((l+1:ℕ):ℝ)*Real.log 2)+ε := by
+  intro l ε hp
   let L := ((l+1:ℕ):ℝ)*Real.log 2
   have Lp : 0<L := mul_pos (by positivity) (Real.log_pos (by norm_num))
   have Lval : -Real.log (((2:ℝ)⁻¹)^(l+1))=L := by simp [L,Real.log_pow,Real.log_inv]
-  let T (n i : ℕ) := ∫ x, projectedInformation l a ((Y n (n+i)) x).1 ∂μ
-  have each n i : T n i*L≤J (n+i+(l+1))-J (n+i)+5 := by
-    have H := projected_cell_entropy_increment μ (ms n) mu a (n+i) l it
-    simpa only [integral_mul_const,Lval] using H
+  let T (n i : ℕ) := score n i l
+  have each n i : T n i*L≤J (n+i+(l+1))-J (n+i)+5 := by simpa only [Lval] using step n i l
   have lim := quadratic_endpoints J rate (l+1)
   have cut := lim.eventually_lt_const (show ((l+1:ℕ):ℝ)*v<((l+1:ℕ):ℝ)*v+ε*L by linarith [mul_pos hp Lp])
   filter_upwards [cut,eventually_gt_atTop (0:ℕ)] with n H hn
@@ -79,5 +68,34 @@ theorem projected_window_upper {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSp
     have nz := (Real.log_pos (by norm_num : (1:ℝ)<2)).ne'
     dsimp [L]; field_simp [nz]; ring
   rw [E]; simpa only [pow_two] using sum.trans (add_le_add_right H'.le ((n:ℝ)*(n:ℝ)*5))
+
+/-- For a fixed projection of the original source with scalar entropy
+rate v nats per depth, the same actual magnifications have projected
+information at most v / log 2 in the iterated limit. The prefix record
+can vary with K. -/
+theorem shifted_projected_window_upper {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : ℕ → Ω → S} {u : Ω → Fin 2 → ℝ}
+    (ms : ∀ n, Measurable (s n)) (mu : Measurable u) (o : ℕ → S → Fin 2 → ℝ) (mo : ∀ n, Measurable (o n)) (a : ℝ)
+    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ)
+    {v : ℝ} (rate : Tendsto (fun n : ℕ => observationEntropy μ (outputIndex a n ∘ u)/n) atTop (𝓝 v)) :
+    let Y n k := cellWindowPair μ (s n) (o n ∘ s n) u k
+    ∀ l : ℕ, ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
+      (∑ i ∈ Finset.range (n*n), ∫ x, projectedInformation l a ((Y n (n+i)) x).1 ∂μ)/(n:ℝ)^2
+      ≤ v/Real.log 2+5/(((l+1:ℕ):ℝ)*Real.log 2)+ε := by
+  intro Y
+  apply projected_window_of_increments _ _ rate
+  intro n i l
+  simpa only [integral_mul_const] using shifted_projected_cell_entropy_increment μ (ms n) mu (o n) (mo n) a (n+i) l it
+
+theorem projected_window_upper {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : ℕ → Ω → S} {u : Ω → Fin 2 → ℝ}
+    (ms : ∀ n, Measurable (s n)) (mu : Measurable u) (a : ℝ)
+    (it : ∀ i, Integrable (fun x => -Real.log (μ.real ((outputIndex a i ∘ u) ⁻¹' {outputIndex a i (u x)}))) μ)
+    {v : ℝ} (rate : Tendsto (fun n : ℕ => observationEntropy μ (outputIndex a n ∘ u)/n) atTop (𝓝 v)) :
+    let Y n k := cellWindowPair μ (s n) (fun _ => 0) u k
+    ∀ l : ℕ, ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
+      (∑ i ∈ Finset.range (n*n), ∫ x, projectedInformation l a ((Y n (n+i)) x).1 ∂μ)/(n:ℝ)^2
+      ≤ v/Real.log 2+5/(((l+1:ℕ):ℝ)*Real.log 2)+ε := by
+  exact shifted_projected_window_upper μ ms mu (fun _ _ => 0) (fun _ => measurable_const) a it rate
 
 end Takagi
