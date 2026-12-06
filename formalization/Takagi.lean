@@ -30,3 +30,4 @@ import Takagi.IntervalHeightBound
 import Takagi.ResampledHeight
 import Takagi.PhaseHeightDimension
 import Takagi.TranscendentalLower
+import Takagi.StationaryGraphDimension

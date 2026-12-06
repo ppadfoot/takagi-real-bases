@@ -28,7 +28,7 @@ theorem unitHeight_joint {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
   exact observableKernel_joint P (μ : Measure PhaseSpace) (Kernel.const _ (volume.restrict (Icc (0:ℝ) 1)))
     (timePhase b 0) (timeInput 0) (timePhase_measurable b 0) (timeInput_measurable 0) H _ (measurable_torusHeight hb hs h1)
 
-private theorem measurable_fixed_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (V : PhaseSpace) :
+theorem measurable_fixed_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (V : PhaseSpace) :
     Measurable (torusHeight b lam V) := by
   have mg : Measurable (Prod.mk V : ℝ → PhaseSpace × ℝ) := measurable_prodMk_left
   have h := (measurable_torusHeight hb hs h1).comp mg

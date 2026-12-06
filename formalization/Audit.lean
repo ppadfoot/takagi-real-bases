@@ -127,3 +127,7 @@ run_cmd do
 #print axioms Takagi.conditional_height_to_window
 #print axioms Takagi.ergodic_phase_exact_height
 #print axioms Takagi.physicalHaar_exact_height
+
+#print axioms Takagi.transcendental_graph_dimension_lower
+#print axioms Takagi.exp_four_graph_dimension_bounds
+#print axioms Takagi.ergodic_phase_exact_graphs
