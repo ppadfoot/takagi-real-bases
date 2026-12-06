@@ -83,3 +83,6 @@ run_cmd do
 #print axioms Takagi.stationary_family_window_transfer
 #print axioms Takagi.physicalHaar_ergodic
 #print axioms Takagi.stationary_components_on
+#print axioms Takagi.tent_physical_square_mass
+#print axioms Takagi.tent_window_square_decay
+#print axioms Takagi.tent_stationary_square_exhaustion
