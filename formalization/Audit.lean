@@ -114,3 +114,8 @@ run_cmd do
 #print axioms Takagi.exp_four_height_directions
 #print axioms Takagi.exp_four_resampling_preserves_full_sets
 #print axioms Takagi.exp_four_all_phases_of_haar_height
+#print axioms Takagi.intervalShift_ergodic
+#print axioms Takagi.phase_input_future_cuts
+#print axioms Takagi.finite_past_disintegration
+#print axioms Takagi.pastInterval_noncollapse
+#print axioms Takagi.fullPast_conditional_length

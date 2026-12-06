@@ -28,3 +28,4 @@ import Takagi.ResolvedBranch
 import Takagi.ConditionalIntervals
 import Takagi.IntervalHeightBound
 import Takagi.ResampledHeight
+import Takagi.FullPastLaw
