@@ -81,3 +81,5 @@ run_cmd do
 #print axioms Takagi.compact_probability_laws
 #print axioms Takagi.stationary_laws_on_nonempty
 #print axioms Takagi.stationary_family_window_transfer
+#print axioms Takagi.physicalHaar_ergodic
+#print axioms Takagi.stationary_components_on

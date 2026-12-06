@@ -19,3 +19,4 @@ import Takagi.DirectionDecay
 import Takagi.ComplexChildren
 import Takagi.ZeroPhaseLaw
 import Takagi.StationaryWindows
+import Takagi.StationaryComponents
