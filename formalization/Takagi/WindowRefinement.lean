@@ -131,7 +131,7 @@ private lemma twice_coords (x : ℝ) :
   rw [e,Int.floor_add_intCast,Int.fract_add_intCast,add_comm]
   exact ⟨rfl,rfl⟩
 
-private lemma child_relations {d : ℕ} (a u : Fin d → ℝ) (k : ℕ) :
+theorem translated_cell_child_relations {d : ℕ} (a u : Fin d → ℝ) (k : ℕ) :
     (∀ i, translatedCell a u (k+1) i = 2*translatedCell a u k i + childIndex (translatedCellPoint a u k) i) ∧
     translatedCellPoint a u (k+1) = childPoint (translatedCellPoint a u k) := by
   have e (i : Fin d) : (2:ℝ)^(k+1)*(u i-a i)=2*((2:ℝ)^k*(u i-a i)) := by rw [pow_succ]; ring
@@ -165,12 +165,12 @@ theorem dyadic_window_child_law {Ω S : Type*} [MeasurableSpace Ω] [MeasurableS
   have dec (x : Ω) (i : Fin d) : translatedCell (a x) (u x) (k+1) i / 2 = translatedCell (a x) (u x) k i :=
     by simpa using translatedCell_parent (Nat.le_succ k) (a x) (u x) i
   have rec := same_data_law μ mr (md (k+1)) (mv (k+1)) mf mb
-    (fun x => Prod.ext rfl (funext fun i => ((child_relations (a x) (u x) k).1 i).symm))
+    (fun x => Prod.ext rfl (funext fun i => ((translated_cell_child_relations (a x) (u x) k).1 i).symm))
     (fun x => Prod.ext (Prod.ext rfl (funext (dec x))) (funext fun i => by
       change translatedCell _ _ _ i - 2*(_ / 2)=_
-      rw [dec, (child_relations (a x) (u x) k).1]; simp; rfl))
+      rw [dec, (translated_cell_child_relations (a x) (u x) k).1]; simp; rfl))
   have step := conditional_law_refine_cell μ (md k) (mv k) (child_index_measurable d) (child_point_measurable d)
-  have point : childPoint ∘ v k = v (k+1) := funext fun x => (child_relations _ _ k).2.symm
+  have point : childPoint ∘ v k = v (k+1) := funext fun x => (translated_cell_child_relations _ _ k).2.symm
   rw [point] at step
   filter_upwards [rec,step] with x hx h
   exact ⟨h.1,hx.trans h.2⟩
@@ -216,7 +216,7 @@ theorem dyadic_window_magnification {Ω S : Type*} [MeasurableSpace Ω] [Measura
       have h0 : (P k x).1.val (childIndex ⁻¹' {childIndex (P k x).2}) ≠ 0 := pos
       simp only [dyadicMagnify,dif_neg h0]
       exact eq.symm
-    · exact (child_relations (a x) (u x) k).2.symm
+    · exact (translated_cell_child_relations (a x) (u x) k).2.symm
   refine ⟨step,?_⟩
   intro K L f
   simp_rw [step]

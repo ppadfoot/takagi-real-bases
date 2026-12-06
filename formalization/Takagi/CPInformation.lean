@@ -224,6 +224,13 @@ private theorem mean_entropy {d : ℕ} {P : Measure (ProbabilityMeasure (Observa
       congrArg (fun m => ∫ p, cellInformation (dyadicWord n) p ∂m) ad.disintegrate
     _ = _ := Measure.integral_compProd it'
 
+theorem adapted_one_step_information {d : ℕ} {P : Measure (ProbabilityMeasure (ObservationCube d) × ObservationCube d)}
+    [IsProbabilityMeasure P] (ad : AdaptedPairLaw P) :
+    Measurable (cellInformation (dyadicWord (d := d) 1)) ∧ Integrable (cellInformation (dyadicWord 1)) P ∧
+    (∫ p, cellInformation (dyadicWord 1) p ∂P) = ∫ η, dyadicEntropy 1 η ∂P.fst :=
+  ⟨(finite_information _ (measurable_dyadicWord d 1) P ad).1,
+   (finite_information _ (measurable_dyadicWord d 1) P ad).2,mean_entropy ad 1⟩
+
 /-- In every dyadic CP law the expected depth-n cell entropy is exactly
 n times the expected one-step entropy, including for nonergodic laws. -/
 theorem cp_mean_dyadic_entropy {d : ℕ} {P : Measure (ProbabilityMeasure (ObservationCube d) × ObservationCube d)}

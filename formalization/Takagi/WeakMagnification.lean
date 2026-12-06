@@ -116,6 +116,14 @@ private lemma moment_one {d : ℕ} (p : ProbabilityMeasure (ObservationCube d)) 
     cellMoment p j 1 = (p.val (childIndex ⁻¹' {j})).toReal := by
   simp [cellMoment,Measure.real]
 
+/-- The probability of each dyadic child is continuous in the measure
+at probabilities assigning zero mass to rational coordinate faces. -/
+theorem child_mass_continuousAt {d : ℕ} (q : ProbabilityMeasure (ObservationCube d))
+    (avoid : q.val (rationalCubeFaces d) = 0) (j : Fin d → ℤ) :
+    ContinuousAt (fun p : ProbabilityMeasure (ObservationCube d) => p.val.real (childIndex ⁻¹' {j})) q := by
+  apply tendsto_nhds_iff_seq_tendsto.2; intro u hu
+  simpa only [moment_one,Measure.real] using cellMoment_limit hu avoid j 1
+
 private lemma normalized_moment {d : ℕ} (p : ProbabilityMeasure (ObservationCube d) × ObservationCube d)
     {j : Fin d → ℤ} (hj : childIndex p.2 = j) (mass : cellMoment p.1 j 1 ≠ 0) (f : ObservationCube d →ᵇ ℝ) :
     (∫ y, f y ∂(dyadicMagnify p).1.val) = cellMoment p.1 j f / cellMoment p.1 j 1 := by

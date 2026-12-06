@@ -36,7 +36,7 @@ theorem observationEntropy_map {X Y J : Type*} [MeasurableSpace X] [MeasurableSp
   change -Real.log ((μ.map F) (g ⁻¹' {g (F x)})).toReal = _
   rw [Measure.map_apply mF (mg (measurableSet_singleton _))]; rfl
 
-private theorem finite_observation_sum {X J : Type*} [MeasurableSpace X] [MeasurableSpace J]
+theorem finite_observation_sum {X J : Type*} [MeasurableSpace X] [MeasurableSpace J]
     [MeasurableSingletonClass J] (μ : Measure X) [IsProbabilityMeasure μ] {f : X → J}
     (mf : Measurable f) (S : Finset J) (hs : ∀ᵐ x ∂μ, f x∈S) (v : J → ℝ) :
     (∫ x, v (f x) ∂μ) = ∑ j ∈ S, μ.real (f ⁻¹' {j}) * v j := by

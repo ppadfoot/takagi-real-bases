@@ -151,3 +151,7 @@ run_cmd do
 #print axioms Takagi.prefix_graph_condDistrib
 #print axioms Takagi.takagi_prefix_window_entropy_lower
 #print axioms Takagi.takagi_long_planar_window
+#print axioms Takagi.prefix_window_information_telescope
+#print axioms Takagi.prefix_window_entropy_telescope
+#print axioms Takagi.dyadic_one_entropy_continuousAt
+#print axioms Takagi.conditional_dyadic_cp_entropy

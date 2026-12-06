@@ -8,7 +8,7 @@ open Set Filter MeasureTheory ProbabilityTheory TopologicalSpace
 open scoped ENNReal Topology BoundedContinuousFunction
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel weakLawProb
 
-private lemma cell_measurable {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {a u : Ω → Fin d → ℝ}
+theorem translated_cell_measurable {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {a u : Ω → Fin d → ℝ}
     (ma : Measurable a) (mu : Measurable u) (k : ℕ) :
     Measurable (fun x => translatedCell (a x) (u x) k) ∧ Measurable (fun x => translatedCellPoint (a x) (u x) k) := by
   have coord (i : Fin d) : Measurable (fun x => (2:ℝ)^k * (u x i-a x i)) :=
@@ -28,7 +28,7 @@ theorem normalized_prefix_cell_law {Ω S : Type*} [MeasurableSpace Ω] [Measurab
              let D := cell ⁻¹' {cell (u x)}
              η D ≠ 0 ∧ condDistrib (point ∘ u) (fun y => (s y,cell (u y))) μ (s x,cell (u x)) =
                (η D)⁻¹ • (η.restrict D).map point := by
-  obtain ⟨mc,mp⟩ := cell_measurable (a := fun _ : Fin d → ℝ => a)
+  obtain ⟨mc,mp⟩ := translated_cell_measurable (a := fun _ : Fin d → ℝ => a)
     (u := id) measurable_const measurable_id k
   exact conditional_law_refine_cell μ ms mu mc mp
 
@@ -36,7 +36,7 @@ private lemma measurable_cell_pair {Ω S : Type*} [MeasurableSpace Ω] [Measurab
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} (ms : Measurable s)
     {a u : Ω → Fin d → ℝ} (ma : Measurable a) (mu : Measurable u) (k : ℕ) :
     Measurable (cellWindowPair μ s a u k) := by
-  obtain ⟨mc,mv⟩ := cell_measurable ma mu k
+  obtain ⟨mc,mv⟩ := translated_cell_measurable ma mu k
   exact ((kernelLaw_measurable (condDistrib _ _ μ)).comp (ms.prodMk mc)).prodMk mv
 
 /-- Pair sampled by selecting a uniform offset, keeping that depth, the
@@ -49,7 +49,7 @@ def sampledWindowPair {Ω S W : Type*} [MeasurableSpace Ω] [MeasurableSpace S] 
     (dyadicWindowData (s ∘ Prod.snd) (a ∘ Prod.snd) (u ∘ Prod.snd) (w ∘ Prod.snd) k)
     (fun p => translatedCellPoint (a p.2) (u p.2) (k p))
 
-private theorem selected_cell_pair {Ω S W : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+theorem selected_cell_pair {Ω S W : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     [MeasurableSpace W] {d : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ] (length : ℕ → ℕ)
     {s : Ω → S} (ms : Measurable s) {a u : Ω → Fin d → ℝ} (ma : Measurable a) (mu : Measurable u)
     {w : Ω → W} (mw : Measurable w) (n : ℕ) :
@@ -69,8 +69,8 @@ private theorem selected_cell_pair {Ω S W : Type*} [MeasurableSpace Ω] [Measur
   let d₂ (p : (ℕ → ℕ) × Ω) := move (d₁ p)
   let obs (p : (ℕ → ℕ) × Ω) := v (k p.1) p.2
   have mk : Measurable k := measurable_const.add (measurable_pi_apply n)
-  have mA (i : ℕ) : Measurable (A i) := ((ms.prodMk ma).prodMk mw).prodMk (cell_measurable ma mu i).1
-  have mv (i : ℕ) : Measurable (v i) := (cell_measurable ma mu i).2
+  have mA (i : ℕ) : Measurable (A i) := ((ms.prodMk ma).prodMk mw).prodMk (translated_cell_measurable ma mu i).1
+  have mv (i : ℕ) : Measurable (v i) := (translated_cell_measurable ma mu i).2
   have m₁ : Measurable d₁ := (measurable_selected mk mA).prodMk (mk.comp measurable_fst)
   have mf : Measurable move := by dsimp [move,S₀,V,I]; fun_prop
   have mb : Measurable back := by dsimp [back,S₀,V,I]; fun_prop
