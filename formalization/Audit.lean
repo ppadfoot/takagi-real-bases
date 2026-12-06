@@ -69,3 +69,8 @@ run_cmd do
 #print axioms Takagi.real_past_direction_measure
 #print axioms Takagi.ternaryLaw_map_support
 #print axioms Takagi.PlanarMassEscape.strip_decay
+#print axioms Takagi.unmatched_complex_kink
+#print axioms Takagi.complexSlopeSeries_no_continuous_representative
+#print axioms Takagi.complexSlopeSeries_tetrahedron
+#print axioms Takagi.complex_equalScale_direction_euclidean
+#print axioms Takagi.complex_direction_children

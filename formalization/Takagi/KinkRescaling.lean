@@ -12,22 +12,29 @@ def slopeTailPhase (c : ℝ) (U : ℕ → ℝ) (n : ℕ) (w : ℝ) (k : ℕ) : �
 def slopePrefixValue (c q : ℝ) (U : ℕ → ℝ) (n : ℕ) (w : ℝ) : ℝ :=
   ∑ i ∈ Finset.range n, q^i * tentSlope (U i+w/c^i)
 
-private lemma kinkFree_slope_eq {c u : ℝ} (hc : c ≠ 0) {i : ℕ}
-    {J : Set ℝ} (hJ : IsPreconnected J) (clear : Disjoint J (kinkLattice c u i))
-    {w z : ℝ} (hw : w ∈ J) (hz : z ∈ J) : tentSlope (u+w/c^i) = tentSlope (u+z/c^i) := by
-  let g (t : ℝ) := 2*(u+t/c^i)
-  have noLt {v t : ℝ} (hv : v ∈ J) (ht : t ∈ J) : ¬ ⌊g v⌋ < ⌊g t⌋ := by
+/-- The tent slope is constant when a continuous argument on a connected
+set avoids the half-integers. -/
+theorem tentSlope_eq_on_preconnected {X : Type*} [TopologicalSpace X] {J : Set X}
+    (hJ : IsPreconnected J) {f : X → ℝ} (hf : ContinuousOn f J)
+    (clear : ∀ w ∈ J, ∀ k : ℤ, 2*f w ≠ (k:ℝ))
+    {w z : X} (hw : w ∈ J) (hz : z ∈ J) : tentSlope (f w) = tentSlope (f z) := by
+  let g (t : X) := 2*f t
+  have noLt {v t : X} (hv : v ∈ J) (ht : t ∈ J) : ¬ ⌊g v⌋ < ⌊g t⌋ := by
     intro lt
     let k := ⌊g v⌋+1
     have low : g v ≤ (k:ℝ) := by simpa [k] using (Int.lt_floor_add_one (g v)).le
     have high : (k : ℝ) ≤ g t := by
       exact le_trans (by exact_mod_cast (show k ≤ ⌊g t⌋ by dsimp [k]; omega)) (Int.floor_le _)
-    have cg : Continuous g := by dsimp [g]; fun_prop
-    obtain ⟨s,hs,eq⟩ := hJ.intermediate_value hv ht cg.continuousOn ⟨low,high⟩
-    exact Set.disjoint_left.mp clear hs ((mem_kinkLattice_iff hc i).2 ⟨k,eq⟩)
+    obtain ⟨s,hs,eq⟩ := hJ.intermediate_value hv ht (continuousOn_const.mul hf) ⟨low,high⟩
+    exact clear s hs k eq
   have eq : ⌊g w⌋ = ⌊g z⌋ := le_antisymm (not_lt.mp (noLt hz hw)) (not_lt.mp (noLt hw hz))
-  change (-1:ℝ)^⌊g w⌋ = (-1:ℝ)^⌊g z⌋
-  rw [eq]
+  exact congrArg (fun k : ℤ => (-1:ℝ)^k) eq
+
+private lemma kinkFree_slope_eq {c u : ℝ} (hc : c ≠ 0) {i : ℕ}
+    {J : Set ℝ} (hJ : IsPreconnected J) (clear : Disjoint J (kinkLattice c u i))
+    {w z : ℝ} (hw : w ∈ J) (hz : z ∈ J) : tentSlope (u+w/c^i) = tentSlope (u+z/c^i) :=
+  tentSlope_eq_on_preconnected (f := fun t => u+t/c^i) hJ (by fun_prop)
+    (fun s hs k eq => Set.disjoint_left.mp clear hs ((mem_kinkLattice_iff hc i).2 ⟨k,eq⟩)) hw hz
 
 /-- On any connected set avoiding the first n kink lattices, the same prefix
 constant works at every point and the remainder is an actual slope series with

@@ -8,6 +8,8 @@ namespace Takagi
 open Set MeasureTheory Filter
 open scoped Topology
 
+namespace RealKinkPlacement
+
 private def latticeIndices (T K : ℝ) := Finset.Icc ⌈T-K⌉ ⌊T+K⌋
 
 private lemma indices_size (T : ℝ) {K : ℝ} (hK : 0 ≤ K) :
@@ -22,10 +24,10 @@ private lemma indices_size (T : ℝ) {K : ℝ} (hK : 0 ≤ K) :
 
 private def centerAt (c u : ℝ) (i : ℕ) (k : ℤ) := c^i*((k:ℝ)/2-u)
 
-private def obstacles (c u x e d : ℝ) (i : ℕ) : Set ℝ :=
+def obstacles (c u x e d : ℝ) (i : ℕ) : Set ℝ :=
   ⋃ k ∈ latticeIndices (2*(u+x/c^i)) (4*e/|c|^i), Metric.closedBall (centerAt c u i k) d
 
-private lemma obstacle_hit {c u x y e d : ℝ} (hc : c ≠ 0) {i : ℕ} (de : d ≤ e)
+theorem obstacle_hit {c u x y e d : ℝ} (hc : c ≠ 0) {i : ℕ} (de : d ≤ e)
     (hy : y ∈ Metric.ball x e) {z : ℝ} (hz : z ∈ Metric.closedBall y d)
     (hk : z ∈ kinkLattice c u i) : y ∈ obstacles c u x e d i := by
   obtain ⟨k,rfl⟩ := hk
@@ -47,7 +49,7 @@ private lemma obstacle_hit {c u x y e d : ℝ} (hc : c ≠ 0) {i : ℕ} (de : d 
   · linarith [(abs_le.mp bound).2]
   · change dist y z ≤ d; rw [dist_comm]; exact hz
 
-private lemma obstacle_mass {c e d : ℝ} (he : 0 ≤ e) (hd : 0 ≤ d)
+theorem obstacle_mass {c e d : ℝ} (he : 0 ≤ e) (hd : 0 ≤ d)
     (u x : ℝ) (i : ℕ) : volume (obstacles c u x e d i) ≤
       ENNReal.ofReal ((8*e/|c|^i+1)*(2*d)) := by
   let T := 2*(u+x/c^i)
@@ -65,7 +67,9 @@ private lemma obstacle_mass {c e d : ℝ} (he : 0 ≤ e) (hd : 0 ≤ d)
       change ((latticeIndices T K).card:ℝ) ≤ _
       exact H.trans_eq (by dsimp [K]; ring)
 
-private lemma older_geometric_weight {ρ : ℝ} (hp : 0 < ρ) (hs : ρ < 1) (n : ℕ) :
+end RealKinkPlacement
+
+theorem older_geometric_weight {ρ : ℝ} (hp : 0 < ρ) (hs : ρ < 1) (n : ℕ) :
     ∑ i ∈ Finset.range n, ρ^n/ρ^i ≤ 1/(1-ρ) := by
   induction n with
   | zero => simpa using (div_nonneg zero_le_one (sub_pos.mpr hs).le)
@@ -77,6 +81,8 @@ private lemma older_geometric_weight {ρ : ℝ} (hp : 0 < ρ) (hs : ρ < 1) (n :
     have H := mul_le_mul_of_nonneg_left ih hp.le
     have id : ρ*(1/(1-ρ))+1 = 1/(1-ρ) := by field_simp [show 1-ρ ≠ 0 from (sub_pos.mpr hs).ne']
     linarith
+
+open RealKinkPlacement
 
 /-- After fixing the contraction, one fitting constant works in every open
 window. At every sufficiently fine depth and for every phase and window center,

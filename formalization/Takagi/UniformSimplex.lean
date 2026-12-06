@@ -104,7 +104,7 @@ private lemma uniform_near_phase {c q : ℝ} (hc : |c| < 1)
     ⟨hu',ball (Metric.ball_subset_ball (min_le_left ..) hz)⟩)
   exact ⟨win,(min_le_right ..).trans_lt gap⟩
 
-private lemma tentSlope_add_int (x : ℝ) (k : ℤ) : tentSlope (x+k) = tentSlope x := by
+theorem tentSlope_add_int (x : ℝ) (k : ℤ) : tentSlope (x+k) = tentSlope x := by
   have eq : 2*(x+(k:ℝ)) = 2*x + ((2*k:ℤ):ℝ) := by push_cast; ring
   simp only [tentSlope,eq,Int.floor_add_intCast,zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0)]
   rw [zpow_mul]
