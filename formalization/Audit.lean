@@ -191,3 +191,9 @@ run_cmd do
 #print axioms Takagi.scalar_address_information_rate
 #print axioms Takagi.recorded_direction_window_upper
 #print axioms Takagi.marked_piece_projection_upper
+#print axioms Takagi.marked_projection_average
+#print axioms Takagi.height_one_of_scalar_pieces
+#print axioms Takagi.takagi_height_one_from_resampling
+#print axioms Takagi.exp_four_marked_slopes
+#print axioms Takagi.exp_four_affine_at_actual_marks
+#print axioms Takagi.exp_four_height_one_from_scalar_pieces

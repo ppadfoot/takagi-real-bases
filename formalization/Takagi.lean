@@ -43,3 +43,4 @@ import Takagi.MixedProjections
 import Takagi.MarkedVariableTest
 import Takagi.PieceProjection
 import Takagi.PieceWindowLimit
+import Takagi.MarkedFlip
