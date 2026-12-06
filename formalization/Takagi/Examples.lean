@@ -1,4 +1,5 @@
 import Takagi.Bounds
+import Takagi.StripMass
 import Takagi.Cancellation
 import Takagi.Resonance
 import Mathlib.Data.Real.GoldenRatio
@@ -74,5 +75,30 @@ theorem coboundary_height_zero {g : ℝ → ℝ} {M b lam : ℝ} {K : ℝ≥0}
       rw [show b^j*b*x = b*(b^j*x) by ring]
       ring
     _ = 0 := by rw [sum.tsum_sub next,reindex,sub_self]
+
+/-- The two test cases have unconditional two-sided dimension bounds.
+The lower endpoint is strict. The exact upper endpoints remain separate goals. -/
+theorem golden_ratio_dimension_bounds (p : ℕ → ℝ) (I : Set ℝ) (hi : (interior I).Nonempty) :
+    1 < dimH (graph goldenRatio (goldenRatio^(-(3/4:ℝ))) p I) ∧
+    dimH (graph goldenRatio (goldenRatio^(-(3/4:ℝ))) p I) ≤ ENNReal.ofReal (5/4) := by
+  have hs : goldenRatio⁻¹ < goldenRatio^(-(3/4:ℝ)) := by
+    rw [← Real.rpow_neg_one]
+    exact Real.rpow_lt_rpow_of_exponent_lt one_lt_gold (by norm_num)
+  have hl := Real.rpow_lt_one_of_one_lt_of_neg one_lt_gold (by norm_num : -(3/4:ℝ)<0)
+  obtain ⟨d,hd,h⟩ := tent_graph_dim_strict_lower one_lt_gold hs hl
+  have hpos := (ENNReal.ofReal_lt_ofReal_iff (zero_lt_one.trans hd)).mpr hd
+  rw [ENNReal.ofReal_one] at hpos
+  exact ⟨hpos.trans_le (h p I hi),golden_ratio_upper p I⟩
+
+theorem exp_four_dimension_bounds (p : ℕ → ℝ) (I : Set ℝ) (hi : (interior I).Nonempty) :
+    1 < dimH (graph (Real.exp 4) (Real.exp (-2)) p I) ∧
+    dimH (graph (Real.exp 4) (Real.exp (-2)) p I) ≤ ENNReal.ofReal (3/2) := by
+  have hb : 1 < Real.exp 4 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hs : (Real.exp 4)⁻¹ < Real.exp (-2) := by rw [← Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
+  have hl : Real.exp (-2) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  obtain ⟨d,hd,h⟩ := tent_graph_dim_strict_lower hb hs hl
+  have hpos := (ENNReal.ofReal_lt_ofReal_iff (zero_lt_one.trans hd)).mpr hd
+  rw [ENNReal.ofReal_one] at hpos
+  exact ⟨hpos.trans_le (h p I hi),exp_four_upper p I⟩
 
 end Takagi

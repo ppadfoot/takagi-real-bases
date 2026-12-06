@@ -45,3 +45,7 @@ run_cmd do
 #print axioms Takagi.prescribed_phase_window_invariance
 #print axioms Takagi.supercritical_conclusions_iff_lower
 #print axioms Takagi.jump_primitive_telescope
+#print axioms Takagi.tent_graphMeasure_power_gain
+#print axioms Takagi.tent_graph_dim_strict_lower
+#print axioms Takagi.golden_ratio_dimension_bounds
+#print axioms Takagi.exp_four_dimension_bounds
