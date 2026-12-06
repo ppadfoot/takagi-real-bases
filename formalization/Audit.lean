@@ -66,3 +66,6 @@ run_cmd do
 #print axioms Takagi.equalScale_direction_euclidean
 #print axioms Takagi.real_kink_free_placement
 #print axioms Takagi.real_direction_children
+#print axioms Takagi.real_past_direction_measure
+#print axioms Takagi.ternaryLaw_map_support
+#print axioms Takagi.PlanarMassEscape.strip_decay

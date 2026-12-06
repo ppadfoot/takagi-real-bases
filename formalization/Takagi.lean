@@ -15,3 +15,4 @@ import Takagi.GoodScales
 import Takagi.TransferWindows
 import Takagi.ConjugatePhase
 import Takagi.RealChildren
+import Takagi.DirectionDecay

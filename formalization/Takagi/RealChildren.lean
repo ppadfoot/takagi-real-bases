@@ -11,9 +11,11 @@ child intervals of the prescribed radius. All previous kink lattices are
 avoided. Every choice of one point per child gives separated heights and
 a determinant bounded away from zero. For each affine line, the graph over
 one whole child escapes its strip. -/
-theorem real_direction_children {c q : ℝ} (hc : |c| < 1)
+theorem real_direction_children_with_placement {c q : ℝ} (hc : |c| < 1)
     (irr : ∀ n : ℕ, 0<n → Irrational (c^n)) (hq : 0<q) (h1 : q<1) :
-    ∃ κ > 0, ∃ r > 0, ∃ δ > 0, ∀ᶠ n : ℕ in atTop, ∀ U : ℕ → ℝ, ∃ d : Fin 3 → ℝ,
+    ∃ κ > 0, (∀ e > 0, ∀ᶠ n : ℕ in atTop, ∀ (U : ℕ → ℝ) (x : ℝ), ∃ y : ℝ,
+      Metric.closedBall y (κ*|c|^n) ⊆ Metric.ball x e ∧
+      ∀ i<n, Disjoint (Metric.closedBall y (κ*|c|^n)) (kinkLattice c (U i) i)) ∧ ∃ r > 0, ∃ δ > 0, ∀ᶠ n : ℕ in atTop, ∀ U : ℕ → ℝ, ∃ d : Fin 3 → ℝ,
       let I := fun j => Metric.closedBall (d j) (κ*|c|^n)
       (∀ j, I j ⊆ Ioo (-κ) κ ∧ ∀ i<n, Disjoint (I j) (kinkLattice c (U i) i)) ∧
       (∀ x ∈ I 0, ∀ y ∈ I 1, ∀ z ∈ I 2,
@@ -24,7 +26,7 @@ theorem real_direction_children {c q : ℝ} (hc : |c| < 1)
   have nz : c ≠ 0 := by intro e; simpa [e] using irr 1 (by decide)
   obtain ⟨κ,hκ,place⟩ := real_kink_free_placement nz hc
   obtain ⟨r,hr,δ,hδ,esc⟩ := realSlopeSeries_line_escape hc irr hq h1 (show -κ<κ by linarith)
-  refine ⟨κ,hκ,r,hr,δ,hδ,?_⟩
+  refine ⟨κ,hκ,place,r,hr,δ,hδ,?_⟩
   filter_upwards [place r hr] with n deep
   intro U
   obtain ⟨p,hp,line⟩ := esc U
@@ -52,5 +54,17 @@ theorem real_direction_children {c q : ℝ} (hc : |c| < 1)
       · exact ⟨2,e.symm⟩
     obtain ⟨j,rfl⟩ := idx
     exact ⟨j,fun t ht => miss t (inc j ht)⟩
+
+theorem real_direction_children {c q : ℝ} (hc : |c| < 1)
+    (irr : ∀ n : ℕ, 0<n → Irrational (c^n)) (hq : 0<q) (h1 : q<1) :
+    ∃ κ > 0, ∃ r > 0, ∃ δ > 0, ∀ᶠ n : ℕ in atTop, ∀ U : ℕ → ℝ, ∃ d : Fin 3 → ℝ,
+      let I := fun j => Metric.closedBall (d j) (κ*|c|^n)
+      (∀ j, I j ⊆ Ioo (-κ) κ ∧ ∀ i<n, Disjoint (I j) (kinkLattice c (U i) i)) ∧
+      (∀ x ∈ I 0, ∀ y ∈ I 1, ∀ z ∈ I 2,
+        r < slopeTriangleMargin (x,y,z) (tripleHeights (realSlopeSeries c q U) (x,y,z))) ∧
+      ∀ A B C : ℝ, |A|+|B|=1 → ∃ j, ∀ t ∈ I j,
+        δ < |A*t+B*realSlopeSeries c q U t+C| := by
+  obtain ⟨κ,hκ,_,h⟩ := real_direction_children_with_placement hc irr hq h1
+  exact ⟨κ,hκ,h⟩
 
 end Takagi
