@@ -74,3 +74,10 @@ run_cmd do
 #print axioms Takagi.complexSlopeSeries_tetrahedron
 #print axioms Takagi.complex_equalScale_direction_euclidean
 #print axioms Takagi.complex_direction_children
+#print axioms Takagi.physical_window_stationarity
+#print axioms Takagi.zero_phase_window_tendsto_haar
+#print axioms Takagi.transcendental_window_tendsto_haar
+#print axioms Takagi.haar_stationary_window_transfer
+#print axioms Takagi.compact_probability_laws
+#print axioms Takagi.stationary_laws_on_nonempty
+#print axioms Takagi.stationary_family_window_transfer

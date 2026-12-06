@@ -17,3 +17,5 @@ import Takagi.ConjugatePhase
 import Takagi.RealChildren
 import Takagi.DirectionDecay
 import Takagi.ComplexChildren
+import Takagi.ZeroPhaseLaw
+import Takagi.StationaryWindows
