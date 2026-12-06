@@ -4,6 +4,8 @@
 
 [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [LaTeX source](iuzhakov-takagi-real-bases.tex) · [BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff)
 
+**Lean 4 verification.** The supplement proves the graph and natural-measure dimension formulas for every phase when $0<\lambda\le 1/b$. Above the threshold it proves the graph upper bound and the uniform lower bound on the explicit first-harmonic series. It also checks the dimension-one consequence of cancellation for general profiles. The supercritical dimension equality and the full phase-spectrum theorem still require Lean proofs. [Proofs, coverage and reproduction instructions](formalization/README.md) · [Axiom audit](formalization/Audit.lean)
+
 ## The graph dimension theorem
 
 Let $\phi(u)=\operatorname{dist}(u,\mathbb Z)$ be the periodic tent function. Fix any real base $b>1$, any $0<\lambda<1$, and any sequence of phases $\theta_0,\theta_1,\ldots$ in $\mathbb R/\mathbb Z$. The paper considers the graph of

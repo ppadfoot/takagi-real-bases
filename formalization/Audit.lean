@@ -1,0 +1,35 @@
+import Takagi
+import Lean.Util.CollectAxioms
+
+/-! Inspect the transitive axiom dependencies of each public theorem in the
+Takagi namespace. Also print the main statements' dependencies by name. -/
+open Lean in
+run_cmd do
+  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  let mut count := 0
+  for (name, info) in (← getEnv).constants.toList do
+    if name.getPrefix == `Takagi then
+      if info.isAxiom then
+        throwError "Unexpected project axiom: {name}"
+      if info.isTheorem then
+        let deps ← collectAxioms name
+        for dep in deps do
+          unless allowed.contains dep do
+            throwError "{name} uses the unapproved axiom {dep}"
+        count := count + 1
+  if count == 0 then throwError "No Takagi theorems were found"
+  logInfo m!"Passed the axiom audit for {count} public Takagi theorems."
+
+#print axioms Takagi.graph_dim_eq_one
+#print axioms Takagi.graphMeasure_exact_one
+#print axioms Takagi.graph_dim_supercritical_upper
+#print axioms Takagi.square_return_mass
+#print axioms Takagi.tent_fourier
+#print axioms Takagi.phase_first_harmonic_lower
+#print axioms Takagi.cancelling_graph_dim
+#print axioms Takagi.telescope_three_halves
+#print axioms Takagi.profile_graph_dim_eq_height
+#print axioms Takagi.golden_first_harmonic_norm
+#print axioms Takagi.golden_ratio_upper
+#print axioms Takagi.exp_four_upper
+#print axioms Takagi.coboundary_height_zero
