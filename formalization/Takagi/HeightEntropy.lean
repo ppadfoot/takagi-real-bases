@@ -11,7 +11,7 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 
-private theorem torus_unit_bound {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
+theorem torus_unit_bound {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
     ∃ B : ℝ, 0<B ∧ ∀ (V : PhaseSpace) (u : ℝ), u ∈ Icc 0 1 → |torusHeight b lam V u| ≤ B := by
   obtain ⟨B,hB,H⟩ := tent_height_unit_bound hb hs h1
   refine ⟨B,hB,fun V u hu => ?_⟩

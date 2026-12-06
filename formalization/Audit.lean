@@ -143,3 +143,11 @@ run_cmd do
 #print axioms Takagi.normalized_prefix_cell_law
 #print axioms Takagi.cp_mean_dyadic_entropy
 #print axioms Takagi.ergodic_cp_exact_dimension
+#print axioms Takagi.translated_grid_entropy_error
+#print axioms Takagi.ergodic_phase_terminal_entropy
+#print axioms Takagi.takagi_vertical_window_entropy
+#print axioms Takagi.terminal_input_entropy_rate
+#print axioms Takagi.terminal_graph_entropy_bounds
+#print axioms Takagi.prefix_graph_condDistrib
+#print axioms Takagi.takagi_prefix_window_entropy_lower
+#print axioms Takagi.takagi_long_planar_window

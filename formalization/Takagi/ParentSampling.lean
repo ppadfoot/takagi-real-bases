@@ -86,14 +86,12 @@ instance : IsMarkovKernel unitIntervalKernel := by
 noncomputable def parentKernel : Kernel ParentObservation ℝ := unitIntervalKernel.comap Prod.snd measurable_snd
 instance : IsMarkovKernel parentKernel := by unfold parentKernel; infer_instance
 
-theorem parentObservation_joint {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
-    (hμ : μ ∈ stationaryLaws b) (j : ℤ) :
+private theorem parentKernel_conditional {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
+    (hμ : μ ∈ stationaryLaws b) (j : ℤ) (A : Set ℝ) (mA : MeasurableSet A) :
     let P := intervalSourceLaw (μ : Measure PhaseSpace)
-    let s := parentObservation b j
-    P.map (fun z => (s z,timeInput j z)) = P.map s ⊗ₘ parentKernel := by
-  intro P s
-  apply conditional_sampling P (wholePast_le b j) s (parentObservation_wholePast b j) _ (timeInput_measurable j)
-  intro A mA
+    ∀ᵐ z ∂P, (P[((timeInput j) ⁻¹' A).indicator (fun _ => (1:ℝ))|wholePast b j]) z =
+      (parentKernel (parentObservation b j z) A).toReal := by
+  intro P
   filter_upwards [fullPast_conditional_length hb μ hμ j A mA,pastEndpoints_positive hb μ hμ j] with z eq hp
   rw [eq]
   let L := pastLeft b j z
@@ -107,5 +105,26 @@ theorem parentObservation_joint {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure Ph
     (volume.restrict (Icc (makeInterval (L,R)).val.1 (makeInterval (L,R)).val.2)) A).toReal
   simp only [makeInterval,dif_pos good,Measure.restrict_apply mA,ENNReal.toReal_mul,ENNReal.toReal_inv,
     div_eq_inv_mul,inter_comm A,L,R]
+
+theorem parentObservation_joint {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
+    (hμ : μ ∈ stationaryLaws b) (j : ℤ) :
+    let P := intervalSourceLaw (μ : Measure PhaseSpace)
+    let s := parentObservation b j
+    P.map (fun z => (s z,timeInput j z)) = P.map s ⊗ₘ parentKernel := by
+  intro P s
+  exact conditional_sampling P (wholePast_le b j) s (parentObservation_wholePast b j) _ (timeInput_measurable j)
+    parentKernel (parentKernel_conditional hb μ hμ j)
+
+/-- Recording an additional observable of the labelled past preserves the
+terminal conditional input kernel. -/
+theorem parentObservation_marked_joint {S : Type*} [MeasurableSpace S] {b : ℝ} (hb : 1<b)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (j : ℤ)
+    (m : IntervalSource → S) (hm : Measurable[wholePast b j] m) :
+    let P := intervalSourceLaw (μ : Measure PhaseSpace)
+    let s z := (parentObservation b j z,m z)
+    P.map (fun z => (s z,timeInput j z)) = P.map s ⊗ₘ parentKernel.comap Prod.fst measurable_fst := by
+  intro P s
+  exact conditional_sampling P (wholePast_le b j) s ((parentObservation_wholePast b j).prodMk hm)
+    _ (timeInput_measurable j) _ (parentKernel_conditional hb μ hμ j)
 
 end Takagi

@@ -62,6 +62,19 @@ The conditional dyadic CP-distribution lemma is verified. For each window, Lean 
 
 For a dyadic CP law, the mean entropy of the depth-*n* subdivision equals *n* times the mean one-step entropy. For an ergodic CP law with null boundaries, almost every displayed probability is exact dimensional in the ball metric. Its dimension equals the expected one-step entropy divided by log 2 when entropy is in natural units. The proof identifies ordinary dyadic addresses with the subdivision words, applies the ergodic theorem to the sampled cell information, and uses returns to the interior to compare cells with balls at all radii. Applying this componentwise in the Takagi projection argument still requires an appropriate ergodic decomposition of the limiting laws, the two lower entropy inequalities, the projected entropy inequality and the corresponding projection results. [Actual dyadic cell information](Takagi/CPInformation.lean) · [Exact-dimensional typical measures](Takagi/CPDimension.lean)
 
+### Entropy of a fixed prefix at two observation depths
+
+For an ergodic stationary phase law, reveal the prefix of length $N=\lfloor K\log 2/\log b\rfloor$. Write $H_j$ for the entropy in nats of the translated square grid of depth $j$ under the resulting conditional law of the initial graph point. Use the same prefix for both endpoints and write $t$ for the stationary height dimension.
+
+| Verified statement | Lean theorem |
+| --- | --- |
+| The graph at the beginning of the prefix is the diagonal affine image of the graph sampled with normalized terminal interval length. Its conditional distribution stays the same when any further observable of the terminal labelled past is recorded. | [prefix_graph_condDistrib](Takagi/PrefixEntropyWindow.lean) · [prefix_height_pullback](Takagi/PrefixGraphLaw.lean) |
+| The entropy of a translated grid differs from the mean clipped open-ball information by at most $2R+5$ nats on $[-R,R]$, including at atoms. For every $v>1$ and $L=\lfloor vK\rfloor$, the mean vertical entropy gain divided by $(L-K)\log 2$ tends to $t$. | [translated_grid_entropy_error](Takagi/ScalarGridEntropy.lean) · [takagi_vertical_window_entropy](Takagi/HeightGridEntropy.lean) |
+| For these proportional windows, the normalized mean joint entropy gain has lower limit at least $t$. Keeping the horizontal address at the coarse endpoint costs at most $b+2$ nats. | [takagi_prefix_window_entropy_lower](Takagi/PrefixEntropyWindow.lean) · [terminal_graph_entropy_bounds](Takagi/PlanarEntropyWindow.lean) |
+| For $L=K+K^2$, the normalized mean joint entropy gain has lower limit at least **one**, for every fixed grid translation. The horizontal marginal has entropy rate one, even when terminal interval lengths have no positive common lower bound. | [takagi_long_planar_window](Takagi/LongPlanarWindow.lean) · [terminal_input_entropy_rate](Takagi/HorizontalGridEntropy.lean) |
+
+The last estimate uses the two coordinates of the planar graph. Additional fast coordinates in the general projection lemma impose an upper bound on the window length. To conclude the sharp stationary height dimension in the planar case, the finite-window means still need to be identified with the corresponding mean of the marked limiting law. The almost-sure lower estimate for its components, the upper estimate for projections on the same windows, and the projection theorem for the relevant directions are also outstanding.
+
 For Theorem B the existence and reconstruction of the jump primitives, the finite decision procedure and periodic witnesses, the lower bound on the number of jumps for a given number of exceptions, the general exceptional-parameter classification and the full interval of attainable dimensions still require Lean proofs. The general Fourier characterization for arbitrary periodic profiles and the additional constructions in the appendices also extend beyond the statements listed here.
 
 ## Reproduce the verification
