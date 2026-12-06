@@ -32,7 +32,7 @@ theorem normalized_prefix_cell_law {Ω S : Type*} [MeasurableSpace Ω] [Measurab
     (u := id) measurable_const measurable_id k
   exact conditional_law_refine_cell μ ms mu mc mp
 
-private lemma measurable_cell_pair {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] {d : ℕ}
+theorem measurable_cell_pair {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] {d : ℕ}
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} (ms : Measurable s)
     {a u : Ω → Fin d → ℝ} (ma : Measurable a) (mu : Measurable u) (k : ℕ) :
     Measurable (cellWindowPair μ s a u k) := by

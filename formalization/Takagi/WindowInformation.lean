@@ -136,4 +136,61 @@ theorem prefix_window_entropy_telescope {Ω S : Type*} [MeasurableSpace Ω] [Mea
   rw [←integral_congr_ae eq,integral_finset_sum _ (fun j _ => (both (K+j)).1)]
   exact Finset.sum_congr rfl fun j _ => (both (K+j)).2.symm
 
+/-- The expected entropy of an actual uniformly sampled depth is the
+normalized expected endpoint information difference. The shift may be
+random and correlated with the input since it is recorded in the data. -/
+theorem sampled_window_endpoint_entropy {Ω S W : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSpace W]
+    {d : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ] (length : ℕ → ℕ)
+    {s : Ω → S} (ms : Measurable s) {a u : Ω → Fin d → ℝ} (ma : Measurable a) (mu : Measurable u)
+    {w : Ω → W} (mw : Measurable w) (n : ℕ) :
+    let data x := ((s x,a x),w x)
+    let I := prefixCellInformation μ data 0 (fun x => u x-a x)
+    let Y := sampledWindowPair μ length s a u w n
+    (∫ p, dyadicEntropy 1 (Y p).1 ∂(windowDepthLaw length).prod μ) =
+      ((length n+1:ℕ):ℝ)⁻¹ * ∫ x, I (n+(length n+1)) x-I n x ∂μ := by
+  intro data I Y
+  have move (k : ℕ) : cellWindowPair μ data a u k =
+      cellWindowPair μ data (fun _ => 0) (fun x => u x-a x) k := by
+    have cell (x : Ω) : translatedCell (a x) (u x) k=translatedCell 0 (u x-a x) k := by
+      funext i; simp [translatedCell]
+    have point (x : Ω) : translatedCellPoint (a x) (u x) k=translatedCellPoint 0 (u x-a x) k := by
+      funext i; apply Subtype.ext; simp [translatedCellPoint]
+    unfold cellWindowPair; simp_rw [cell,point]
+  have eq := sampled_window_mean_entropy μ length ms ma mu mw n
+  have tel := (prefix_window_entropy_telescope μ ((ms.prodMk ma).prodMk mw) 0 (mu.sub ma) n (length n+1)).2
+  change (∫ p, dyadicEntropy 1 (Y p).1 ∂(windowDepthLaw length).prod μ) = _
+  rw [eq]; congr 1
+  change (∑ j ∈ Finset.range (length n+1), ∫ x, dyadicEntropy 1 (cellWindowPair μ data a u (n+j) x).1 ∂μ) = _
+  simp_rw [move]; exact tel
+
+/-- In the random-grid conditional CP theorem, the mean one-step entropy
+of the limiting kernel is the limit of finite-window endpoint differences.
+The prefix may change from one window to the next. -/
+theorem conditional_cp_endpoint_entropy {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    [StandardBorelSpace S] {d : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {s : Ω → S} (ms : Measurable s) {u : Ω → Fin d → ℝ} (mu : Measurable u)
+    (length : ℕ → ℕ) (grow : Tendsto length atTop atTop)
+    {W : ℕ → Type*} [∀ n, MeasurableSpace (W n)]
+    {w : (n : ℕ) → Ω × (Fin d → PhaseCircle) → W n} (mw : ∀ n, Measurable (w n)) :
+    let μ₀ := μ.prod (gridShiftLaw d)
+    let M := (windowDepthLaw length).prod μ₀
+    let A (p : Ω × (Fin d → PhaseCircle)) := fun i => unitRep (p.2 i)
+    let Z (p : (ℕ → ℕ) × (Ω × (Fin d → PhaseCircle))) := ((s p.2.1,A p.2),u p.2.1)
+    let Y n := sampledWindowPair μ₀ length (s ∘ Prod.fst) A (u ∘ Prod.fst) (w n) n
+    let I n := prefixCellInformation μ₀ (fun p => ((s p.1,A p),w n p)) 0 (fun p => u p.1-A p)
+    let E n := ((length n+1:ℕ):ℝ)⁻¹ * ∫ x, I n (n+(length n+1)) x-I n n x ∂μ₀
+    ∃ (k : ℕ → ℕ) (Q : Kernel _ (ProbabilityMeasure (ObservationCube d) × ObservationCube d)),
+      StrictMono k ∧ IsMarkovKernel Q ∧ MarkedSampleLimit M Z Y k Q ∧
+      (∀ᵐ z ∂M.map Z, DyadicCP (Q z) ∧ ∀ᵐ p ∂Q z, p.2 ∉ rationalCubeFaces d ∧ p.1.val (rationalCubeFaces d)=0) ∧
+      Tendsto (E ∘ k) atTop (𝓝 (∫ p, dyadicEntropy 1 p.2.1 ∂(M.map Z ⊗ₘ Q))) := by
+  intro μ₀ M A Z Y I E
+  obtain ⟨k,Q,mk,mQ,lim,prop,tests⟩ := conditional_dyadic_cp_entropy μ ms mu length grow mw
+  refine ⟨k,Q,mk,mQ,lim,prop,?_⟩
+  have ma : Measurable A := measurable_pi_lambda _ fun i =>
+    unitRep_preserving.measurable.comp ((measurable_pi_apply i).comp measurable_snd)
+  have hh : Tendsto (fun n => ∫ x, dyadicEntropy 1 (Y (k n) x).1 ∂M) atTop
+      (𝓝 (∫ p, dyadicEntropy 1 p.2.1 ∂(M.map Z ⊗ₘ Q))) := by
+    simpa only [preimage_univ,Measure.restrict_univ] using tests univ MeasurableSet.univ
+  exact hh.congr fun n => sampled_window_endpoint_entropy μ₀ length (ms.comp measurable_fst) ma (mu.comp measurable_fst) (mw (k n)) (k n)
+
 end Takagi

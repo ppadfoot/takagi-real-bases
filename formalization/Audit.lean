@@ -155,3 +155,5 @@ run_cmd do
 #print axioms Takagi.prefix_window_entropy_telescope
 #print axioms Takagi.dyadic_one_entropy_continuousAt
 #print axioms Takagi.conditional_dyadic_cp_entropy
+#print axioms Takagi.sampled_window_endpoint_entropy
+#print axioms Takagi.conditional_cp_endpoint_entropy

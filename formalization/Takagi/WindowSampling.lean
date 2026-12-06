@@ -68,7 +68,7 @@ private theorem depth_coordinate (length : ℕ → ℕ) (n : ℕ) : MeasurePrese
   rw [eq,windowDepthLaw,Measure.infinitePi_pi _ (fun _ _ => mA)]
   simp
 
-private theorem depth_average (length : ℕ → ℕ) (n : ℕ) (g : ℕ → ℝ)
+theorem window_depth_average (length : ℕ → ℕ) (n : ℕ) (g : ℕ → ℝ)
     (c : ℝ) (bound : ∀ i, ‖g i‖ ≤ c) :
     (∫ w, g (w n) ∂windowDepthLaw length) =
       ((length n+1:ℕ):ℝ)⁻¹ * ∑ j ∈ Finset.range (length n+1), g j := by
@@ -81,6 +81,25 @@ private theorem depth_average (length : ℕ → ℕ) (n : ℕ) (g : ℕ → ℝ)
   · apply Finset.sum_congr rfl; intro j hj
     simp [ρ,uniformIndex,PMF.uniformOfFinset_apply_of_mem _ hj,smul_eq_mul,ENNReal.toReal_add]
   · intro j hj; simp [ρ,uniformIndex,PMF.uniformOfFinset_apply_of_not_mem _ hj]
+
+/-- Average a bounded measurable statistic over a separately sampled
+window depth and the original source. -/
+theorem integral_uniform_window_depth {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (length : ℕ → ℕ) (n : ℕ) (g : ℕ → Ω → ℝ) (mg : ∀ j, Measurable (g j))
+    (M : ℝ) (cap : ∀ j x, ‖g j x‖≤M) :
+    (∫ p : (ℕ → ℕ) × Ω, g (p.1 n) p.2 ∂(windowDepthLaw length).prod μ) =
+      ((length n+1:ℕ):ℝ)⁻¹ * ∑ j ∈ Finset.range (length n+1), ∫ x, g j x ∂μ := by
+  let F (p : (ℕ → ℕ) × Ω) := g (p.1 n) p.2
+  have mF : Measurable F := measurable_selected (j := fun w : ℕ → ℕ => w n) (measurable_pi_apply n) mg
+  have iF : Integrable F ((windowDepthLaw length).prod μ) := (integrable_const M).mono' mF.aestronglyMeasurable
+    (Eventually.of_forall fun p => cap (p.1 n) p.2)
+  have ig j : Integrable (g j) μ := (integrable_const M).mono' (mg j).aestronglyMeasurable
+    (Eventually.of_forall fun x => cap j x)
+  calc
+    _ = ∫ x, ∫ w, F (w,x) ∂windowDepthLaw length ∂μ := integral_prod_symm F iF
+    _ = ∫ x, ((length n+1:ℕ):ℝ)⁻¹ * ∑ j ∈ Finset.range (length n+1), g j x ∂μ :=
+      integral_congr_ae (Eventually.of_forall fun x => window_depth_average length n (fun j => g j x) M (fun j => cap j x))
+    _ = _ := by rw [integral_const_mul,integral_finset_sum _ (fun j _ => ig j)]
 
 /-- At uniformly sampled depths, shifting a fixed-prefix window costs at
 most two end tests divided by its length, even when restricting the
@@ -118,7 +137,7 @@ theorem uniform_window_shift_bound {Ω Y : Type*} [MeasurableSpace Ω] [Topologi
   filter_upwards [orbit] with x hx
   by_cases mem : x ∈ A
   · have eq : (fun w => H (w,x)) = (fun w => D (w n) x) := by funext w; simp [H,mem]
-    rw [eq,depth_average length n (fun j => D j x) _ (fun j => cost j x)]
+    rw [eq,window_depth_average length n (fun j => D j x) _ (fun j => cost j x)]
     have tel : (∑ j ∈ Finset.range M, D j x) = f (P (n+M) x)-f (P n x) := by
       simpa only [D,hx,Nat.add_assoc,Nat.add_zero] using Finset.sum_range_sub (fun j => f (P (n+j) x)) M
     change ‖(M:ℝ)⁻¹ * ∑ j ∈ Finset.range M, D j x‖ ≤ _
