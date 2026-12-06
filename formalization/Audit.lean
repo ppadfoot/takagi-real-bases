@@ -63,3 +63,6 @@ run_cmd do
 #print axioms Takagi.golden_slope_triangle
 #print axioms Takagi.realSlopeSeries_uniform_triangle
 #print axioms Takagi.realSlopeSeries_line_escape
+#print axioms Takagi.equalScale_direction_euclidean
+#print axioms Takagi.real_kink_free_placement
+#print axioms Takagi.real_direction_children

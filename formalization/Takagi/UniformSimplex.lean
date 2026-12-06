@@ -9,7 +9,7 @@ open Set Filter MeasureTheory
 open scoped Topology
 
 abbrev SlopeTriple := ℝ × ℝ × ℝ
-private abbrev PhaseCube := ℕ → Icc (0:ℝ) 1
+private abbrev SlopePhaseCube := ℕ → Icc (0:ℝ) 1
 
 /-- The minimum of the three vertical separations and the absolute determinant.
 A positive lower bound controls all four quantities for the same vertices. -/
@@ -28,10 +28,10 @@ private lemma inWindow_open (a b : ℝ) : IsOpen (inWindow a b) :=
   isOpen_Ioo.prod (isOpen_Ioo.prod isOpen_Ioo)
 
 private lemma cube_joint {c q : ℝ} (hc : c ≠ 0) (hq : 0 ≤ q) (h1 : q < 1)
-    (u : PhaseCube) (x : ℝ) (regular : ∀ i, x ∉ kinkLattice c (u i) i) :
-    ContinuousAt (fun t : PhaseCube × ℝ =>
+    (u : SlopePhaseCube) (x : ℝ) (regular : ∀ i, x ∉ kinkLattice c (u i) i) :
+    ContinuousAt (fun t : SlopePhaseCube × ℝ =>
       realSlopeSeries c q (fun i => (t.1 i : ℝ)) t.2) (u,x) := by
-  exact realSlopeSeries_continuousAt_family (X := PhaseCube × ℝ) hc hq h1 (fun t i => (t.1 i:ℝ)) Prod.snd
+  exact realSlopeSeries_continuousAt_family (X := SlopePhaseCube × ℝ) hc hq h1 (fun t i => (t.1 i:ℝ)) Prod.snd
     (u,x) (fun i => (continuous_subtype_val.comp ((continuous_apply i).comp continuous_fst)).continuousAt)
     continuous_snd.continuousAt regular
 
@@ -73,27 +73,27 @@ private lemma regular_triple {c q : ℝ} (hc : |c| < 1)
 
 private lemma uniform_near_phase {c q : ℝ} (hc : |c| < 1)
     (irr : ∀ n : ℕ, 0<n → Irrational (c^n)) (hq : 0<q) (h1 : q<1)
-    {a b : ℝ} (hab : a<b) (u : PhaseCube) :
+    {a b : ℝ} (hab : a<b) (u : SlopePhaseCube) :
     ∃ V ∈ 𝓝 u, ∃ p : SlopeTriple, ∃ e > 0, ∀ u' ∈ V, ∀ z ∈ Metric.ball p e,
       z ∈ inWindow a b ∧ e < slopeTriangleMargin z
         (tripleHeights (realSlopeSeries c q (fun i => (u' i:ℝ))) z) := by
-  let B (v : PhaseCube) := realSlopeSeries c q (fun i => (v i:ℝ))
+  let B (v : SlopePhaseCube) := realSlopeSeries c q (fun i => (v i:ℝ))
   have nz : c ≠ 0 := by intro e; simpa [e] using irr 1 (by decide)
   obtain ⟨p,hp,rx,ry,rz,pos⟩ := regular_triple hc irr hq h1 (fun i => (u i:ℝ)) hab
   let m := slopeTriangleMargin p (tripleHeights (B u) p)
   have X := cube_joint nz hq.le h1 u p.1 rx
   have Y := cube_joint nz hq.le h1 u p.2.1 ry
   have Z := cube_joint nz hq.le h1 u p.2.2 rz
-  have A : ContinuousAt (fun t : PhaseCube × SlopeTriple => tripleHeights (B t.1) t.2) (u,p) := by
-    exact (X.comp (f := fun w : PhaseCube × SlopeTriple => (w.1,w.2.1)) (x := (u,p)) (by fun_prop)).prodMk
-      ((Y.comp (f := fun w : PhaseCube × SlopeTriple => (w.1,w.2.2.1)) (x := (u,p)) (by fun_prop)).prodMk
-       (Z.comp (f := fun w : PhaseCube × SlopeTriple => (w.1,w.2.2.2)) (x := (u,p)) (by fun_prop)))
-  have C : ContinuousAt (fun t : PhaseCube × SlopeTriple =>
+  have A : ContinuousAt (fun t : SlopePhaseCube × SlopeTriple => tripleHeights (B t.1) t.2) (u,p) := by
+    exact (X.comp (f := fun w : SlopePhaseCube × SlopeTriple => (w.1,w.2.1)) (x := (u,p)) (by fun_prop)).prodMk
+      ((Y.comp (f := fun w : SlopePhaseCube × SlopeTriple => (w.1,w.2.2.1)) (x := (u,p)) (by fun_prop)).prodMk
+       (Z.comp (f := fun w : SlopePhaseCube × SlopeTriple => (w.1,w.2.2.2)) (x := (u,p)) (by fun_prop)))
+  have C : ContinuousAt (fun t : SlopePhaseCube × SlopeTriple =>
       slopeTriangleMargin t.2 (tripleHeights (B t.1) t.2)) (u,p) :=
     margin_cont.continuousAt.comp (continuous_snd.continuousAt.prodMk A)
   change 0 < m at pos
-  have Cwin : ContinuousAt (fun t : PhaseCube × SlopeTriple => t.2) (u,p) := continuous_snd.continuousAt
-  have N : {t : PhaseCube × SlopeTriple | t.2 ∈ inWindow a b ∧
+  have Cwin : ContinuousAt (fun t : SlopePhaseCube × SlopeTriple => t.2) (u,p) := continuous_snd.continuousAt
+  have N : {t : SlopePhaseCube × SlopeTriple | t.2 ∈ inWindow a b ∧
       m/2 < slopeTriangleMargin t.2 (tripleHeights (B t.1) t.2)} ∈ 𝓝 (u,p) :=
     inter_mem (Cwin ((inWindow_open a b).mem_nhds hp)) (C (lt_mem_nhds (show m/2 < m by linarith)))
   obtain ⟨V,hV,D,hD,rect⟩ := mem_nhds_prod_iff.1 N
@@ -132,17 +132,17 @@ theorem realSlopeSeries_uniform_triangle {c q : ℝ} (hc : |c| < 1)
   classical
   choose V hV p e he rect using uniform_near_phase hc irr hq h1 hab
   obtain ⟨S,cover⟩ := finite_cover_nhds hV
-  have contains (v : PhaseCube) : ∃ w ∈ S, v ∈ V w := by
+  have contains (v : SlopePhaseCube) : ∃ w ∈ S, v ∈ V w := by
     obtain ⟨w,hw,hv⟩ := mem_iUnion₂.mp (cover.symm ▸ (mem_univ v))
     exact ⟨w,hw,hv⟩
-  let v0 : PhaseCube := fun _ => ⟨0,by norm_num⟩
+  let v0 : SlopePhaseCube := fun _ => ⟨0,by norm_num⟩
   obtain ⟨w,hw,_⟩ := contains v0
   have nonempty : S.Nonempty := ⟨w,hw⟩
   let δ := S.inf' nonempty e
   have pos : 0 < δ := (Finset.lt_inf'_iff _).2 (fun v _ => he v)
   refine ⟨δ,pos,?_⟩
   intro U
-  let v : PhaseCube := fun i => ⟨Int.fract (U i), (Int.fract_nonneg _), (Int.fract_lt_one _).le⟩
+  let v : SlopePhaseCube := fun i => ⟨Int.fract (U i), (Int.fract_nonneg _), (Int.fract_lt_one _).le⟩
   obtain ⟨t,ht,htv⟩ := contains v
   have small : δ ≤ e t := Finset.inf'_le _ ht
   refine ⟨p t,?_⟩
