@@ -33,3 +33,4 @@ import Takagi.TranscendentalLower
 import Takagi.StationaryGraphDimension
 import Takagi.RandomGridBoundary
 import Takagi.WindowRefinement
+import Takagi.ConditionalCP

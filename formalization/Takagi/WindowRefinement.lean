@@ -10,7 +10,8 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal BoundedContinuousFunction
 
-private def cellImage {S X I U : Type*} [MeasurableSpace S] [MeasurableSpace X] [MeasurableSpace I]
+/-- Push forward a kernel restricted to the specified cell of a countable partition. -/
+def cellImageKernel {S X I U : Type*} [MeasurableSpace S] [MeasurableSpace X] [MeasurableSpace I]
     [MeasurableSpace U] [Countable I] [MeasurableSingletonClass I]
     (κ : Kernel S X) (label : X → I) (ml : Measurable label) (T : X → U) (mT : Measurable T) :
     Kernel (S × I) U where
@@ -19,10 +20,10 @@ private def cellImage {S X I U : Type*} [MeasurableSpace S] [MeasurableSpace X] 
     apply measurable_from_prod_countable; intro i
     exact (Measure.measurable_map T mT).comp (κ.restrict (ml (measurableSet_singleton i))).measurable
 
-private instance {S X I U : Type*} [MeasurableSpace S] [MeasurableSpace X] [MeasurableSpace I]
+instance {S X I U : Type*} [MeasurableSpace S] [MeasurableSpace X] [MeasurableSpace I]
     [MeasurableSpace U] [Countable I] [MeasurableSingletonClass I]
     (κ : Kernel S X) [IsMarkovKernel κ] (label : X → I) (ml : Measurable label)
-    (T : X → U) (mT : Measurable T) : IsFiniteKernel (cellImage κ label ml T mT) := by
+    (T : X → U) (mT : Measurable T) : IsFiniteKernel (cellImageKernel κ label ml T mT) := by
   refine ⟨1,by simp,fun p => ?_⟩
   change ((κ p.1).restrict _).map T univ ≤ 1
   rw [Measure.map_apply mT MeasurableSet.univ,preimage_univ,Measure.restrict_apply_univ]
@@ -44,7 +45,7 @@ theorem conditional_law_refine_cell {Ω S X I U : Type*} [MeasurableSpace Ω] [M
                (η D)⁻¹ • (η.restrict D).map T := by
   let m := μ.map s
   let κ := condDistrib v s μ
-  let K := cellImage κ label ml T mT
+  let K := cellImageKernel κ label ml T mT
   let data x := (s x,label (v x))
   have md : Measurable data := ms.prodMk (ml.comp mv)
   let ref := Measure.sum (fun i : I => m.map (fun x => (x,i)))
@@ -82,7 +83,8 @@ theorem conditional_law_refine_cell {Ω S X I U : Type*} [MeasurableSpace Ω] [M
   rw [mass,hz] at H
   simp at H
 
-private theorem same_data_law {Ω S R X : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+/-- Mutually recoverable observations give the same conditional law at the sample. -/
+theorem same_data_law {Ω S R X : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     [MeasurableSpace R] [MeasurableSpace X] [StandardBorelSpace X] [Nonempty X]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} (ms : Measurable s)
     {r : Ω → R} (mr : Measurable r) {v : Ω → X} (mv : Measurable v)

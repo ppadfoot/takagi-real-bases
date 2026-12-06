@@ -78,7 +78,8 @@ private theorem fiber_zero_of_weights {Z Y : Type*} [MeasurableSpace Z] [Topolog
       · simpa [hp] using f.norm_coe_le_norm p.2
       · simp [hp]
 
-private theorem test_integral_lipschitz {Y : Type*} [MetricSpace Y] [CompactSpace Y]
+/-- Integration against a probability is 1-Lipschitz in the uniform test norm. -/
+theorem test_integral_lipschitz {Y : Type*} [MetricSpace Y] [CompactSpace Y]
     [MeasurableSpace Y] [BorelSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν] :
     LipschitzWith 1 (fun f : C(Y,ℝ) => ∫ y, f y ∂ν) := by
   apply LipschitzWith.of_dist_le_mul
@@ -167,7 +168,8 @@ local instance weakLawBorel : BorelSpace (ProbabilityMeasure X) := ⟨rfl⟩
 private def kernelLaw {T : Type*} [MeasurableSpace T] (K : Kernel T X) [IsMarkovKernel K]
     (a : T) : ProbabilityMeasure X := ⟨K a, inferInstance⟩
 
-private lemma kernelLaw_measurable {T : Type*} [MeasurableSpace T] (K : Kernel T X) [IsMarkovKernel K] :
+/-- A Markov kernel is a measurable random probability in the weak Borel topology. -/
+theorem kernelLaw_measurable {T : Type*} [MeasurableSpace T] (K : Kernel T X) [IsMarkovKernel K] :
     Measurable (kernelLaw K) := by
   obtain ⟨u,du⟩ := exists_dense_seq C(X,ℝ)
   let eval (p : ProbabilityMeasure X) (i : ℕ) := ∫ x, u i x ∂p.val

@@ -138,3 +138,6 @@ run_cmd do
 #print axioms Takagi.random_grid_conditional_limit
 #print axioms Takagi.conditional_law_refine_cell
 #print axioms Takagi.dyadic_window_magnification
+
+#print axioms Takagi.conditional_dyadic_cp
+#print axioms Takagi.normalized_prefix_cell_law
