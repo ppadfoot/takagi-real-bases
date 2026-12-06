@@ -32,3 +32,4 @@ import Takagi.PhaseHeightDimension
 import Takagi.TranscendentalLower
 import Takagi.StationaryGraphDimension
 import Takagi.RandomGridBoundary
+import Takagi.WindowRefinement

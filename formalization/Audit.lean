@@ -136,3 +136,5 @@ run_cmd do
 #print axioms Takagi.translated_dyadic_window_adaptation
 #print axioms Takagi.AdaptedPairLaw.disintegrate
 #print axioms Takagi.random_grid_conditional_limit
+#print axioms Takagi.conditional_law_refine_cell
+#print axioms Takagi.dyadic_window_magnification

@@ -12,7 +12,7 @@ attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLa
 variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- Sampling the displayed probability is a Borel kernel for the weak topology. -/
-def resampleLaw : Kernel (ProbabilityMeasure X) X where
+noncomputable def resampleLaw : Kernel (ProbabilityMeasure X) X where
   toFun := Subtype.val
   measurable' := by
     apply Measurable.measure_of_isPiSystem_of_isProbabilityMeasure BorelSpace.measurable_eq isPiSystem_isOpen
