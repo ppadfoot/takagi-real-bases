@@ -141,3 +141,5 @@ run_cmd do
 
 #print axioms Takagi.conditional_dyadic_cp
 #print axioms Takagi.normalized_prefix_cell_law
+#print axioms Takagi.cp_mean_dyadic_entropy
+#print axioms Takagi.ergodic_cp_exact_dimension

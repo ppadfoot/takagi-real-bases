@@ -36,6 +36,36 @@ private theorem dense_visit_times (P : ℕ → Prop) [DecidablePred P] {p : ℝ}
   push_cast; field_simp [show (n:ℝ)≠0 by exact_mod_cast np.ne',show (n:ℝ)+1≠0 by positivity,
     show (k n:ℝ)≠0 by exact_mod_cast kp.ne']
 
+/-- At almost every starting point an ergodic orbit visits a positive-mass
+set with asymptotically unit ratios of consecutive visit indices. -/
+theorem ergodic_positive_visits {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
+    {T : X → X} (erg : Ergodic T μ) {A : Set X} (mA : MeasurableSet A) (pos : 0<μ A) :
+    ∀ᵐ x ∂μ, ∃ k : ℕ → ℕ, (∀ n, T^[k n] x ∈ A) ∧ Tendsto k atTop atTop ∧
+      Tendsto (fun n : ℕ => (k (n+1):ℝ)/(k n:ℝ)) atTop (𝓝 1) := by
+  classical
+  have pa := ENNReal.toReal_pos pos.ne' (measure_ne_top μ _)
+  let g : X → ℝ := A.indicator (fun _ => 1)
+  have mg : Measurable g := measurable_const.indicator mA
+  have ig : Integrable g μ := (integrable_const (1:ℝ)).indicator mA
+  filter_upwards [ergodic_timeMean erg mg ig] with x H
+  let P (n : ℕ) := T^[n] x∈A
+  have eq (n : ℕ) : timeMean T g n x=(Nat.count P n:ℝ)/n := by
+    unfold timeMean
+    congr 1
+    induction n with
+    | zero => simp [birkhoffSum]
+    | succ n ih =>
+      rw [birkhoffSum_succ,Nat.count_succ,ih]
+      by_cases yes : P n
+      · simp [g,Set.indicator,P] at yes ⊢
+      · simp [g,Set.indicator,P] at yes ⊢
+  have mean : (∫ x, g x ∂μ)=(μ A).toReal := by
+    rw [show g=A.indicator (fun _ => (1:ℝ)) from rfl,integral_indicator mA]
+    simp [Measure.real]
+  simp_rw [eq,mean] at H
+  obtain ⟨visits,kt,gap⟩ := dense_visit_times P pa H
+  exact ⟨Nat.nth P,visits,kt,gap⟩
+
 /-- If the rate converges at almost every fixed phase, then its diagonal
 values along typical orbits converge on a sequence with relative gaps
 tending to zero. This single sequence works for every error tolerance. -/
@@ -51,28 +81,9 @@ theorem ergodic_diagonal_good_times {X : Type*} [MeasurableSpace X] {μ : Measur
   let A := Bᶜ
   have half : μ B<1 := hB.trans_lt (by norm_num)
   have pa : 0<(μ A).toReal := ENNReal.toReal_pos (by rw [show A=Bᶜ from rfl,measure_compl mB (measure_ne_top μ _),measure_univ]; exact (tsub_pos_of_lt half).ne') (measure_ne_top μ _)
-  let g : X → ℝ := A.indicator (fun _ => 1)
-  have mg : Measurable g := measurable_const.indicator mB.compl
-  have ig : Integrable g μ := (integrable_const (1:ℝ)).indicator mB.compl
-  filter_upwards [ergodic_timeMean erg mg ig] with x H
-  let P (n : ℕ) := T^[n] x∈A
-  have eq (n : ℕ) : timeMean T g n x=(Nat.count P n:ℝ)/n := by
-    unfold timeMean
-    congr 1
-    induction n with
-    | zero => simp [birkhoffSum]
-    | succ n ih =>
-      rw [birkhoffSum_succ,Nat.count_succ,ih]
-      by_cases yes : P n
-      · simp [g,Set.indicator,P] at yes ⊢
-      · simp [g,Set.indicator,P] at yes ⊢
-  have mean : (∫ x, g x ∂μ)=(μ A).toReal := by
-    have mA : MeasurableSet A := mB.compl
-    rw [show g=A.indicator (fun _ => (1:ℝ)) from rfl,integral_indicator mA]
-    simp [Measure.real]
-  simp_rw [eq,mean] at H
-  obtain ⟨visits,kt,gap⟩ := dense_visit_times P pa H
-  refine ⟨Nat.nth P,kt,gap,Metric.tendsto_nhds.2 ?_⟩
+  filter_upwards [ergodic_positive_visits erg mB.compl (ENNReal.toReal_pos_iff.1 pa).1] with x times
+  obtain ⟨k,visits,kt,gap⟩ := times
+  refine ⟨k,kt,gap,Metric.tendsto_nhds.2 ?_⟩
   intro ε hp
   have h := (Metric.tendstoUniformlyOn_iff.1 unif) ε hp
   filter_upwards [kt.eventually h] with n hn
