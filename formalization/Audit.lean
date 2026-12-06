@@ -134,3 +134,5 @@ run_cmd do
 #print axioms Takagi.marked_kernel_subsequence
 #print axioms Takagi.conditional_window_adaptation
 #print axioms Takagi.translated_dyadic_window_adaptation
+#print axioms Takagi.AdaptedPairLaw.disintegrate
+#print axioms Takagi.random_grid_conditional_limit
