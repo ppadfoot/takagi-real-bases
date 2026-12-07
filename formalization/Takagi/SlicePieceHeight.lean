@@ -4,6 +4,7 @@ import Takagi.DirectionMoments
 import Takagi.MarkedWu
 import Takagi.PlanarStationaryHeight
 import Takagi.CPErgodicDecomposition
+import Takagi.ExponentialBase
 
 /-! # Scalar piece models without projection theorems
 
@@ -262,5 +263,18 @@ theorem transcendental_graph {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (hl : la
   · simpa only [V,Int.toNat_natCast] using prescribed_phase_graph_dimension hb hs hl isClosed_univ sh tr est inc hi
   · intro hI
     simpa only [V,Int.toNat_natCast] using (sharp_graph_of_stationary_height hb hs hl isClosed_univ sh tr est inc hi hI).2
+
+/-- The exponential example at every prescribed phase: the graph of the
+`exp 4`-adic Takagi series with amplitude `exp (-2)` has dimension `3/2`.
+No external theorem is assumed. -/
+theorem exp_four_graph (p : ℕ → ℝ) {I : Set ℝ} (hi : (interior I).Nonempty) :
+    dimH (graph (Real.exp 4) (Real.exp (-2)) p I)=ENNReal.ofReal (3/2) ∧
+      (Bornology.IsBounded I → ExactDimensional (graphMeasure (Real.exp 4) (Real.exp (-2)) p I) (3/2)) := by
+  have hb : 1<Real.exp 4 := Real.one_lt_exp_iff.2 (by norm_num)
+  have hs : (Real.exp 4)⁻¹<Real.exp (-2) := by rw [←Real.exp_neg]; exact Real.exp_lt_exp.2 (by norm_num)
+  have h1 : Real.exp (-2)<1 := Real.exp_lt_one_iff.2 (by norm_num)
+  have e : 2+Real.log (Real.exp (-2))/Real.log (Real.exp 4)=3/2 := by norm_num [Real.log_exp]
+  have H := transcendental_graph hb hs h1 (exp_nat_transcendental (d := 4) (by decide)) p hi
+  rw [e] at H; exact H
 
 end Takagi
