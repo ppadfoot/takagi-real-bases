@@ -20,9 +20,8 @@ theorem measurable_goldenCenterPhase : Measurable goldenCenterPhase := by
 
 /-- The conditional fixed-direction projection estimate on each mark event of
 the original golden limit, with the dimension and the subsequence of the lower bound. -/
-theorem golden_marked_projection_upper {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+def GoldenMarkedEstimate {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) (η : ProbabilityMeasure PhaseSpace) : Prop :=
     let b := goldenRatio
-    let η := physicalHaar b
     let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
     let len (n : ℕ) := n*n-1
     let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
@@ -47,11 +46,13 @@ theorem golden_marked_projection_upper {lam : ℝ} (hs : goldenRatio⁻¹<lam) (
       ∀ (v q : ℝ), |v|≤1 → ∀ (l m : ℕ) (B : Set (ProjectionMark ParentObservation)), MeasurableSet B →
         (∀ z ∈ B, |A (goldenCenterPhase z,v)|≤m ∧ |q-A (goldenCenterPhase z,v)|≤((2:ℝ)^((l+1)+3))⁻¹) →
         (∫ p in Prod.fst ⁻¹' B, projectedInformation l q p.2.1 * depthCost l ∂(M.map Z ⊗ₘ Q)) ≤
-          (M.map Z).real B * (((l+1)+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)) := by
-  intro b η N len P₀ P M s a u w mark Z Y
-  have stat := physicalHaar_stationary one_lt_gold
-  have erg := physicalHaar_ergodic one_lt_gold
-  obtain ⟨t,A,tp,t1,lower,rate,mA,support,est⟩ := golden_external_event_projection_with_rate hs h1
+          (M.map Z).real B * (((l+1)+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ))
+
+theorem golden_marked_estimate_for_law {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws goldenRatio) (erg : Ergodic phaseShift (η : Measure PhaseSpace)) : GoldenMarkedEstimate hs h1 η := by
+  unfold GoldenMarkedEstimate
+  intro b N len P₀ P M s a u w mark Z Y
+  obtain ⟨t,A,tp,t1,lower,rate,mA,support,est⟩ := golden_event_estimate_for_law hs h1 η stat erg
   obtain ⟨t',_,_,rate',k,Q,mk,mQ,lim,prop,mean,deficit,_⟩ := takagi_planar_cp_lower one_lt_gold hs h1 η stat erg
   obtain ⟨x,hx⟩ := (rate.and rate').exists
   have eq : t=t' := tendsto_nhds_unique hx.1 hx.2
@@ -99,5 +100,8 @@ theorem golden_marked_projection_upper {lam : ℝ} (hs : goldenRatio⁻¹<lam) (
       have H := marked_event_projection_transfer P ms ma mu w mw mb q l
         (((l+1)+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)) ne fixed mk lim
       simpa only [Measure.real,mass] using H
+
+theorem golden_marked_projection_upper {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) : GoldenMarkedEstimate hs h1 (physicalHaar goldenRatio) :=
+  golden_marked_estimate_for_law hs h1 (physicalHaar goldenRatio) (physicalHaar_stationary one_lt_gold) (physicalHaar_ergodic one_lt_gold)
 
 end Takagi

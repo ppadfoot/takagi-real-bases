@@ -10,9 +10,8 @@ open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
 /-- Scalar and projected bounds at the given common exponent and slope field. -/
-def GoldenEventBounds (lam t : ℝ) (A : PhaseSpace × ℝ → ℝ) : Prop :=
+def GoldenEventBoundsFor (η : ProbabilityMeasure PhaseSpace) (lam t : ℝ) (A : PhaseSpace × ℝ → ℝ) : Prop :=
     let b := goldenRatio
-    let η := physicalHaar b
     let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
     let P := P₀.prod (gridShiftLaw 2)
     let s (p : ShiftedPlanarSource) := parentObservation b 0 p.1
@@ -43,26 +42,27 @@ def GoldenEventBounds (lam t : ℝ) (A : PhaseSpace × ℝ → ℝ) : Prop :=
             (∑ i ∈ Finset.range (n*n), ∫ p, projectedInformation l q (pair n (n+i) p).1 * depthCost l ∂Q)/(n:ℝ)^2
               ≤ (l+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε)
 
+abbrev GoldenEventBounds.{u} := GoldenEventBoundsFor.{u} (physicalHaar goldenRatio)
+
 set_option maxHeartbeats 850000 in
 /-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/
-theorem golden_external_event_projection_with_rate {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+theorem golden_event_estimate_for_law {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws goldenRatio) (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
     let b := goldenRatio
-    let η := physicalHaar b
     ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧
       (∀ᵐ z ∂intervalSourceLaw (η : Measure PhaseSpace), Tendsto (fun r : ℝ =>
         Real.log ((parentHeightKernel one_lt_gold hs h1 (parentObservation b 0 z)).real (ball (sampledHeight b lam z) r))/Real.log r)
           (𝓝[>] 0) (𝓝 t)) ∧ Measurable A ∧
       (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
         ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
-      GoldenEventBounds lam t A := by
+      GoldenEventBoundsFor η lam t A := by
   classical
-  intro b η
-  have stat := physicalHaar_stationary one_lt_gold
-  obtain ⟨t,t0,t1,lower,parent,reference⟩  := stationary_external_event_height_with_rate one_lt_gold hs h1 η stat (physicalHaar_ergodic one_lt_gold)
-  obtain ⟨A,mA,der,support⟩ := golden_sampled_external_derivative hs h1
+  intro b
+  obtain ⟨t,t0,t1,lower,parent,reference⟩  := stationary_external_event_height_with_rate one_lt_gold hs h1 η stat erg
+  obtain ⟨A,mA,der,support⟩ := golden_sampled_derivative_for_law hs h1 η stat
   refine ⟨t,A,t0,t1,lower,parent,mA,support,?_⟩
-  unfold GoldenEventBounds
-  intro b' η' P₀ P s V X o u w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
+  unfold GoldenEventBoundsFor
+  intro b' P₀ P s V X o u w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
   letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure ep
   have phys : T ∈ orbitGroup b := by
     have bridge (j : ℤ) : (((w:ℂ)*(goldenConj:ℂ)^j).re)=goldenConj^j*w := by
@@ -135,6 +135,18 @@ theorem golden_external_event_projection_with_rate {lam : ℝ} (hs : goldenRatio
     dsimp only at H
     simp only [point] at H
     exact H jointQ (ac.ae_le rate) ε ep'
+
+theorem golden_external_event_projection_with_rate {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let η := physicalHaar b
+    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧
+      (∀ᵐ z ∂intervalSourceLaw (η : Measure PhaseSpace), Tendsto (fun r : ℝ =>
+        Real.log ((parentHeightKernel one_lt_gold hs h1 (parentObservation b 0 z)).real (ball (sampledHeight b lam z) r))/Real.log r)
+          (𝓝[>] 0) (𝓝 t)) ∧ Measurable A ∧
+      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
+      GoldenEventBounds lam t A :=
+  golden_event_estimate_for_law hs h1 (physicalHaar goldenRatio) (physicalHaar_stationary one_lt_gold) (physicalHaar_ergodic one_lt_gold)
 
 set_option maxHeartbeats 850000 in
 /-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/

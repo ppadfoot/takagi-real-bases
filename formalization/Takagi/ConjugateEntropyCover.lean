@@ -77,10 +77,11 @@ theorem differentiable_external_output_candidates {F : ℝ → ℝ} {a : ℝ}
   exact ⟨⟨s,ok⟩,by change ⌊p⌋+(s:ℤ)-(M:ℤ)=⌊y⌋; dsimp [s]; omega⟩
 
 /-- Physical derivative of the height difference at a sampled horizontal input. -/
-theorem golden_sampled_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+theorem golden_sampled_derivative_for_law {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws goldenRatio) :
     let b := goldenRatio
     let c := goldenConj
-    let μ := (physicalHaar b : Measure PhaseSpace)
+    let μ := (η : Measure PhaseSpace)
     ∃ A : PhaseSpace × ℝ → ℝ, Measurable A ∧
       (∀ w : ℝ, |w|≤1 → ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ∀ᵐ p ∂μ.prod ν,
         let V := p.1
@@ -91,10 +92,10 @@ theorem golden_sampled_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<la
       (∀ᵐ V ∂μ, ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
         ∀ᵐ t ∂ω, ∀ s ∈ 𝓝 t, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (V,w))) s ≠ 0) := by
   intro b c μ
-  obtain ⟨A,mA,der,support⟩ := golden_external_height_derivative hs h1
+  obtain ⟨A,mA,der,support⟩ := golden_stationary_external_derivative hs h1 η stat
   refine ⟨A,mA,?_,support⟩
   intro w hw ν prob
-  have tr := translated_phase_sampling b (physicalHaar b) (physicalHaar_stationary one_lt_gold) ν
+  have tr := translated_phase_sampling b η stat ν
   filter_upwards [tr.quasiMeasurePreserving.ae (der w hw)] with p H
   rcases p with ⟨V,x⟩
   intro _ _ T F
@@ -109,6 +110,21 @@ theorem golden_sampled_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<la
   apply hasDerivAt_iff_tendsto_slope_zero.2
   change Tendsto (fun h : ℝ => h⁻¹ • (F (x+h)-F x)) (𝓝[≠] 0) (𝓝 a)
   simpa only [zero_add,inc,add_zero,sub_self,sub_zero] using H.tendsto_slope_zero
+
+theorem golden_sampled_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let c := goldenConj
+    let μ := (physicalHaar b : Measure PhaseSpace)
+    ∃ A : PhaseSpace × ℝ → ℝ, Measurable A ∧
+      (∀ w : ℝ, |w|≤1 → ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ∀ᵐ p ∂μ.prod ν,
+        let V := p.1
+        let x := p.2
+        let T : PhaseSpace := fun j => ((c^j*w:ℝ):PhaseCircle)
+        let F t := torusHeight b lam (V+T) t-torusHeight b lam V t
+        HasDerivAt F (A (V+translationOrbit b x,w)) x) ∧
+      (∀ᵐ V ∂μ, ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ t ∂ω, ∀ s ∈ 𝓝 t, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (V,w))) s ≠ 0) :=
+  golden_sampled_derivative_for_law hs h1 (physicalHaar goldenRatio) (physicalHaar_stationary one_lt_gold)
 
 /-- The output being predicted is the actual perturbed height. At almost
 every sampled graph point the candidate list covers its scalar address

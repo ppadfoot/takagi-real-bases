@@ -162,10 +162,11 @@ theorem conjugate_height_difference_derivative {b lam c : ℝ} (hb : 1<b)
 /-- At the golden ratio, one measurable derivative of the full two-sided
 height difference gives a nonatomic probability supported on its
 essential direction set. -/
-theorem golden_external_height_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+theorem golden_stationary_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws goldenRatio) :
     let b := goldenRatio
     let c := goldenConj
-    let μ := (physicalHaar b : Measure PhaseSpace)
+    let μ := (η : Measure PhaseSpace)
     ∃ A : PhaseSpace × ℝ → ℝ, Measurable A ∧
       (∀ w : ℝ, |w|≤1 → ∀ᵐ V ∂μ,
         HasDerivAt (fun h => torusHeight b lam (V+(fun j : ℤ => ((c^j*w:ℝ):PhaseCircle))) h-
@@ -191,11 +192,23 @@ theorem golden_external_height_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam
         rw [←Complex.ofReal_zpow,←Complex.ofReal_mul,Complex.ofReal_re,mul_comm]
       simpa only [bridge,c,b] using golden_conjugate_phases (w:ℂ)
     filter_upwards [conjugate_height_difference_derivative one_lt_gold hs h1 fast w hw phys
-      (physicalHaar b) (physicalHaar_stationary one_lt_gold).2,
-      conjugate_future_crossings_finite gold_pos.ne' hc _ (physicalHaar_stationary one_lt_gold).2] with V der ok
+      η stat.2,
+      conjugate_future_crossings_finite gold_pos.ne' hc _ stat.2] with V der ok
     exact der (cut V) (fun j hj => good V ok j hj w hw)
   · filter_upwards [conjugate_slope_support one_lt_gold hs hc goldenConj_powers_irrational
-      (physicalHaar b) (physicalHaar_stationary one_lt_gold).2] with V H
+      η stat.2] with V H
     exact H (cut V)
+
+theorem golden_external_height_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let c := goldenConj
+    let μ := (physicalHaar b : Measure PhaseSpace)
+    ∃ A : PhaseSpace × ℝ → ℝ, Measurable A ∧
+      (∀ w : ℝ, |w|≤1 → ∀ᵐ V ∂μ,
+        HasDerivAt (fun h => torusHeight b lam (V+(fun j : ℤ => ((c^j*w:ℝ):PhaseCircle))) h-
+          torusHeight b lam V h) (A (V,w)) 0) ∧
+      (∀ᵐ V ∂μ, ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ t ∂ω, ∀ s ∈ 𝓝 t, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (V,w))) s ≠ 0) :=
+  golden_stationary_external_derivative hs h1 (physicalHaar goldenRatio) (physicalHaar_stationary one_lt_gold)
 
 end Takagi

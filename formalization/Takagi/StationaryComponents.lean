@@ -62,6 +62,30 @@ private lemma continuous_translate_test {b : ℝ} (ν : Measure PhaseSpace) [IsF
     change ContinuousAt (fun u : C(PhaseSpace,ℝ) × orbitGroup b => u.1 (z+u.2.val)-u.1 z) t
     fun_prop
 
+private lemma physical_invariant_of_integrals {b : ℝ} (ν : Measure PhaseSpace) [IsProbabilityMeasure ν]
+    (vanish : ∀ (f : C(PhaseSpace,ℝ)) (w : orbitGroup b), (∫ z, translateDiff f w z ∂ν)=0) :
+    ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) ν ν := by
+  intro w
+  have ct : Continuous (fun z : PhaseSpace => z+w.val) := continuous_id.add continuous_const
+  refine ⟨ct.measurable,?_⟩
+  apply ext_of_forall_integral_eq_of_IsFiniteMeasure
+  intro f
+  rw [integral_map ct.measurable.aemeasurable f.continuous.measurable.aestronglyMeasurable]
+  have zero := vanish f.toContinuousMap w
+  change (∫ z, (f (z+w.val)-f z) ∂ν)=0 at zero
+  have intg : Integrable (fun z : PhaseSpace => f (z+w.val)) ν :=
+    (f.continuous.comp ct).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  rw [integral_sub intg (f.integrable _)] at zero
+  exact sub_eq_zero.mp zero
+
+/-- Shift-invariant reweightings of a stationary phase law retain physical invariance. -/
+theorem stationary_of_invariant_density {b : ℝ} (hb : 1<b)
+    (μ ν : ProbabilityMeasure PhaseSpace) (stat : μ ∈ stationaryLaws b)
+    (inv : MeasurePreserving phaseShift (ν : Measure PhaseSpace) ν) (ac : (ν : Measure PhaseSpace) ≪ μ) :
+    ν ∈ stationaryLaws b := by
+  refine ⟨inv,physical_invariant_of_integrals _ fun f w => ?_⟩
+  exact integral_of_orbitAverage_limit _ inv _ 0 (ac.ae_le (stationary_orbit_difference hb _ stat.2 f w))
+
 /-- If a stationary law is represented by a mixture of shift-invariant
 probabilities, almost every component is invariant under every physical
 translation. No absolute continuity of the components is assumed. -/
@@ -81,18 +105,7 @@ theorem stationary_decomposition_invariance {Ω : Type*} [MeasurableSpace Ω] (�
       t (isClosed_eq (continuous_translate_test _) continuous_const) _
     intro j
     exact integral_of_orbitAverage_limit _ inv _ 0 (H j)
-  intro w
-  have ct : Continuous (fun z : PhaseSpace => z+w.val) := continuous_id.add continuous_const
-  refine ⟨ct.measurable,?_⟩
-  apply ext_of_forall_integral_eq_of_IsFiniteMeasure
-  intro f
-  rw [integral_map ct.measurable.aemeasurable f.continuous.measurable.aestronglyMeasurable]
-  have zero := vanish (f.toContinuousMap,w)
-  change (∫ z, (f (z+w.val)-f z) ∂κ a)=0 at zero
-  have intg : Integrable (fun z : PhaseSpace => f (z+w.val)) (κ a) :=
-    (f.continuous.comp ct).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  rw [integral_sub intg (f.integrable _)] at zero
-  exact sub_eq_zero.mp zero
+  exact physical_invariant_of_integrals _ (fun f w => vanish (f,w))
 
 /-- The support and both invariances survive disintegration on an admissible
 family. In particular this applies to any ergodic decomposition for the shift. -/
