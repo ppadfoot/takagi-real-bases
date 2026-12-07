@@ -754,6 +754,289 @@ theorem tuple_ball_bound (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr : 0 < r) {
   rw [len1] at hV1; rw [len2] at hV2
   push_cast; linarith
 
+
+/-- Covering a ball by balls of a fixed radius. -/
+theorem ball_le_cover (m : Measure ℝ) [IsFiniteMeasure m] {R q : ℝ} (hR : 0 < R)
+    (hq : ∀ z, m.real (ball z R) ≤ q) (c : ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
+    m.real (ball c ρ) ≤ (⌈2 * ρ / R⌉₊ + 1 : ℕ) * q := by
+  set N := ⌈2 * ρ / R⌉₊ + 1
+  have cover : ball c ρ ⊆ ⋃ i ∈ Finset.range N, ball (c - ρ + i * R) R := by
+    intro y hy
+    rw [mem_ball, Real.dist_eq, abs_lt] at hy
+    set t := (y - (c - ρ)) / R
+    have t0 : 0 ≤ t := div_nonneg (by linarith) hR.le
+    have t1 : t < 2 * ρ / R := by
+      rw [div_lt_div_iff_of_pos_right hR]; linarith
+    refine mem_iUnion₂.2 ⟨⌊t⌋₊, Finset.mem_range.2 ?_, ?_⟩
+    · have := Nat.floor_le t0
+      have h2 : (⌊t⌋₊ : ℝ) < ⌈2 * ρ / R⌉₊ + 1 := by
+        have := Nat.le_ceil (2 * ρ / R); linarith
+      exact_mod_cast h2
+    · rw [mem_ball, Real.dist_eq, abs_lt]
+      have f1 := Nat.floor_le t0
+      have f2 := Nat.lt_floor_add_one t
+      have ht : y = c - ρ + t * R := by simp only [t]; field_simp
+      constructor <;> nlinarith
+  calc m.real (ball c ρ) ≤ m.real (⋃ i ∈ Finset.range N, ball (c - ρ + i * R) R) :=
+        measureReal_mono cover (measure_ne_top _ _)
+    _ ≤ ∑ i ∈ Finset.range N, m.real (ball (c - ρ + i * R) R) := measureReal_biUnion_finset_le _ _
+    _ ≤ ∑ _i ∈ Finset.range N, q := Finset.sum_le_sum fun i _ => hq _
+    _ = N * q := by simp
+
+
+theorem inv_sq_partial (n : ℕ) : ∑ j ∈ Finset.range n, (1 : ℝ) / ((j:ℝ) + 1) ^ 2 ≤ 2 := by
+  have tel : ∀ j : ℕ, (1 : ℝ) / ((j:ℝ) + 1) ^ 2 ≤ 2 * (1 / ((j:ℝ) + 1) - 1 / ((j:ℝ) + 2)) := by
+    intro j
+    have e : 2 * (1 / ((j:ℝ) + 1) - 1 / ((j:ℝ) + 2)) = 2 / (((j:ℝ) + 1) * ((j:ℝ) + 2)) := by
+      field_simp; ring
+    rw [e, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  calc ∑ j ∈ Finset.range n, (1 : ℝ) / ((j:ℝ) + 1) ^ 2
+      ≤ ∑ j ∈ Finset.range n, 2 * (1 / ((j:ℝ) + 1) - 1 / ((j:ℝ) + 2)) := Finset.sum_le_sum fun j _ => tel j
+    _ = 2 * (1 - 1 / ((n:ℝ) + 1)) := by
+        rw [← Finset.mul_sum]
+        congr 1
+        have := Finset.sum_range_sub (fun j : ℕ => -(1 / ((j:ℝ) + 1))) n
+        simp only [Nat.cast_add, Nat.cast_one, neg_sub_neg, Nat.cast_zero, zero_add, div_one] at this
+        rw [show ∑ j ∈ Finset.range n, (1 / ((j:ℝ) + 1) - 1 / ((j:ℝ) + 2)) =
+          ∑ j ∈ Finset.range n, (1 / ((j:ℝ) + 1) - 1 / ((j:ℝ) + 1 + 1)) by
+            apply Finset.sum_congr rfl; intro j _; ring_nf, this]
+    _ ≤ 2 := by have : 0 ≤ 1 / ((n:ℝ) + 1) := by positivity
+                linarith
+
+theorem inv_sq_summable : Summable fun j : ℕ => (1 : ℝ) / ((j:ℝ) + 1) ^ 2 :=
+  summable_of_sum_range_le (fun j => by positivity) inv_sq_partial
+
+theorem inv_sq_tsum_le : ∑' j : ℕ, (1 : ℝ) / ((j:ℝ) + 1) ^ 2 ≤ 2 :=
+  Real.tsum_le_of_sum_range_le (fun j => by positivity) inv_sq_partial
+
+
+theorem replicate_prob (n : ℕ) : IsProbabilityMeasure (listConv (List.replicate n T.root)) := by
+  apply listConv_prob
+  intro μ hμ
+  rw [List.eq_of_mem_replicate hμ]
+  exact T.prob 0 _
+
+theorem replicate_real (k n : ℕ) (S : Set ℝ) (hS : MeasurableSet S) :
+    (listConv (List.replicate n T.root)).real S =
+      ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), (T.tupleConv P).real S := by
+  haveI := T.replicate_prob n
+  have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+    fun P => listConv_prob _ (T.tupleConv_allProb P)
+  rw [measureReal_def, T.replicate_eq_tuples k n S hS, ENNReal.toReal_mul,
+    ENNReal.toReal_sum (fun P _ => measure_ne_top _ _)]
+  congr 1
+  simp
+
+set_option maxHeartbeats 1000000 in
+/-- Propagation of small-ball bounds for the `2h`-fold convolution across `L` levels. -/
+theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r ≤ 1) {h : ℕ}
+    (hh : 0 < h) (k L : ℕ) {q : ℝ}
+    (hq : ∀ z, (listConv (List.replicate (h + h) T.root)).real
+      (ball z (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ k)) ≤ q) (z : ℝ) :
+    (listConv (List.replicate (h + h) T.root)).real (ball z (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L))) ≤
+      Real.exp (1/2) * (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L) * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-(Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L)) ^ 2 / (16 * (D * r ^ k) ^ 2))) *
+        ((8/3) * (⌈2 * (2 * D + 1)⌉₊ + 1 : ℕ) * (32 * (1 + 9 * D ^ 2)) * q) := by
+  haveI := T.replicate_prob (h + h)
+  set n := h + h
+  set W := listConv (List.replicate n T.root)
+  set R := Real.sqrt (n : ℝ) * r ^ k
+  set b := Real.sqrt (n : ℝ) * r ^ (k + L)
+  set β := Real.exp (1/2) * (b * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-b ^ 2 / (16 * (D * r ^ k) ^ 2)))
+  set N := ⌈2 * (2 * D + 1)⌉₊ + 1
+  have npos : (0:ℝ) < n := by positivity
+  have Rpos : 0 < R := by positivity
+  have bpos : 0 < b := by positivity
+  have bR : b ≤ R := by
+    simp only [b, R, pow_add]
+    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (by positivity) (pow_le_one₀ hr0.le hr1))
+      (by positivity)
+  have R2 : R ^ 2 = n * r ^ (2 * k) := by
+    simp only [R]; rw [mul_pow, Real.sq_sqrt npos.le, ← pow_mul, mul_comm k 2]
+  have β0 : 0 ≤ β := by positivity
+  have q0 : 0 ≤ q := measureReal_nonneg.trans (hq 0)
+  have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+    fun P => listConv_prob _ (T.tupleConv_allProb P)
+  -- covering
+  have cov : ∀ c, W.real (ball c ((2 * D + 1) * R)) ≤ N * q := by
+    intro c
+    have := ball_le_cover W Rpos hq c (ρ := (2 * D + 1) * R) (by positivity)
+    rwa [show 2 * ((2 * D + 1) * R) / R = 2 * (2 * D + 1) by field_simp; ring] at this
+  -- per tuple facts
+  have Dk : 0 ≤ D * r ^ k := by positivity
+  have facts : ∀ P : Fin n → (Fin k → Fin 3), (∃ C, ∀ᵐ x ∂T.tupleConv P, |x| ≤ C) ∧
+      lawVar (T.tupleConv P) ≤ n * (D * r ^ k) ^ 2 := by
+    intro P
+    obtain ⟨_, hC, hV⟩ := listConv_facts Dk (List.ofFn fun i => T.node k (P i)) (fun ν hν => by
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hν; exact ⟨T.prob k _, T.center k _⟩)
+    refine ⟨hC, ?_⟩
+    simpa [List.length_ofFn] using hV
+  have cheb : ∀ (P : Fin n → (Fin k → Fin 3)) (c : ℝ), |lawMean (T.tupleConv P) - c| < R →
+      3/4 ≤ (T.tupleConv P).real (ball c ((2 * D + 1) * R)) := by
+    intro P c hc
+    obtain ⟨⟨C, hC⟩, hV⟩ := facts P
+    have y0 : 0 < 2 * D * R := by positivity
+    have ch := chebyshev_law hC y0
+    have quarter : lawVar (T.tupleConv P) / (2 * D * R) ^ 2 ≤ 1/4 := by
+      rw [div_le_iff₀ (by positivity), mul_pow, R2]
+      have : (D * r ^ k) ^ 2 = D ^ 2 * r ^ (2 * k) := by rw [mul_pow, ← pow_mul, mul_comm k 2]
+      rw [this] at hV
+      nlinarith
+    have sub : {x : ℝ | 2 * D * R ≤ |x - lawMean (T.tupleConv P)|}ᶜ ⊆ ball c ((2 * D + 1) * R) := by
+      intro x hx
+      simp only [mem_compl_iff, mem_setOf_eq, not_le] at hx
+      rw [mem_ball, Real.dist_eq]
+      calc |x - c| = |(x - lawMean (T.tupleConv P)) + (lawMean (T.tupleConv P) - c)| := by ring_nf
+        _ ≤ |x - lawMean (T.tupleConv P)| + |lawMean (T.tupleConv P) - c| := abs_add _ _
+        _ < 2 * D * R + R := by linarith
+        _ = (2 * D + 1) * R := by ring
+    have mS : MeasurableSet {x : ℝ | 2 * D * R ≤ |x - lawMean (T.tupleConv P)|} :=
+      measurableSet_le measurable_const (by fun_prop)
+    have hc' := measureReal_mono (μ := T.tupleConv P) sub (measure_ne_top _ _)
+    rw [measureReal_compl mS, measureReal_univ_eq_one] at hc'
+    linarith
+  -- counting tuples whose mean is near a point
+  have count : ∀ c, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+      (if |lawMean (T.tupleConv P) - c| < R then (1:ℝ) else 0) ≤ (4/3) * (N * q) := by
+    intro c
+    calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          (if |lawMean (T.tupleConv P) - c| < R then (1:ℝ) else 0)
+        ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          (4/3) * (T.tupleConv P).real (ball c ((2 * D + 1) * R)) := by
+          gcongr with P
+          split_ifs with hc
+          · have := cheb P c hc; linarith
+          · positivity
+      _ = (4/3) * W.real (ball c ((2 * D + 1) * R)) := by
+          rw [T.replicate_real k n _ measurableSet_ball, ← Finset.mul_sum]; ring
+      _ ≤ (4/3) * (N * q) := by gcongr; exact cov c
+  -- weights
+  let Φ (y : ℝ) : ℝ := if |z - y| < 3 * R then 1 else 9 * D ^ 2 * R ^ 2 / |z - y| ^ 2
+  have tupleB : ∀ P : Fin n → (Fin k → Fin 3),
+      (T.tupleConv P).real (ball z b) ≤ β * Φ (lawMean (T.tupleConv P)) := by
+    intro P
+    have tb := T.tuple_ball_bound hD ha hp0 hr0 hh P bpos z
+    simp only [Φ]
+    split_ifs with hnear
+    · rw [mul_one]; exact tb.1
+    · push_neg at hnear
+      set y := |z - lawMean (T.tupleConv P)|
+      have y0 : 0 < y := by linarith
+      have hx : 0 < y / 3 := by positivity
+      have far : 2 * (y / 3) + b ≤ y := by linarith
+      refine (tb.2 (y / 3) hx far).trans (le_of_eq ?_)
+      congr 1
+      have : (D * r ^ k) ^ 2 = D ^ 2 * r ^ (2 * k) := by rw [mul_pow, ← pow_mul, mul_comm k 2]
+      rw [this, R2]; field_simp; simp only [n, Nat.cast_add]; ring
+  let ψ (j : ℕ) : ℝ := 16 * (1 + 9 * D ^ 2) / ((j:ℝ) + 1) ^ 2
+  let I (j : ℕ) (y : ℝ) : ℝ := (if |y - (z + j * R)| < R then 1 else 0) + (if |y - (z - j * R)| < R then 1 else 0)
+  have I02 : ∀ j y, 0 ≤ I j y ∧ I j y ≤ 2 := fun j y => by
+    simp only [I]; constructor <;> split_ifs <;> norm_num
+  have ψsum : Summable ψ :=
+    (inv_sq_summable.mul_left (16 * (1 + 9 * D ^ 2))).congr fun j => by simp only [ψ]; ring
+  have ψ0 : ∀ j, 0 ≤ ψ j := fun j => by positivity
+  have sumI : ∀ y, Summable fun j => ψ j * I j y := fun y =>
+    (ψsum.mul_right 2).of_nonneg_of_le (fun j => mul_nonneg (ψ0 j) (I02 j y).1)
+      (fun j => mul_le_mul_of_nonneg_left (I02 j y).2 (ψ0 j))
+  have major : ∀ y, Φ y ≤ ∑' j, ψ j * I j y := by
+    intro y
+    set j0 := ⌊|z - y| / R⌋₊
+    have f1 : (j0 : ℝ) ≤ |z - y| / R := Nat.floor_le (by positivity)
+    have f2 : |z - y| / R < j0 + 1 := Nat.lt_floor_add_one _
+    have f1' : j0 * R ≤ |z - y| := by rwa [le_div_iff₀ Rpos] at f1
+    have f2' : |z - y| < (j0 + 1) * R := by rwa [div_lt_iff₀ Rpos] at f2
+    have Ij : 1 ≤ I j0 y := by
+      simp only [I]
+      rcases le_or_lt z y with hzy | hzy
+      · rw [abs_of_nonpos (show z - y ≤ 0 by linarith)] at f1' f2'
+        have : |y - (z + j0 * R)| < R := by rw [abs_lt]; constructor <;> linarith
+        rw [if_pos this]; split_ifs <;> norm_num
+      · rw [abs_of_pos (show 0 < z - y by linarith)] at f1' f2'
+        have : |y - (z - j0 * R)| < R := by rw [abs_lt]; constructor <;> linarith
+        rw [if_pos this]; split_ifs <;> norm_num
+    have Φψ : Φ y ≤ ψ j0 := by
+      simp only [Φ, ψ]
+      split_ifs with hn
+      · have j2 : (j0 : ℝ) + 1 ≤ 3 := by
+          have : (j0 : ℝ) * R < 3 * R := lt_of_le_of_lt f1' hn
+          have := lt_of_mul_lt_mul_right this Rpos.le
+          have : j0 < 3 := by exact_mod_cast this
+          have : (j0 : ℝ) ≤ 2 := by exact_mod_cast Nat.lt_succ_iff.1 this
+          linarith
+        rw [le_div_iff₀ (by positivity)]
+        nlinarith [sq_nonneg D, pow_le_pow_left₀ (by positivity : (0:ℝ) ≤ (j0:ℝ) + 1) j2 2]
+      · push_neg at hn
+        have j3 : (3:ℝ) ≤ j0 + 1 := by
+          have := lt_of_le_of_lt hn f2'
+          have := lt_of_mul_lt_mul_right this Rpos.le
+          linarith [this]
+        have j0pos : (0:ℝ) < j0 := by linarith
+        have yy : (j0 * R) ^ 2 ≤ |z - y| ^ 2 := pow_le_pow_left₀ (by positivity) f1' 2
+        have yp : 0 < |z - y| := lt_of_lt_of_le (by positivity) hn
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        have hj : ((j0:ℝ) + 1) ^ 2 ≤ 4 * (j0:ℝ) ^ 2 := by nlinarith
+        nlinarith [sq_nonneg D, mul_le_mul_of_nonneg_left yy (sq_nonneg D), sq_nonneg R,
+          mul_le_mul_of_nonneg_left hj (mul_nonneg (sq_nonneg D) (sq_nonneg R))]
+    calc Φ y ≤ ψ j0 := Φψ
+      _ ≤ ψ j0 * I j0 y := le_mul_of_one_le_right (ψ0 j0) Ij
+      _ ≤ ∑' j, ψ j * I j y := (sumI y).le_tsum j0 (fun j _ => mul_nonneg (ψ0 j) (I02 j y).1)
+  -- assemble
+  rw [T.replicate_real k n _ measurableSet_ball]
+  have c3 : (0:ℝ) < ((3:ℝ) ^ (k * n))⁻¹ := by positivity
+  calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), (T.tupleConv P).real (ball z b)
+      ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          β * ∑' j, ψ j * I j (lawMean (T.tupleConv P)) := by
+        gcongr with P
+        exact (tupleB P).trans (mul_le_mul_of_nonneg_left (major _) β0)
+    _ = β * ∑' j, ψ j * (((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          I j (lawMean (T.tupleConv P))) := by
+        have ex : ∑ P : Fin n → (Fin k → Fin 3), ∑' j, ψ j * I j (lawMean (T.tupleConv P)) =
+            ∑' j, ∑ P : Fin n → (Fin k → Fin 3), ψ j * I j (lawMean (T.tupleConv P)) :=
+          (Summable.tsum_finsetSum (fun P _ => sumI _)).symm
+        calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+              β * ∑' j, ψ j * I j (lawMean (T.tupleConv P))
+            = β * (((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+                ∑' j, ψ j * I j (lawMean (T.tupleConv P))) := by rw [← Finset.mul_sum]; ring
+          _ = β * (((3:ℝ) ^ (k * n))⁻¹ * ∑' j, ∑ P : Fin n → (Fin k → Fin 3),
+                ψ j * I j (lawMean (T.tupleConv P))) := by rw [ex]
+          _ = β * ∑' j, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+                ψ j * I j (lawMean (T.tupleConv P)) := by rw [tsum_mul_left]
+          _ = _ := by
+            congr 1; apply tsum_congr; intro j; rw [← Finset.mul_sum]; ring
+    _ ≤ β * ∑' j, ψ j * (2 * ((4/3) * (N * q))) := by
+        have bound : ∀ j, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+            I j (lawMean (T.tupleConv P)) ≤ 2 * ((4/3) * (N * q)) := by
+          intro j
+          have e : ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), I j (lawMean (T.tupleConv P)) =
+              ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+                (if |lawMean (T.tupleConv P) - (z + j * R)| < R then (1:ℝ) else 0) +
+              ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+                (if |lawMean (T.tupleConv P) - (z - j * R)| < R then (1:ℝ) else 0) := by
+            rw [← mul_add, ← Finset.sum_add_distrib]
+          rw [e]
+          have h1 := count (z + j * R)
+          have h2 := count (z - j * R)
+          linarith
+        have nonneg : ∀ j, 0 ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+            I j (lawMean (T.tupleConv P)) := fun j =>
+          mul_nonneg c3.le (Finset.sum_nonneg fun P _ => (I02 j _).1)
+        apply mul_le_mul_of_nonneg_left _ β0
+        exact tsum_le_tsum (fun j => mul_le_mul_of_nonneg_left (bound j) (ψ0 j))
+          ((ψsum.mul_right (2 * ((4/3) * (N * q)))).of_nonneg_of_le
+            (fun j => mul_nonneg (ψ0 j) (nonneg j)) (fun j => mul_le_mul_of_nonneg_left (bound j) (ψ0 j)))
+          (ψsum.mul_right _)
+    _ = β * ((8/3) * N * q * ∑' j, ψ j) := by rw [tsum_mul_right]; ring
+    _ ≤ β * ((8/3) * N * q * (16 * (1 + 9 * D ^ 2) * 2)) := by
+        apply mul_le_mul_of_nonneg_left _ β0
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        have e : ∑' j, ψ j = 16 * (1 + 9 * D ^ 2) * ∑' j : ℕ, (1 : ℝ) / ((j:ℝ) + 1) ^ 2 := by
+          rw [← tsum_mul_left]; congr 1; funext j; simp only [ψ]; ring
+        rw [e]
+        exact mul_le_mul_of_nonneg_left inv_sq_tsum_le (by positivity)
+    _ = _ := by ring
+
 end SpreadTree
 
 end Takagi
