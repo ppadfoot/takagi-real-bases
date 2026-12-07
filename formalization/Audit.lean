@@ -220,3 +220,15 @@ run_cmd do
 #print axioms Takagi.golden_five_fourths_of_wu_and_decomposition
 #print axioms Takagi.golden_graph_dimension
 #print axioms Takagi.golden_physical_phase_sharp
+
+#print axioms Takagi.exists_ergodic_decomposition
+#print axioms Takagi.birkhoffAverage_tendsto_condExp
+#print axioms Takagi.ae_ergodic_condExpKernel
+#print axioms Takagi.ae_restrict_slice
+#print axioms Takagi.ae_adapted_ergodicKernel
+#print axioms Takagi.planarCPErgodicDecomposition
+#print axioms Takagi.markedPlanarCPDecomposition
+#print axioms Takagi.transcendental_graph_of_wu
+#print axioms Takagi.golden_prescribed_phase_sharp_of_wu
+#print axioms Takagi.golden_five_fourths_every_phase_of_wu
+#print axioms Takagi.exp_four_all_phases_of_wu

@@ -53,3 +53,6 @@ import Takagi.PlanarStationaryHeight
 import Takagi.GoldenHeightOne
 import Takagi.CubicEqualScale
 import Takagi.ComplexHeightPieces
+import Takagi.ErgodicDecomposition
+import Takagi.CPErgodicDecomposition
+import Takagi.WuOnly
