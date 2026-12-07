@@ -1037,6 +1037,200 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
         exact mul_le_mul_of_nonneg_left inv_sq_tsum_le (by positivity)
     _ = _ := by ring
 
+
+/-- Iterated propagation: small balls of the `2h`-fold convolution at the scales
+`√(2h) r^{jL}` decay geometrically. -/
+theorem iterate_scales (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r ≤ 1) {h : ℕ}
+    (hh : 0 < h) (L : ℕ) {A : ℝ}
+    (hA : ∀ k : ℕ, Real.exp (1/2) * (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L) *
+          Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-(Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L)) ^ 2 / (16 * (D * r ^ k) ^ 2))) *
+        ((8/3) * (⌈2 * (2 * D + 1)⌉₊ + 1 : ℕ) * (32 * (1 + 9 * D ^ 2))) ≤ A) (hA0 : 0 ≤ A) :
+    ∀ j : ℕ, ∀ z, (listConv (List.replicate (h + h) T.root)).real
+      (ball z (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (j * L))) ≤ A ^ j := by
+  haveI := T.replicate_prob (h + h)
+  intro j
+  induction j with
+  | zero => intro z; simpa using measureReal_le_one
+  | succ j ih =>
+    intro z
+    have step := T.propagate hD ha hp0 hr0 hr1 hh (j * L) L ih z
+    rw [show j * L + L = (j + 1) * L by ring] at step
+    refine step.trans ?_
+    rw [pow_succ]
+    have := hA (j * L)
+    have q0 : 0 ≤ A ^ j := pow_nonneg hA0 j
+    calc _ = (Real.exp (1/2) * (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ ((j + 1) * L) *
+          Real.sqrt (3 / (h * p0 * (a * r ^ (j * L)) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-(Real.sqrt ((h + h : ℕ) : ℝ) * r ^ ((j + 1) * L)) ^ 2 /
+            (16 * (D * r ^ (j * L)) ^ 2))) *
+          ((8/3) * (⌈2 * (2 * D + 1)⌉₊ + 1 : ℕ) * (32 * (1 + 9 * D ^ 2)))) * A ^ j := by ring
+      _ ≤ A * A ^ j := by
+          apply mul_le_mul_of_nonneg_right _ q0
+          rw [show (j + 1) * L = j * L + L by ring]; exact this
+      _ = A ^ j * A := by ring
+
+
+theorem first_term (hr0 : 0 < r) (ha : 0 < a) (hp0 : 0 < p0) {h : ℕ} (hh : 0 < h) (k L : ℕ) :
+    Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L) * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) =
+      r ^ L * Real.sqrt (6 / (p0 * a ^ 2)) := by
+  have hpos : (0:ℝ) < h := by exact_mod_cast hh
+  rw [mul_comm (Real.sqrt _) (r ^ (k + L)), mul_assoc, ← Real.sqrt_mul (by positivity)]
+  have e : ((h + h : ℕ) : ℝ) * (3 / (h * p0 * (a * r ^ k) ^ 2)) =
+      (6 / (p0 * a ^ 2)) * ((r ^ k)⁻¹) ^ 2 := by
+    push_cast; field_simp; ring
+  rw [e, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity), pow_add]
+  field_simp
+  ring
+
+theorem second_term (hD : 0 < D) (hr0 : 0 < r) (h k L : ℕ) :
+    Real.exp (-(Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L)) ^ 2 / (16 * (D * r ^ k) ^ 2)) =
+      Real.exp (-((h + h : ℕ) : ℝ) * (r ^ L) ^ 2 / (16 * D ^ 2)) := by
+  congr 1
+  rw [mul_pow, Real.sq_sqrt (by positivity), pow_add]
+  field_simp; ring
+
+/-- **Small balls for convolution powers of a spread tree.** -/
+theorem frostman (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r < 1) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    ∃ n : ℕ, 0 < n ∧ ∃ C : ℝ, 0 < C ∧ ∀ z s, 0 < s →
+      (listConv (List.replicate n T.root)).real (ball z s) ≤ C * s ^ (1 - ρ) := by
+  set N := ⌈2 * (2 * D + 1)⌉₊ + 1
+  set S6 := Real.sqrt (6 / (p0 * a ^ 2))
+  have S6p : 0 < S6 := Real.sqrt_pos.2 (by positivity)
+  set K0 := 2 * Real.exp (1/2) * S6 * ((8/3) * N * (32 * (1 + 9 * D ^ 2)))
+  have K0p : 0 < K0 := by positivity
+  -- choice of L
+  obtain ⟨L, hL1, hL⟩ : ∃ L : ℕ, 1 ≤ L ∧ K0 * (r ^ L) ^ ρ ≤ 1 := by
+    have lim : Tendsto (fun L : ℕ => K0 * (r ^ L) ^ ρ) atTop (𝓝 0) := by
+      have t := tendsto_pow_atTop_nhds_zero_of_lt_one hr0.le hr1
+      have := ((Real.continuousAt_rpow_const 0 ρ (Or.inr hρ0.le)).tendsto.comp t).const_mul K0
+      simpa [Real.zero_rpow hρ0.ne'] using this
+    obtain ⟨L, hL⟩ := eventually_atTop.1 ((lim.eventually (gt_mem_nhds one_pos)).and (eventually_ge_atTop 1))
+    exact ⟨L, (hL L le_rfl).2, (hL L le_rfl).1.le⟩
+  set t := r ^ L
+  have t0 : 0 < t := by positivity
+  have t1 : t < 1 := pow_lt_one₀ hr0.le hr1 (by omega)
+  -- choice of h
+  set H0 := 16 * Real.sqrt 2 * D ^ 2 / (2 * t ^ 3 * S6)
+  set h := ⌈H0⌉₊ + 1
+  have hpos : 0 < h := Nat.succ_pos _
+  have hge : H0 ≤ h := by have := Nat.le_ceil H0; push_cast [h]; linarith
+  have expo : Real.sqrt 2 * Real.exp (-((h + h : ℕ) : ℝ) * t ^ 2 / (16 * D ^ 2)) ≤ t * S6 := by
+    set x := ((h + h : ℕ) : ℝ) * t ^ 2 / (16 * D ^ 2)
+    have xp : 0 < x := by positivity
+    have ex : Real.exp (-x) ≤ x⁻¹ := by
+      rw [Real.exp_neg]; exact inv_anti₀ xp (by linarith [Real.add_one_le_exp x])
+    have e2 : -((h + h : ℕ) : ℝ) * t ^ 2 / (16 * D ^ 2) = -x := by simp only [x]; ring
+    rw [e2]
+    calc Real.sqrt 2 * Real.exp (-x) ≤ Real.sqrt 2 * x⁻¹ := mul_le_mul_of_nonneg_left ex (by positivity)
+      _ ≤ t * S6 := by
+        simp only [x]
+        rw [inv_div, ← mul_div_assoc, div_le_iff₀ (by positivity)]
+        have : H0 * (2 * t ^ 3 * S6) = 16 * Real.sqrt 2 * D ^ 2 := by
+          simp only [H0]; field_simp
+        push_cast
+        nlinarith [mul_le_mul_of_nonneg_right hge (show (0:ℝ) ≤ 2 * t ^ 3 * S6 by positivity)]
+  -- the per-step constant
+  have hA : ∀ k : ℕ, Real.exp (1/2) * (Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L) *
+          Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-(Real.sqrt ((h + h : ℕ) : ℝ) * r ^ (k + L)) ^ 2 / (16 * (D * r ^ k) ^ 2))) *
+        ((8/3) * (⌈2 * (2 * D + 1)⌉₊ + 1 : ℕ) * (32 * (1 + 9 * D ^ 2))) ≤ K0 * t := by
+    intro k
+    rw [first_term hr0 ha hp0 hpos k L, second_term hD hr0 h k L]
+    simp only [K0]
+    have : Real.exp (1/2) * (t * S6 + Real.sqrt 2 * Real.exp (-((h + h : ℕ) : ℝ) * t ^ 2 / (16 * D ^ 2))) ≤
+        Real.exp (1/2) * (2 * t * S6) := by
+      apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le; linarith
+    calc _ ≤ Real.exp (1/2) * (2 * t * S6) * ((8/3) * (N:ℝ) * (32 * (1 + 9 * D ^ 2))) :=
+          mul_le_mul_of_nonneg_right this (by positivity)
+      _ = _ := by ring
+  have iter := T.iterate_scales hD ha hp0 hr0 hr1.le hpos L hA (by positivity)
+  have At : K0 * t ≤ t ^ (1 - ρ) := by
+    rw [Real.rpow_sub t0, Real.rpow_one, le_div_iff₀ (Real.rpow_pos_of_pos t0 _)]
+    calc K0 * t * t ^ ρ = t * (K0 * t ^ ρ) := by ring
+      _ ≤ t * 1 := mul_le_mul_of_nonneg_left hL t0.le
+      _ = t := mul_one t
+  set n := h + h
+  have npos : (0:ℝ) < n := by positivity
+  refine ⟨n, by omega, (Real.sqrt n * t) ^ (-(1 - ρ)), by positivity, fun z s hs => ?_⟩
+  haveI := T.replicate_prob n
+  by_cases big : Real.sqrt n ≤ s
+  · refine measureReal_le_one.trans ?_
+    rw [Real.mul_rpow (by positivity) t0.le, Real.rpow_neg (by positivity), Real.rpow_neg t0.le]
+    have h1 : (Real.sqrt n) ^ (1 - ρ) ≤ s ^ (1 - ρ) := Real.rpow_le_rpow (by positivity) big (by linarith)
+    have h2 : t ^ (1 - ρ) ≤ 1 := Real.rpow_le_one t0.le t1.le (by linarith)
+    have p1 : 0 < (Real.sqrt n) ^ (1 - ρ) := by positivity
+    have p2 : 0 < t ^ (1 - ρ) := by positivity
+    rw [← mul_inv, le_inv_mul_iff₀ (by positivity), mul_one]
+    calc (Real.sqrt n) ^ (1 - ρ) * t ^ (1 - ρ) ≤ (Real.sqrt n) ^ (1 - ρ) * 1 :=
+          mul_le_mul_of_nonneg_left h2 p1.le
+      _ ≤ s ^ (1 - ρ) := by rw [mul_one]; exact h1
+  · push_neg at big
+    obtain ⟨j, hj1, hj2⟩ := exists_nat_pow_near (show 1 ≤ Real.sqrt n / s by
+      rw [le_div_iff₀ hs]; linarith) (show 1 < t⁻¹ from one_lt_inv_iff₀.2 ⟨t0, t1⟩)
+    have sqp : 0 < Real.sqrt n := Real.sqrt_pos.2 npos
+    rw [inv_pow, inv_le_comm₀ (pow_pos t0 j) (by positivity), inv_div] at hj1
+    rw [inv_pow, lt_inv_comm₀ (by positivity) (pow_pos t0 (j+1)), inv_div] at hj2
+    have sle : s ≤ Real.sqrt n * t ^ j := by rwa [div_le_iff₀ sqp, mul_comm] at hj1
+    have slt : Real.sqrt n * t ^ (j + 1) < s := by rwa [lt_div_iff₀ sqp, mul_comm] at hj2
+    have rad : Real.sqrt n * r ^ (j * L) = Real.sqrt n * t ^ j := by
+      simp only [t]; rw [← pow_mul, mul_comm L j]
+    have bound := iter j z
+    rw [rad] at bound
+    have mono : (listConv (List.replicate n T.root)).real (ball z s) ≤
+        (listConv (List.replicate n T.root)).real (ball z (Real.sqrt n * t ^ j)) :=
+      measureReal_mono (ball_subset_ball sle) (measure_ne_top _ _)
+    refine mono.trans (bound.trans ?_)
+    have tj : t ^ j < s / (Real.sqrt n * t) := by
+      rw [lt_div_iff₀ (by positivity)]; calc t ^ j * (Real.sqrt n * t) = Real.sqrt n * t ^ (j + 1) := by ring
+        _ < s := slt
+    calc (K0 * t) ^ j ≤ (t ^ (1 - ρ)) ^ j := pow_le_pow_left₀ (by positivity) At j
+      _ = (t ^ j) ^ (1 - ρ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul t0.le, ← Real.rpow_mul t0.le,
+            mul_comm]
+      _ ≤ (s / (Real.sqrt n * t)) ^ (1 - ρ) := Real.rpow_le_rpow (by positivity) tj.le (by linarith)
+      _ = (Real.sqrt n * t) ^ (-(1 - ρ)) * s ^ (1 - ρ) := by
+          rw [Real.div_rpow hs.le (by positivity), Real.rpow_neg (by positivity), div_eq_inv_mul]
+
+
+/-- **Lemma B.2, uniform scalar case, in the form used by Lemma B.1.** -/
+theorem moment_bound (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r < 1) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    ∃ p Cω : ℝ, 1 < p ∧ 1 ≤ Cω ∧ ∀ e : ℝ, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →
+      ∫ ξ, ‖charFun T.root (ξ • e)‖ ^ p ∂gaussianReal 0 w ≤ Cω * (w:ℝ) ^ (-(1 - ρ) / 2) := by
+  obtain ⟨n, hn, C, hC, ball⟩ := T.frostman hD ha hp0 hr0 hr1 hρ0 hρ1
+  haveI := T.replicate_prob n
+  haveI : IsProbabilityMeasure T.root := T.prob 0 _
+  have n1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+  refine ⟨2 * n, max 1 (8 * C), by linarith, le_max_left _ _, fun e he w hw => ?_⟩
+  set W := listConv (List.replicate n T.root)
+  have hall : AllProb (List.replicate n T.root) := fun μ hμ => by
+    rw [List.eq_of_mem_replicate hμ]; infer_instance
+  have pt : ∀ ξ : ℝ, ‖charFun T.root (ξ • e)‖ ^ ((2 * n : ℕ) : ℝ) = ‖charFun W ξ‖ ^ 2 := by
+    intro ξ
+    have ee : e = 1 ∨ e = -1 := by
+      rw [Real.norm_eq_abs] at he; rcases abs_eq (zero_le_one) |>.1 he with h | h <;> simp [h]
+    have nm : ‖charFun T.root (ξ • e)‖ = ‖charFun T.root ξ‖ := by
+      rcases ee with rfl | rfl
+      · simp
+      · rw [smul_eq_mul, mul_neg_one, charFun_neg, RCLike.norm_conj]
+    rw [nm, Real.rpow_natCast, charFun_listConv _ hall, List.map_replicate, List.prod_replicate,
+      norm_pow, ← pow_mul, mul_comm]
+  have e2 : ∫ ξ, ‖charFun T.root (ξ • e)‖ ^ ((2 * n : ℕ) : ℝ) ∂gaussianReal 0 w = gaussEnergy w W := by
+    unfold gaussEnergy; congr 1; funext ξ; exact pt ξ
+  push_cast at e2
+  rw [e2]
+  have hb : ∀ᵐ z ∂W, ∀ r : ℝ, 0 < r → W (Metric.ball z r) ≤ ENNReal.ofReal (C * r ^ (1 - ρ)) :=
+    ae_of_all _ fun z r hr => by
+      rw [← ENNReal.ofReal_toReal (measure_ne_top W _)]
+      exact ENNReal.ofReal_le_ofReal (ball z r hr)
+  have := gaussEnergy_le_of_ball W hC.le (by linarith) hb w (by linarith)
+  rw [measureReal_univ_eq_one, mul_one] at this
+  refine this.trans ?_
+  rw [show -(1 - ρ) / 2 = -(1 - ρ) / 2 from rfl]
+  apply mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+
 end SpreadTree
 
 end Takagi
