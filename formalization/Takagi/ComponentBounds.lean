@@ -22,12 +22,12 @@ private theorem component_test_limit {t : ℝ} (ht : 0≤t) {P : Measure PlanarP
     (fun n => (measurable_blockDeficit t n).aestronglyMeasurable) (integrable_const _)
     (fun n => Eventually.of_forall (dom n)) ae
 
-/-- For every ergodic CP decomposition of a measure with vanishing
-block deficit, almost every individual component has dimension at least t. -/
-theorem ae_component_dimension_ge {E : Type*} [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν]
+/-- The expected deficit always converges on an ergodic CP mixture. -/
+theorem mixture_deficit_limit {E : Type*} [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν]
     (C : Kernel E PlanarPair) [IsMarkovKernel C] (erg : ∀ᵐ e ∂ν, DyadicCP (C e) ∧ Ergodic dyadicMagnify (C e))
-    {t : ℝ} (ht : 0≤t) (zero : Tendsto (fun l => ∫ p, blockDeficit t l p ∂(ν ⊗ₘ C).snd) atTop (𝓝 0)) :
-    ∀ᵐ e ∂ν, t≤cpEntropyDimension (C e) := by
+    {t : ℝ} (ht : 0≤t) :
+    Tendsto (fun n => ∫ p, blockDeficit t n p ∂(ν ⊗ₘ C).snd) atTop
+      (𝓝 (∫ e, max 0 (t-cpEntropyDimension (C e)) ∂ν)) := by
   let D n e := ∫ p, blockDeficit t n p ∂C e
   have md n : Measurable (D n) := ((measurable_blockDeficit t n).stronglyMeasurable.integral_kernel).measurable
   have dom n p : ‖blockDeficit t n p‖≤t := by
@@ -43,7 +43,21 @@ theorem ae_component_dimension_ge {E : Type*} [MeasurableSpace E] (ν : Measure 
     apply (Measure.integral_compProd (f := fun p : E × PlanarPair => blockDeficit t n p.2) _).symm
     exact (integrable_const t).mono' ((measurable_blockDeficit t n).comp measurable_snd).aestronglyMeasurable
       (Eventually.of_forall fun p => dom n p.2)
-  have z := tendsto_nhds_unique lim (zero.congr fun n => (eq n).symm)
+  exact lim.congr eq
+
+/-- For every ergodic CP decomposition of a measure with vanishing
+block deficit, almost every individual component has dimension at least t. -/
+theorem ae_component_dimension_ge {E : Type*} [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν]
+    (C : Kernel E PlanarPair) [IsMarkovKernel C] (erg : ∀ᵐ e ∂ν, DyadicCP (C e) ∧ Ergodic dyadicMagnify (C e))
+    {t : ℝ} (ht : 0≤t) (zero : Tendsto (fun l => ∫ p, blockDeficit t l p ∂(ν ⊗ₘ C).snd) atTop (𝓝 0)) :
+    ∀ᵐ e ∂ν, t≤cpEntropyDimension (C e) := by
+  let D n e := ∫ p, blockDeficit t n p ∂C e
+  have md n : Measurable (D n) := ((measurable_blockDeficit t n).stronglyMeasurable.integral_kernel).measurable
+  have dom n p : ‖blockDeficit t n p‖≤t := by
+    have h := blockDeficit_bounds ht n p
+    simpa only [Real.norm_eq_abs,abs_of_nonneg h.1] using h.2
+  have bound n e : ‖D n e‖≤t := (norm_integral_le_of_norm_le_const (μ := C e) (Eventually.of_forall (dom n))).trans_eq (by simp)
+  have z := tendsto_nhds_unique (mixture_deficit_limit ν C erg ht) zero
   have rate : ∀ᵐ e ∂ν, Tendsto (fun n => D n e) atTop (𝓝 (max 0 (t-cpEntropyDimension (C e)))) :=
     erg.mono fun e h => component_test_limit ht h.1 h.2
   have it := (integrable_const (μ := ν) t).mono' (aestronglyMeasurable_of_tendsto_ae atTop (fun n => (md n).aestronglyMeasurable) rate)

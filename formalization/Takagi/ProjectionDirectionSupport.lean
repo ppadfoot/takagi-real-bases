@@ -11,10 +11,9 @@ attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLa
 
 /-- At fixed depth the unsmoothed projection test can be extended to every
 direction in the essential support at the cost of one level. -/
-theorem projection_upper_at_support (Q : Measure PlanarLaw) [IsFiniteMeasure Q]
-    (ρ : Measure ℝ) (l : ℕ) {B a : ℝ}
-    (upper : ∀ᵐ v ∂ρ, (∫ η, projectedInformation (l+1) v η*depthCost (l+1) ∂Q) ≤ B)
-    (support : ∀ s ∈ 𝓝 a, ρ s ≠ 0) :
+theorem projection_upper_of_approximating_slopes (Q : Measure PlanarLaw) [IsFiniteMeasure Q]
+    (l : ℕ) {B a : ℝ}
+    (upper : ∃ᶠ v in 𝓝 a, (∫ η, projectedInformation (l+1) v η*depthCost (l+1) ∂Q) ≤ B) :
     (∫ η, projectedInformation l a η*depthCost l ∂Q) ≤ B := by
   let r := ((2:ℝ)⁻¹)^(l+2)
   have rp : 0<r := by positivity
@@ -44,15 +43,21 @@ theorem projection_upper_at_support (Q : Measure PlanarLaw) [IsFiniteMeasure Q]
     continuous_of_dominated mf (fun v => ae_of_all _ (cap v)) (integrable_const _)
       (ae_of_all _ fun η => (continuous_smoothProjectionScore rp).comp (continuous_id.prodMk continuous_const))
   have everywhere : (∫ η, F a η ∂Q) ≤ B := by
-    by_contra! contra
-    let bad := {v | B < ∫ η, F v η ∂Q}
-    have pos := support bad ((isOpen_lt continuous_const cont).mem_nhds contra)
-    apply pos
-    have avoid : ∀ᵐ v ∂ρ, v ∉ bad := by
-      filter_upwards [upper] with v hv
-      exact not_lt_of_ge ((integral_mono (ic v) (ip _ v) (fun η => (sandwich v η).2)).trans hv)
-    simpa only [not_not] using ae_iff.1 avoid
+    exact le_of_tendsto_of_frequently cont.continuousAt (upper.mono fun v hv =>
+      ((integral_mono (ic v) (ip _ v) (fun η => (sandwich v η).2)).trans hv))
   exact (integral_mono (ip l a) (ic a) (fun η => (sandwich a η).1)).trans everywhere
+
+theorem projection_upper_at_support (Q : Measure PlanarLaw) [IsFiniteMeasure Q]
+    (ρ : Measure ℝ) (l : ℕ) {B a : ℝ}
+    (upper : ∀ᵐ v ∂ρ, (∫ η, projectedInformation (l+1) v η*depthCost (l+1) ∂Q) ≤ B)
+    (support : ∀ s ∈ 𝓝 a, ρ s ≠ 0) :
+    (∫ η, projectedInformation l a η*depthCost l ∂Q) ≤ B := by
+  apply projection_upper_of_approximating_slopes Q l
+  rw [Filter.frequently_iff]
+  intro s hs
+  by_contra! never
+  have avoid : ∀ᵐ v ∂ρ, v ∉ s := upper.mono fun v hv h => (not_lt_of_ge hv) (never v h)
+  exact support s hs (by simpa only [not_not] using ae_iff.1 avoid)
 
 /-- A new slope law can be chosen separately at each mark. The same Q
 appears on both sides, including when the two slope laws are singular. -/

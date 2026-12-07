@@ -40,13 +40,14 @@ theorem physicalHaar_unique (b : ℝ) (μ : ProbabilityMeasure PhaseSpace)
   simpa [physicalHaar,integral_map continuous_subtype_val.measurable.aemeasurable
     f.continuous.measurable.aestronglyMeasurable] using H.symm
 
-/-- Sharp graph dimension and exact dimensionality at zero follow from a
-height bound for physical Haar alone, for every real base b>1. -/
-theorem zero_phase_sharp_of_haar_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
-    (heightOne : HeightOneForLaw b lam (physicalHaar b)) {I : Set ℝ}
-    (hi : (interior I).Nonempty) (hI : Bornology.IsBounded I) :
+/-- Physical Haar controls every phase sequence whose two-sided extension belongs
+to the physical orbit closure. The initial phase can be prescribed in this group. -/
+theorem physical_phase_sharp_of_haar_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (heightOne : HeightOneForLaw b lam (physicalHaar b)) {V : ℤ → ℝ}
+    (hV : (fun i => (V i : PhaseCircle)) ∈ orbitGroup b) {I : Set ℝ} (hi : (interior I).Nonempty) :
     let d := 2+Real.log lam/Real.log b
-    dimH (graph b lam 0 I)=ENNReal.ofReal d ∧ ExactDimensional (graphMeasure b lam 0 I) d := by
+    dimH (graph b lam (fun n => V n) I)=ENNReal.ofReal d ∧
+      (Bornology.IsBounded I → ExactDimensional (graphMeasure b lam (fun n => V n) I) d) := by
   let H := (orbitGroup b : Set PhaseSpace)
   have closed : IsClosed H := (translationOrbit b).range.isClosed_topologicalClosure
   have sh : MapsTo phaseShift H H := fun _ hz => shift_mem_orbitGroup (zero_lt_one.trans hb).ne' hz 1
@@ -56,8 +57,18 @@ theorem zero_phase_sharp_of_haar_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<la
     intro μ hμ
     rw [physicalHaar_unique b μ (mem_ae_iff.mpr hμ.2) hμ.1.2]
     exact heightOne
-  apply sharp_graph_of_stationary_height hb hs h1 closed sh tr localH (V := 0) _ hi hI
-  exact (orbitGroup b).zero_mem
+  exact ⟨prescribed_phase_graph_dimension hb hs h1 closed sh tr localH hV hi,
+    fun hI => (sharp_graph_of_stationary_height hb hs h1 closed sh tr localH hV hi hI).2⟩
+
+/-- Sharp graph dimension and exact dimensionality at zero follow from a
+height bound for physical Haar alone, for every real base b>1. -/
+theorem zero_phase_sharp_of_haar_height {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
+    (heightOne : HeightOneForLaw b lam (physicalHaar b)) {I : Set ℝ}
+    (hi : (interior I).Nonempty) (hI : Bornology.IsBounded I) :
+    let d := 2+Real.log lam/Real.log b
+    dimH (graph b lam 0 I)=ENNReal.ofReal d ∧ ExactDimensional (graphMeasure b lam 0 I) d := by
+  have H := physical_phase_sharp_of_haar_height hb hs h1 heightOne (V := 0) (by exact (orbitGroup b).zero_mem) hi
+  exact ⟨H.1,H.2 hI⟩
 
 /-- The outstanding input for the unshifted golden-ratio example. -/
 theorem golden_sharp_of_haar_height (H : HeightOneForLaw goldenRatio (goldenRatio^(-(3/4:ℝ)))

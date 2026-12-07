@@ -214,3 +214,9 @@ run_cmd do
 #print axioms Takagi.stationary_height_one_of_affine_perturbations
 #print axioms Takagi.full_torus_stationary_height_one
 #print axioms Takagi.transcendental_graph_of_wu_and_decomposition
+
+#print axioms Takagi.golden_marked_projection_upper
+#print axioms Takagi.golden_height_one_of_wu_and_decomposition
+#print axioms Takagi.golden_five_fourths_of_wu_and_decomposition
+#print axioms Takagi.golden_graph_dimension
+#print axioms Takagi.golden_physical_phase_sharp

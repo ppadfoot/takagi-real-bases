@@ -50,3 +50,4 @@ import Takagi.MarkedFlip
 import Takagi.ExponentialHeightOne
 import Takagi.ErgodicMarkLift
 import Takagi.PlanarStationaryHeight
+import Takagi.GoldenHeightOne

@@ -9,9 +9,8 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
-set_option maxHeartbeats 850000 in
-/-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/
-theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+/-- Scalar and projected bounds at the given common exponent and slope field. -/
+def GoldenEventBounds (lam t : ℝ) (A : PhaseSpace × ℝ → ℝ) : Prop :=
     let b := goldenRatio
     let η := physicalHaar b
     let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
@@ -21,9 +20,6 @@ theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam)
     let X (p : ShiftedPlanarSource) := timeInput 0 p.1
     let o (p : ShiftedPlanarSource) := planarGridOrigin p.2
     let u (p : ShiftedPlanarSource) := planarSample b lam p.1
-    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧ Measurable A ∧
-      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
-        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
       ∀ (w : ℝ), |w|≤1 → ∀ (E : Set ShiftedPlanarSource), MeasurableSet E → ∀ (nonzero : P E≠0),
       ∀ m : ℕ, (∀ᵐ p ∂P.restrict E, |A (V p+translationOrbit b (X p),w)|≤m) →
       let Q := ProbabilityTheory.cond P E
@@ -45,14 +41,28 @@ theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam)
           let pair n k := (letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure nonzero; conditionalWindowPair Q (data n k) (v k))
           ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
             (∑ i ∈ Finset.range (n*n), ∫ p, projectedInformation l q (pair n (n+i) p).1 * depthCost l ∂Q)/(n:ℝ)^2
-              ≤ (l+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε) := by
+              ≤ (l+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε)
+
+set_option maxHeartbeats 850000 in
+/-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/
+theorem golden_external_event_projection_with_rate {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let η := physicalHaar b
+    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧
+      (∀ᵐ z ∂intervalSourceLaw (η : Measure PhaseSpace), Tendsto (fun r : ℝ =>
+        Real.log ((parentHeightKernel one_lt_gold hs h1 (parentObservation b 0 z)).real (ball (sampledHeight b lam z) r))/Real.log r)
+          (𝓝[>] 0) (𝓝 t)) ∧ Measurable A ∧
+      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
+      GoldenEventBounds lam t A := by
   classical
-  intro b η P₀ P s V X o u
+  intro b η
   have stat := physicalHaar_stationary one_lt_gold
-  obtain ⟨t,t0,t1,lower,reference⟩ := stationary_external_event_height one_lt_gold hs h1 η stat (physicalHaar_ergodic one_lt_gold)
+  obtain ⟨t,t0,t1,lower,parent,reference⟩  := stationary_external_event_height_with_rate one_lt_gold hs h1 η stat (physicalHaar_ergodic one_lt_gold)
   obtain ⟨A,mA,der,support⟩ := golden_sampled_external_derivative hs h1
-  refine ⟨t,A,t0,t1,lower,mA,support,?_⟩
-  intro w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
+  refine ⟨t,A,t0,t1,lower,parent,mA,support,?_⟩
+  unfold GoldenEventBounds
+  intro b' η' P₀ P s V X o u w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
   letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure ep
   have phys : T ∈ orbitGroup b := by
     have bridge (j : ℤ) : (((w:ℂ)*(goldenConj:ℂ)^j).re)=goldenConj^j*w := by
@@ -84,7 +94,7 @@ theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam)
   have my : Measurable Y := my0
   have dx (p : ShiftedPlanarSource) : u p 0=X p := by simp [u,X,planarSample,planarCoordinates]
   have dy (p : ShiftedPlanarSource) : u p 1=torusHeight b lam (V p) (X p) := by
-    simp [u,X,V,s,planarSample,planarCoordinates,sampledHeight,Function.comp_def,parentObservation]
+    simp [b,b',u,X,V,s,planarSample,planarCoordinates,sampledHeight,Function.comp_def,parentObservation]
   have equal : (fun p => u p 1+F (S p,u p 0))=Y := funext fun p => by
     rw [dx,dy]; dsimp only [F,Y,S,V]; ring
   obtain ⟨R,κ,markov,r0,bound,joint,rate⟩ := reference T phys label ml
@@ -125,6 +135,18 @@ theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam)
     dsimp only at H
     simp only [point] at H
     exact H jointQ (ac.ae_le rate) ε ep'
+
+set_option maxHeartbeats 850000 in
+/-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/
+theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let η := physicalHaar b
+    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧ Measurable A ∧
+      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
+      GoldenEventBounds lam t A := by
+  obtain ⟨t,A,h0,ht,lo,_,mA,supp,est⟩ := golden_external_event_projection_with_rate hs h1
+  exact ⟨t,A,h0,ht,lo,mA,supp,est⟩
 
 set_option maxHeartbeats 850000 in
 theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
