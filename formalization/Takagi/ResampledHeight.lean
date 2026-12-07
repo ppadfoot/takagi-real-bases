@@ -8,7 +8,7 @@ namespace Takagi
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-private theorem tent_increment_on_piece (x y : ℝ) (same : ⌊2*y⌋=⌊2*x⌋) :
+theorem tent_increment_on_piece (x y : ℝ) (same : ⌊2*y⌋=⌊2*x⌋) :
     tent y-tent x=tentSlope x*(y-x) := by
   obtain ⟨m,hm | hm⟩ := Int.even_or_odd' ⌊2*x⌋
   all_goals

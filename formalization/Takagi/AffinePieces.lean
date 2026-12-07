@@ -8,7 +8,7 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
-private theorem first_measurable_witness {X : Type*} [MeasurableSpace X] (B : ℕ → Set X) (mB : ∀ i, MeasurableSet (B i)) :
+theorem first_measurable_witness {X : Type*} [MeasurableSpace X] (B : ℕ → Set X) (mB : ∀ i, MeasurableSet (B i)) :
     ∃ i : X → ℕ, Measurable i ∧ ∀ x, (∃ j, x ∈ B j) → x ∈ B (i x) := by
   classical
   let i x := if h : ∃ j, x ∈ B j then Nat.find h else 0

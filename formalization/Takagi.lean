@@ -14,6 +14,7 @@ import Takagi.ZeroAmplitude
 import Takagi.GoodScales
 import Takagi.TransferWindows
 import Takagi.ConjugatePhase
+import Takagi.ConjugateWindowComparison
 import Takagi.RealChildren
 import Takagi.DirectionDecay
 import Takagi.ComplexChildren
@@ -41,6 +42,7 @@ import Takagi.PlanarCP
 import Takagi.VerticalProjection
 import Takagi.MixedProjections
 import Takagi.MarkedVariableTest
+import Takagi.ProjectionDirectionSupport
 import Takagi.PieceProjection
 import Takagi.PieceWindowLimit
 import Takagi.MarkedFlip

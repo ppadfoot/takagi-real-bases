@@ -59,7 +59,7 @@ theorem exp_four_marked_slopes :
   have hs : (Real.exp 4)⁻¹ < Real.exp (-2) := by rw [←Real.exp_neg]; exact Real.exp_lt_exp.mpr (by norm_num)
   exact flip_marked_slopes hb hs (fun U => (exp_four_atomless_directions.2.2 U).2.2)
 
-private theorem torus_recenter {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (V : PhaseSpace) (x h : ℝ) :
+theorem torus_recenter {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (V : PhaseSpace) (x h : ℝ) :
     torusHeight b lam (V+translationOrbit b x) h = torusHeight b lam V (x+h) - torusHeight b lam V x := by
   let U j := phaseLift (V j)
   have e : (fun j => (U j : PhaseCircle))=V := funext fun j => (phaseLift_spec _).2

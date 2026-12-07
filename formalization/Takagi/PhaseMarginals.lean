@@ -53,31 +53,29 @@ theorem measurePreserving_phaseLift : MeasurePreserving phaseLift volume (volume
     exact congrArg Subtype.val (e.apply_symm_apply ⟨x,hx⟩)
   rw [Measure.map_congr same,Measure.map_id,zero_add]
 
-/-- At almost every phase, all the past tent phases stay in their
-original affine pieces throughout one neighbourhood of the origin.
-No independence between coordinates is required. -/
-theorem stationary_past_avoids_knots {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
-    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ) :
+/-- A common clearance for a sequence of circle coordinates with uniform
+marginals. Geometrically shrinking speeds may be attached to either past
+or future indices; independence is not needed. -/
+theorem stationary_scaled_avoids_knots {b q : ℝ} (hb : b ≠ 0) (hq : 0 ≤ q) (h1 : q < 1)
+    (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ)
+    (index : ℕ → ℤ) (speedAt : ℕ → ℝ) (bound : ∀ n : ℕ, |speedAt n| ≤ q^n) :
     ∀ᵐ V ∂(μ : Measure PhaseSpace), ∃ d : ℝ, 0<d ∧ ∀ t, |t|<d → ∀ n : ℕ,
-      ⌊2*(phaseLift (V (Int.negSucc n))+b^(Int.negSucc n)*t)⌋ =
-        ⌊2*phaseLift (V (Int.negSucc n))⌋ := by
-  have b0 := zero_lt_one.trans hb
-  let u (n : ℕ) (_ : Fin 3) (V : PhaseSpace) := phaseLift (V (Int.negSucc n))
+      ⌊2*(phaseLift (V (index n))+speedAt n*t)⌋ = ⌊2*phaseLift (V (index n))⌋ := by
+  let u (n : ℕ) (_ : Fin 3) (V : PhaseSpace) := phaseLift (V (index n))
   let a (_ : ℕ) (j : Fin 3) := (j.val:ℝ)/2
-  let v (n : ℕ) (_ : Fin 3) (_ : PhaseSpace) := b^(Int.negSucc n)
-  have pres (n : ℕ) := measurePreserving_phaseLift.comp (stationary_phase_coordinate_uniform b0.ne' μ inv (Int.negSucc n))
-  have small := inv_lt_one_of_one_lt₀ hb
-  have speed (n : ℕ) (j : Fin 3) (V : PhaseSpace) : |v n j V|≤1*(b⁻¹)^n := by
-    simp only [v,zpow_negSucc,←inv_pow,abs_of_pos (pow_pos (inv_pos.mpr b0) _),one_mul]
-    exact pow_le_pow_of_le_one (inv_nonneg.mpr b0.le) small.le (by omega)
+  let v (n : ℕ) (_ : Fin 3) (_ : PhaseSpace) := speedAt n
+  have pres (n : ℕ) := measurePreserving_phaseLift.comp (stationary_phase_coordinate_uniform hb μ inv (index n))
+  have speed (n : ℕ) (j : Fin 3) (V : PhaseSpace) : |v n j V|≤1*q^n := by
+    simpa [v] using bound n
   have data := past_affine_cuts_stable (μ : Measure PhaseSpace) u a (fun n _ => (pres n).measurable)
-    (fun n _ => (pres n).map_eq.le.trans Measure.restrict_le_self) (inv_nonneg.mpr b0.le) small zero_lt_one v speed
+    (fun n _ => (pres n).map_eq.le.trans Measure.restrict_le_self) hq h1 zero_lt_one v speed
   filter_upwards [data] with V g
   obtain ⟨d,pos,H⟩ := g
   refine ⟨d,pos,?_⟩
   intro t ht n
-  let z := phaseLift (V (Int.negSucc n))
-  let w := z+b^(Int.negSucc n)*t
+  let z := phaseLift (V (index n))
+  let w := z+speedAt n*t
   have h (j : Fin 3) : (w<a n j ↔ z<a n j) ∧ w≠a n j := H t ht n j
   have zbd : z∈Ioc (0:ℝ) 1 := (phaseLift_spec _).1
   have nz : z≠1 := by
@@ -96,5 +94,19 @@ theorem stationary_past_avoids_knots {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasu
   by_cases Z : z<1/2
   · rw [F0 _ low (c1.2 Z),F0 _ zbd.1.le Z]
   · rw [F1 _ (le_of_not_gt (fun e => Z (c1.1 e))) high,F1 _ (le_of_not_gt Z) (lt_of_le_of_ne zbd.2 nz)]
+
+/-- At almost every phase, all the past tent phases stay in their
+original affine pieces throughout one neighbourhood of the origin.
+No independence between coordinates is required. -/
+theorem stationary_past_avoids_knots {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ) :
+    ∀ᵐ V ∂(μ : Measure PhaseSpace), ∃ d : ℝ, 0<d ∧ ∀ t, |t|<d → ∀ n : ℕ,
+      ⌊2*(phaseLift (V (Int.negSucc n))+b^(Int.negSucc n)*t)⌋ =
+        ⌊2*phaseLift (V (Int.negSucc n))⌋ := by
+  have b0 := zero_lt_one.trans hb
+  apply stationary_scaled_avoids_knots b0.ne' (inv_nonneg.mpr b0.le) (inv_lt_one_of_one_lt₀ hb) μ inv
+  intro n
+  simp only [zpow_negSucc,←inv_pow,abs_of_pos (pow_pos (inv_pos.mpr b0) _)]
+  exact pow_le_pow_of_le_one (inv_nonneg.mpr b0.le) (inv_lt_one_of_one_lt₀ hb).le (by omega)
 
 end Takagi
