@@ -49,4 +49,22 @@ The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for
 
 ## How to cite this preprint
 
-Timofei Iuzhakov (2026). *Hausdorff dimension of Takagi graphs for real bases*. Preprint v1.0.0. Use the BibTeX key `iuzhakov2026takagi`. [Versioned preprint](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0) · [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases* (preprint, version 1.0.0). GitHub.
+
+[Download BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff) · [GitHub release v1.0.0](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0)
+
+For LaTeX, paste this entry into your `.bib` file and use `\cite{iuzhakov2026takagi}` in the text.
+
+```bibtex
+@unpublished{iuzhakov2026takagi,
+  author   = {Iuzhakov, Timofei},
+  title    = {Hausdorff dimension of {Takagi} graphs for real bases},
+  year     = {2026},
+  month    = dec,
+  date     = {2026-12-06},
+  note     = {Preprint, version 1.0.0},
+  url      = {https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0},
+  keywords = {Takagi function, Hausdorff dimension, non-integer bases,
+              prescribed phases, exact-dimensional measures, polygonal profiles}
+}
+```
