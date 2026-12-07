@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Group.Convolution
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-! Lemma B.2 of the preprint (moments of the slope law), uniform scalar case.
-Small balls for sums of independent copies of a law organized by a ternary tree
+Small balls for sums of independent copies of a law organized by a tree
 whose nodes have comparable diameter and spread at every level. The estimates use
 characteristic functions and Gaussian smoothing; conditioning on the tree levels
 is expressed through finite averages of convolutions. Only Mathlib is used. -/
@@ -610,45 +610,46 @@ theorem conv_ball_split (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProba
 
 /-! ### Spread trees -/
 
-/-- A ternary tree of laws: each node is the equal-weight average of its three
+/-- A tree of laws with `K` branches: each node is the equal-weight average of its
 children, has diameter `D r^k` and spread `a r^k` at level `k`. -/
-structure SpreadTree (D a p0 r : ℝ) where
-  node : (k : ℕ) → (Fin k → Fin 3) → Measure ℝ
+structure SpreadTree (K : ℕ) (D a p0 r : ℝ) where
+  K_pos : 0 < K
+  node : (k : ℕ) → (Fin k → Fin K) → Measure ℝ
   prob : ∀ k f, IsProbabilityMeasure (node k f)
   center : ∀ k f, ∃ m, ∀ᵐ x ∂node k f, |x - m| ≤ D * r ^ k
   spread : ∀ k f, Spread (node k f) (a * r ^ k) p0
-  branch : ∀ k f, node k f = (3:ℝ≥0∞)⁻¹ • ∑ j : Fin 3, node (k+1) (Fin.snoc f j)
+  branch : ∀ k f, node k f = (K:ℝ≥0∞)⁻¹ • ∑ j : Fin K, node (k+1) (Fin.snoc f j)
 
 namespace SpreadTree
-variable {D a p0 r : ℝ} (T : SpreadTree D a p0 r)
+variable {K : ℕ} {D a p0 r : ℝ} (T : SpreadTree K D a p0 r)
 
 /-- The law at the root. -/
 def root : Measure ℝ := T.node 0 Fin.elim0
 
-instance (k : ℕ) (f : Fin k → Fin 3) : IsProbabilityMeasure (T.node k f) := T.prob k f
+instance (k : ℕ) (f : Fin k → Fin K) : IsProbabilityMeasure (T.node k f) := T.prob k f
 
 theorem root_eq_level (k : ℕ) :
-    T.root = ((3:ℝ≥0∞) ^ k)⁻¹ • ∑ f : Fin k → Fin 3, T.node k f := by
+    T.root = ((K:ℝ≥0∞) ^ k)⁻¹ • ∑ f : Fin k → Fin K, T.node k f := by
   induction k with
   | zero =>
     simp only [pow_zero, inv_one, one_smul]
     rw [Fintype.sum_unique]; rfl
   | succ k ih =>
     rw [ih]
-    have : ∑ f : Fin k → Fin 3, T.node k f =
-        (3:ℝ≥0∞)⁻¹ • ∑ g : Fin (k+1) → Fin 3, T.node (k+1) g := by
+    have : ∑ f : Fin k → Fin K, T.node k f =
+        (K:ℝ≥0∞)⁻¹ • ∑ g : Fin (k+1) → Fin K, T.node (k+1) g := by
       simp_rw [T.branch k]
       rw [← Finset.smul_sum]
       congr 1
-      rw [← (Fin.snocEquiv (fun _ : Fin (k+1) => Fin 3)).sum_comp, Fintype.sum_prod_type_right]
+      rw [← (Fin.snocEquiv (fun _ : Fin (k+1) => Fin K)).sum_comp, Fintype.sum_prod_type_right]
       rfl
     rw [this, smul_smul, pow_succ, ENNReal.mul_inv (by simp) (by simp)]
 
 /-- Convolution of the laws at a tuple of nodes. -/
-def tupleConv {n k : ℕ} (P : Fin n → (Fin k → Fin 3)) : Measure ℝ :=
+def tupleConv {n k : ℕ} (P : Fin n → (Fin k → Fin K)) : Measure ℝ :=
   listConv (List.ofFn fun i => T.node k (P i))
 
-theorem tupleConv_allProb {n k : ℕ} (P : Fin n → (Fin k → Fin 3)) :
+theorem tupleConv_allProb {n k : ℕ} (P : Fin n → (Fin k → Fin K)) :
     AllProb (List.ofFn fun i => T.node k (P i)) := by
   intro μ hμ
   obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hμ
@@ -665,11 +666,11 @@ theorem conv_apply_eq_lintegral (μ ν : Measure ℝ) [SFinite ν] {S : Set ℝ}
 at any level. -/
 theorem replicate_eq_tuples (k : ℕ) : ∀ n : ℕ, ∀ S : Set ℝ, MeasurableSet S →
     listConv (List.replicate n T.root) S =
-      ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P S
+      ((K:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K), T.tupleConv P S
   | 0, S, hS => by
     simp [tupleConv, listConv]
   | n+1, S, hS => by
-    have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+    have hP : ∀ P : Fin n → (Fin k → Fin K), IsProbabilityMeasure (T.tupleConv P) :=
       fun P => listConv_prob _ (T.tupleConv_allProb P)
     haveI : IsProbabilityMeasure (listConv (List.replicate n T.root)) := by
       apply listConv_prob
@@ -679,15 +680,15 @@ theorem replicate_eq_tuples (k : ℕ) : ∀ n : ℕ, ∀ S : Set ℝ, Measurable
     simp only [List.replicate_succ, listConv]
     rw [conv_apply_eq_lintegral _ _ hS]
     have inner : ∀ x : ℝ, listConv (List.replicate n T.root) ((x + ·) ⁻¹' S) =
-        ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P ((x + ·) ⁻¹' S) :=
+        ((K:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K), T.tupleConv P ((x + ·) ⁻¹' S) :=
       fun x => replicate_eq_tuples k n _ (measurable_const_add x hS)
     simp_rw [inner]
     rw [T.root_eq_level k, lintegral_smul_measure, lintegral_finset_sum_measure]
-    have meas : ∀ P : Fin n → (Fin k → Fin 3), Measurable fun x : ℝ => T.tupleConv P ((x + ·) ⁻¹' S) :=
+    have meas : ∀ P : Fin n → (Fin k → Fin K), Measurable fun x : ℝ => T.tupleConv P ((x + ·) ⁻¹' S) :=
       fun P => measurable_measure_prodMk_left (s := {w : ℝ × ℝ | w.1 + w.2 ∈ S}) (measurable_add hS)
-    have each : ∀ f : Fin k → Fin 3, ∫⁻ x, ((3:ℝ≥0∞) ^ (k * n))⁻¹ *
-        ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P ((x + ·) ⁻¹' S) ∂T.node k f =
-        ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+    have each : ∀ f : Fin k → Fin K, ∫⁻ x, ((K:ℝ≥0∞) ^ (k * n))⁻¹ *
+        ∑ P : Fin n → (Fin k → Fin K), T.tupleConv P ((x + ·) ⁻¹' S) ∂T.node k f =
+        ((K:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
           T.tupleConv (Fin.cons f P) S := by
       intro f
       rw [lintegral_const_mul _ (Finset.measurable_sum _ fun P _ => meas P),
@@ -700,16 +701,16 @@ theorem replicate_eq_tuples (k : ℕ) : ∀ n : ℕ, ∀ S : Set ℝ, Measurable
     rw [← Finset.mul_sum, smul_eq_mul, ← mul_assoc, ← ENNReal.mul_inv (by simp) (by simp), ← pow_add,
       show k + k * n = k * (n + 1) by ring]
     congr 1
-    rw [← (Fin.consEquiv (fun _ : Fin (n+1) => Fin k → Fin 3)).sum_comp, Fintype.sum_prod_type]
+    rw [← (Fin.consEquiv (fun _ : Fin (n+1) => Fin k → Fin K)).sum_comp, Fintype.sum_prod_type]
     rfl
 
 
-theorem node_spec (k : ℕ) (f : Fin k → Fin 3) : Node (T.node k f) (D * r ^ k) (a * r ^ k) p0 :=
+theorem node_spec (k : ℕ) (f : Fin k → Fin K) : Node (T.node k f) (D * r ^ k) (a * r ^ k) p0 :=
   ⟨T.prob k f, T.center k f, T.spread k f⟩
 
 /-- Small balls of a tuple convolution, with decay away from its mean. -/
 theorem tuple_ball_bound (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr : 0 < r) {h k : ℕ}
-    (hh : 0 < h) (P : Fin (h + h) → (Fin k → Fin 3)) {b : ℝ} (hb : 0 < b) (z : ℝ) :
+    (hh : 0 < h) (P : Fin (h + h) → (Fin k → Fin K)) {b : ℝ} (hb : 0 < b) (z : ℝ) :
     haveI := listConv_prob _ (T.tupleConv_allProb P)
     (T.tupleConv P).real (ball z b) ≤
         Real.exp (1/2) * (b * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
@@ -819,9 +820,9 @@ theorem replicate_prob (n : ℕ) : IsProbabilityMeasure (listConv (List.replicat
 
 theorem replicate_real (k n : ℕ) (S : Set ℝ) (hS : MeasurableSet S) :
     (listConv (List.replicate n T.root)).real S =
-      ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), (T.tupleConv P).real S := by
+      ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K), (T.tupleConv P).real S := by
   haveI := T.replicate_prob n
-  have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+  have hP : ∀ P : Fin n → (Fin k → Fin K), IsProbabilityMeasure (T.tupleConv P) :=
     fun P => listConv_prob _ (T.tupleConv_allProb P)
   rw [measureReal_def, T.replicate_eq_tuples k n S hS, ENNReal.toReal_mul,
     ENNReal.toReal_sum (fun P _ => measure_ne_top _ _)]
@@ -857,7 +858,7 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
     simp only [R]; rw [mul_pow, Real.sq_sqrt npos.le, ← pow_mul, mul_comm k 2]
   have β0 : 0 ≤ β := by positivity
   have q0 : 0 ≤ q := measureReal_nonneg.trans (hq 0)
-  have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+  have hP : ∀ P : Fin n → (Fin k → Fin K), IsProbabilityMeasure (T.tupleConv P) :=
     fun P => listConv_prob _ (T.tupleConv_allProb P)
   -- covering
   have cov : ∀ c, W.real (ball c ((2 * D + 1) * R)) ≤ N * q := by
@@ -866,14 +867,14 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
     rwa [show 2 * ((2 * D + 1) * R) / R = 2 * (2 * D + 1) by field_simp; ring] at this
   -- per tuple facts
   have Dk : 0 ≤ D * r ^ k := by positivity
-  have facts : ∀ P : Fin n → (Fin k → Fin 3), (∃ C, ∀ᵐ x ∂T.tupleConv P, |x| ≤ C) ∧
+  have facts : ∀ P : Fin n → (Fin k → Fin K), (∃ C, ∀ᵐ x ∂T.tupleConv P, |x| ≤ C) ∧
       lawVar (T.tupleConv P) ≤ n * (D * r ^ k) ^ 2 := by
     intro P
     obtain ⟨_, hC, hV⟩ := listConv_facts Dk (List.ofFn fun i => T.node k (P i)) (fun ν hν => by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hν; exact ⟨T.prob k _, T.center k _⟩)
     refine ⟨hC, ?_⟩
     simpa [List.length_ofFn] using hV
-  have cheb : ∀ (P : Fin n → (Fin k → Fin 3)) (c : ℝ), |lawMean (T.tupleConv P) - c| < R →
+  have cheb : ∀ (P : Fin n → (Fin k → Fin K)) (c : ℝ), |lawMean (T.tupleConv P) - c| < R →
       3/4 ≤ (T.tupleConv P).real (ball c ((2 * D + 1) * R)) := by
     intro P c hc
     obtain ⟨⟨C, hC⟩, hV⟩ := facts P
@@ -898,12 +899,12 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
     rw [measureReal_compl mS, measureReal_univ_eq_one] at hc'
     linarith
   -- counting tuples whose mean is near a point
-  have count : ∀ c, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+  have count : ∀ c, ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
       (if |lawMean (T.tupleConv P) - c| < R then (1:ℝ) else 0) ≤ (4/3) * (N * q) := by
     intro c
-    calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+    calc ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
           (if |lawMean (T.tupleConv P) - c| < R then (1:ℝ) else 0)
-        ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+        ≤ ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
           (4/3) * (T.tupleConv P).real (ball c ((2 * D + 1) * R)) := by
           gcongr with P
           split_ifs with hc
@@ -914,7 +915,7 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
       _ ≤ (4/3) * (N * q) := by gcongr; exact cov c
   -- weights
   let Φ (y : ℝ) : ℝ := if |z - y| < 3 * R then 1 else 9 * D ^ 2 * R ^ 2 / |z - y| ^ 2
-  have tupleB : ∀ P : Fin n → (Fin k → Fin 3),
+  have tupleB : ∀ P : Fin n → (Fin k → Fin K),
       (T.tupleConv P).real (ball z b) ≤ β * Φ (lawMean (T.tupleConv P)) := by
     intro P
     have tb := T.tuple_ball_bound hD ha hp0 hr0 hh P bpos z
@@ -984,46 +985,47 @@ theorem propagate (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : 
       _ ≤ ∑' j, ψ j * I j y := (sumI y).le_tsum j0 (fun j _ => mul_nonneg (ψ0 j) (I02 j y).1)
   -- assemble
   rw [T.replicate_real k n _ measurableSet_ball]
-  have c3 : (0:ℝ) < ((3:ℝ) ^ (k * n))⁻¹ := by positivity
-  calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), (T.tupleConv P).real (ball z b)
-      ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+  have Kp : (0:ℝ) < K := by exact_mod_cast T.K_pos
+  have c3 : (0:ℝ) < ((K:ℝ) ^ (k * n))⁻¹ := by positivity
+  calc ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K), (T.tupleConv P).real (ball z b)
+      ≤ ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
           β * ∑' j, ψ j * I j (lawMean (T.tupleConv P)) := by
         gcongr with P
         exact (tupleB P).trans (mul_le_mul_of_nonneg_left (major _) β0)
-    _ = β * ∑' j, ψ j * (((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+    _ = β * ∑' j, ψ j * (((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
           I j (lawMean (T.tupleConv P))) := by
-        have ex : ∑ P : Fin n → (Fin k → Fin 3), ∑' j, ψ j * I j (lawMean (T.tupleConv P)) =
-            ∑' j, ∑ P : Fin n → (Fin k → Fin 3), ψ j * I j (lawMean (T.tupleConv P)) :=
+        have ex : ∑ P : Fin n → (Fin k → Fin K), ∑' j, ψ j * I j (lawMean (T.tupleConv P)) =
+            ∑' j, ∑ P : Fin n → (Fin k → Fin K), ψ j * I j (lawMean (T.tupleConv P)) :=
           (Summable.tsum_finsetSum (fun P _ => sumI _)).symm
-        calc ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+        calc ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
               β * ∑' j, ψ j * I j (lawMean (T.tupleConv P))
-            = β * (((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+            = β * (((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
                 ∑' j, ψ j * I j (lawMean (T.tupleConv P))) := by rw [← Finset.mul_sum]; ring
-          _ = β * (((3:ℝ) ^ (k * n))⁻¹ * ∑' j, ∑ P : Fin n → (Fin k → Fin 3),
+          _ = β * (((K:ℝ) ^ (k * n))⁻¹ * ∑' j, ∑ P : Fin n → (Fin k → Fin K),
                 ψ j * I j (lawMean (T.tupleConv P))) := by rw [ex]
-          _ = β * ∑' j, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          _ = β * ∑' j, ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
                 ψ j * I j (lawMean (T.tupleConv P)) := by rw [tsum_mul_left]
           _ = _ := by
             congr 1; apply tsum_congr; intro j; rw [← Finset.mul_sum]; ring
     _ ≤ β * ∑' j, ψ j * (2 * ((4/3) * (N * q))) := by
-        have bound : ∀ j, ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+        have bound : ∀ j, ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
             I j (lawMean (T.tupleConv P)) ≤ 2 * ((4/3) * (N * q)) := by
           intro j
-          have e : ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), I j (lawMean (T.tupleConv P)) =
-              ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          have e : ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K), I j (lawMean (T.tupleConv P)) =
+              ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
                 (if |lawMean (T.tupleConv P) - (z + j * R)| < R then (1:ℝ) else 0) +
-              ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+              ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
                 (if |lawMean (T.tupleConv P) - (z - j * R)| < R then (1:ℝ) else 0) := by
             rw [← mul_add, ← Finset.sum_add_distrib]
           rw [e]
           have h1 := count (z + j * R)
           have h2 := count (z - j * R)
           linarith
-        have nonneg : ∀ j, 0 ≤ ((3:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+        have nonneg : ∀ j, 0 ≤ ((K:ℝ) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin K),
             I j (lawMean (T.tupleConv P)) := fun j =>
           mul_nonneg c3.le (Finset.sum_nonneg fun P _ => (I02 j _).1)
         apply mul_le_mul_of_nonneg_left _ β0
-        exact tsum_le_tsum (fun j => mul_le_mul_of_nonneg_left (bound j) (ψ0 j))
+        exact Summable.tsum_le_tsum (fun j => mul_le_mul_of_nonneg_left (bound j) (ψ0 j))
           ((ψsum.mul_right (2 * ((4/3) * (N * q)))).of_nonneg_of_le
             (fun j => mul_nonneg (ψ0 j) (nonneg j)) (fun j => mul_le_mul_of_nonneg_left (bound j) (ψ0 j)))
           (ψsum.mul_right _)
