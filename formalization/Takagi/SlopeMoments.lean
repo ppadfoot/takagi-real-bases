@@ -370,4 +370,241 @@ theorem listConv_ball_le {D a p0 : ℝ} (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0)
         · refine (gaussianReal_tail_le vpos (by positivity)).trans (le_of_eq ?_)
           congr 2; simp only [NNReal.coe_mk]; field_simp; ring
 
+
+/-! ### Means and variances of convolutions -/
+
+/-- Mean of a law on the line. -/
+def lawMean (ν : Measure ℝ) : ℝ := ∫ x, x ∂ν
+
+/-- Second moment about the mean. -/
+def lawVar (ν : Measure ℝ) : ℝ := ∫ x, (x - lawMean ν) ^ 2 ∂ν
+
+theorem integrable_of_bdd {ν : Measure ℝ} [IsFiniteMeasure ν] {C : ℝ} (h : ∀ᵐ x ∂ν, |x| ≤ C)
+    {f : ℝ → ℝ} (hf : Continuous f) : Integrable f ν := by
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := -C) (b := C)).exists_bound_of_continuousOn hf.continuousOn
+  exact (integrable_const M).mono' hf.aestronglyMeasurable (h.mono fun x hx => hM x (abs_le.1 hx))
+
+theorem integrable_prod_of_bdd {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν] {C₁ C₂ : ℝ}
+    (h₁ : ∀ᵐ x ∂μ, |x| ≤ C₁) (h₂ : ∀ᵐ x ∂ν, |x| ≤ C₂) {F : ℝ × ℝ → ℝ} (hF : Continuous F) :
+    Integrable F (μ.prod ν) := by
+  obtain ⟨M, hM⟩ := ((isCompact_Icc (a := -C₁) (b := C₁)).prod
+    (isCompact_Icc (a := -C₂) (b := C₂))).exists_bound_of_continuousOn hF.continuousOn
+  refine (integrable_const M).mono' hF.aestronglyMeasurable ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae h₁, Measure.quasiMeasurePreserving_snd.ae h₂]
+    with w a b
+  exact hM w ⟨abs_le.1 a, abs_le.1 b⟩
+
+theorem conv_bdd {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν] {C₁ C₂ : ℝ}
+    (h₁ : ∀ᵐ x ∂μ, |x| ≤ C₁) (h₂ : ∀ᵐ x ∂ν, |x| ≤ C₂) : ∀ᵐ x ∂(μ.conv ν), |x| ≤ C₁ + C₂ := by
+  unfold Measure.conv
+  rw [ae_map_iff (by fun_prop) (measurableSet_le (by fun_prop) measurable_const)]
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae h₁, Measure.quasiMeasurePreserving_snd.ae h₂]
+    with w a b
+  exact (abs_add _ _).trans (add_le_add a b)
+
+theorem integral_conv_real {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν] {f : ℝ → ℝ}
+    (hf : Measurable f) :
+    ∫ x, f x ∂(μ.conv ν) = ∫ w, f (w.1 + w.2) ∂(μ.prod ν) := by
+  unfold Measure.conv
+  rw [integral_map (by fun_prop) hf.aestronglyMeasurable]
+
+theorem lawMean_conv {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {C₁ C₂ : ℝ}
+    (h₁ : ∀ᵐ x ∂μ, |x| ≤ C₁) (h₂ : ∀ᵐ x ∂ν, |x| ≤ C₂) :
+    lawMean (μ.conv ν) = lawMean μ + lawMean ν := by
+  unfold lawMean
+  rw [integral_conv_real (f := fun x => x) measurable_id]
+  have j1 := integrable_prod_of_bdd h₁ h₂ (F := fun w => w.1) continuous_fst
+  have j2 := integrable_prod_of_bdd h₁ h₂ (F := fun w => w.2) continuous_snd
+  rw [integral_add j1 j2, integral_prod _ j1, integral_prod _ j2]
+  simp
+
+theorem lawVar_conv {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {C₁ C₂ : ℝ}
+    (h₁ : ∀ᵐ x ∂μ, |x| ≤ C₁) (h₂ : ∀ᵐ x ∂ν, |x| ≤ C₂) :
+    lawVar (μ.conv ν) = lawVar μ + lawVar ν := by
+  unfold lawVar
+  rw [lawMean_conv h₁ h₂, integral_conv_real (f := fun x => (x - (lawMean μ + lawMean ν)) ^ 2)
+    (by fun_prop)]
+  set a := lawMean μ
+  set c := lawMean ν
+  have i1 : ∀ f : ℝ → ℝ, Continuous f → Integrable f μ := fun f hf => integrable_of_bdd h₁ hf
+  have e : ∀ w : ℝ × ℝ, (w.1 + w.2 - (a + c)) ^ 2 =
+      (w.1 - a) ^ 2 + (w.2 - c) ^ 2 + 2 * ((w.1 - a) * (w.2 - c)) := fun w => by ring
+  simp_rw [e]
+  have j1 := integrable_prod_of_bdd h₁ h₂ (F := fun w => (w.1 - a) ^ 2) (by fun_prop)
+  have j2 := integrable_prod_of_bdd h₁ h₂ (F := fun w => (w.2 - c) ^ 2) (by fun_prop)
+  have j12 := integrable_prod_of_bdd h₁ h₂ (F := fun w => (w.1 - a) ^ 2 + (w.2 - c) ^ 2) (by fun_prop)
+  have j3 := integrable_prod_of_bdd h₁ h₂ (F := fun w => 2 * ((w.1 - a) * (w.2 - c))) (by fun_prop)
+  have s1 := integral_add j12 j3
+  have s2 := integral_add j1 j2
+  simp only at s1 s2
+  rw [s1, s2, integral_const_mul, integral_prod _ j1, integral_prod _ j2,
+    integral_prod_mul (fun x => x - a) (fun x => x - c)]
+  have z : ∫ x, (x - a) ∂μ = 0 := by
+    have := integral_sub (i1 (fun x => x) continuous_id) (integrable_const a)
+    simp only at this
+    rw [this]; simp [a, lawMean]
+  simp [z]
+
+theorem lawVar_le {ν : Measure ℝ} [IsProbabilityMeasure ν] {m D : ℝ} (h : ∀ᵐ x ∂ν, |x - m| ≤ D) :
+    lawVar ν ≤ D ^ 2 := by
+  have hb : ∀ᵐ x ∂ν, |x| ≤ |m| + D := h.mono fun x hx => by
+    calc |x| = |(x - m) + m| := by ring_nf
+      _ ≤ |x - m| + |m| := abs_add _ _
+      _ ≤ |m| + D := by linarith
+  have i : ∀ f : ℝ → ℝ, Continuous f → Integrable f ν := fun f hf => integrable_of_bdd hb hf
+  unfold lawVar
+  set M := lawMean ν
+  have hM : ∫ x, x ∂ν = M := rfl
+  have e : ∫ x, (x - M) ^ 2 ∂ν = ∫ x, (x - m) ^ 2 ∂ν - (M - m) ^ 2 := by
+    have : ∀ x : ℝ, (x - M) ^ 2 = (x - m) ^ 2 - 2 * (M - m) * x + (M ^ 2 - m ^ 2) := fun x => by ring
+    simp_rw [this]
+    rw [integral_add (f := fun x => (x - m) ^ 2 - 2 * (M - m) * x) (g := fun _ => M ^ 2 - m ^ 2)
+        (i _ (by fun_prop)) (integrable_const _),
+      integral_sub (f := fun x => (x - m) ^ 2) (g := fun x => 2 * (M - m) * x)
+        (i _ (by fun_prop)) (i _ (by fun_prop)),
+      integral_const_mul, hM]
+    simp only [integral_const, measureReal_univ_eq_one, smul_eq_mul, one_mul]
+    ring
+  rw [e]
+  have : ∫ x, (x - m) ^ 2 ∂ν ≤ D ^ 2 := by
+    calc ∫ x, (x - m) ^ 2 ∂ν ≤ ∫ _x, D ^ 2 ∂ν :=
+          integral_mono_ae (i (fun x => (x - m) ^ 2) (by fun_prop)) (integrable_const _) (h.mono fun x hx => by
+            show (x - m) ^ 2 ≤ D ^ 2
+            rw [← sq_abs (x - m)]; exact pow_le_pow_left₀ (abs_nonneg _) hx 2)
+      _ = D ^ 2 := by simp
+  nlinarith [sq_nonneg (M - m)]
+
+/-- Chebyshev's inequality about the mean. -/
+theorem chebyshev_law {ν : Measure ℝ} [IsProbabilityMeasure ν] {C : ℝ} (hb : ∀ᵐ x ∂ν, |x| ≤ C)
+    {y : ℝ} (hy : 0 < y) : ν.real {x | y ≤ |x - lawMean ν|} ≤ lawVar ν / y ^ 2 := by
+  have i : ∀ f : ℝ → ℝ, Continuous f → Integrable f ν := fun f hf => integrable_of_bdd hb hf
+  have mS : MeasurableSet {x : ℝ | y ≤ |x - lawMean ν|} := measurableSet_le measurable_const (by fun_prop)
+  rw [le_div_iff₀ (by positivity)]
+  rw [show ν.real {x | y ≤ |x - lawMean ν|} * y ^ 2 =
+    ∫ x, {x : ℝ | y ≤ |x - lawMean ν|}.indicator (fun _ => y ^ 2) x ∂ν by
+      rw [integral_indicator_const _ mS, smul_eq_mul]]
+  unfold lawVar
+  apply integral_mono ((integrable_const _).indicator mS) (i _ (by fun_prop))
+  intro x
+  by_cases h : y ≤ |x - lawMean ν|
+  · rw [indicator_of_mem (show x ∈ {x : ℝ | y ≤ |x - lawMean ν|} from h)]
+    show y ^ 2 ≤ (x - lawMean ν) ^ 2
+    rw [← sq_abs (x - lawMean ν)]; exact pow_le_pow_left₀ hy.le h 2
+  · rw [indicator_of_not_mem (show x ∉ {x : ℝ | y ≤ |x - lawMean ν|} from h)]; positivity
+
+
+theorem listConv_facts {D : ℝ} (hD : 0 ≤ D) : ∀ l : List (Measure ℝ),
+    (∀ ν ∈ l, IsProbabilityMeasure ν ∧ ∃ m, ∀ᵐ x ∂ν, |x - m| ≤ D) →
+    ∃ hp : IsProbabilityMeasure (listConv l), (∃ C, ∀ᵐ x ∂(listConv l), |x| ≤ C) ∧
+      lawVar (listConv l) ≤ l.length * D ^ 2
+  | [], _ => by
+    refine ⟨by unfold listConv; infer_instance, ⟨0, ?_⟩, ?_⟩
+    · simp [listConv]
+    · simp [listConv, lawVar, lawMean]
+  | ν :: l, h => by
+    obtain ⟨hν, m, hm⟩ := h ν (List.mem_cons_self ..)
+    haveI := hν
+    obtain ⟨hp, ⟨C, hC⟩, hV⟩ := listConv_facts hD l (fun μ hμ => h μ (List.mem_cons_of_mem _ hμ))
+    haveI := hp
+    have hb : ∀ᵐ x ∂ν, |x| ≤ |m| + D := hm.mono fun x hx => by
+      calc |x| = |(x - m) + m| := by ring_nf
+        _ ≤ |x - m| + |m| := abs_add _ _
+        _ ≤ |m| + D := by linarith
+    refine ⟨by simp only [listConv]; infer_instance, ⟨|m| + D + C, ?_⟩, ?_⟩
+    · simp only [listConv]; exact conv_bdd hb hC
+    · simp only [listConv, List.length_cons]
+      rw [lawVar_conv hb hC]
+      have := lawVar_le hm
+      push_cast; nlinarith
+
+/-- Splitting a hit of a convolution between its two factors. -/
+theorem conv_ball_split (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {C₁ C₂ : ℝ} (h₁ : ∀ᵐ x ∂μ, |x| ≤ C₁) (h₂ : ∀ᵐ x ∂ν, |x| ≤ C₂) {β b : ℝ} (hβ : 0 ≤ β)
+    (hμ : ∀ z, μ.real (ball z b) ≤ β) (hν : ∀ z, ν.real (ball z b) ≤ β) (z : ℝ) :
+    (μ.conv ν).real (ball z b) ≤ β ∧
+    ∀ x : ℝ, 0 < x → 2 * x + b ≤ |z - (lawMean μ + lawMean ν)| →
+      (μ.conv ν).real (ball z b) ≤ β * ((lawVar μ + lawVar ν) / x ^ 2) := by
+  have mB : MeasurableSet {w : ℝ × ℝ | w.1 + w.2 ∈ ball z b} := measurableSet_ball.preimage (by fun_prop)
+  have hconv : (μ.conv ν) (ball z b) = (μ.prod ν) {w : ℝ × ℝ | w.1 + w.2 ∈ ball z b} := by
+    unfold Measure.conv; rw [Measure.map_apply (by fun_prop) measurableSet_ball]; rfl
+  have sec : ∀ a : ℝ, Prod.mk a ⁻¹' {w : ℝ × ℝ | w.1 + w.2 ∈ ball z b} = ball (z - a) b := by
+    intro a; ext c
+    simp only [mem_preimage, mem_setOf_eq, mem_ball, Real.dist_eq]
+    rw [show a + c - z = c - (z - a) by ring]
+  have hβν : ∀ a, ν (ball (z - a) b) ≤ ENNReal.ofReal β := fun a => by
+    rw [← ENNReal.ofReal_toReal (measure_ne_top ν _)]; exact ENNReal.ofReal_le_ofReal (hν _)
+  constructor
+  · rw [measureReal_def, hconv, Measure.prod_apply mB]
+    apply ENNReal.toReal_le_of_le_ofReal hβ
+    calc ∫⁻ a, ν (Prod.mk a ⁻¹' {w : ℝ × ℝ | w.1 + w.2 ∈ ball z b}) ∂μ
+        ≤ ∫⁻ _a, ENNReal.ofReal β ∂μ := lintegral_mono fun a => by rw [sec]; exact hβν a
+      _ = ENNReal.ofReal β := by simp
+  · intro x hx far
+    set Mμ := lawMean μ
+    set Mν := lawMean ν
+    set hit := {w : ℝ × ℝ | w.1 + w.2 ∈ ball z b}
+    set F1 := {a : ℝ | x ≤ |a - Mμ|}
+    set F2 := {c : ℝ | x ≤ |c - Mν|}
+    have mF1 : MeasurableSet F1 := measurableSet_le measurable_const (by fun_prop)
+    have mF2 : MeasurableSet F2 := measurableSet_le measurable_const (by fun_prop)
+    set A1 := (F1 ×ˢ univ) ∩ hit
+    set A2 := (univ ×ˢ F2) ∩ hit
+    have cover : hit ⊆ A1 ∪ A2 := by
+      intro w hw
+      by_contra hn
+      simp only [A1, A2, mem_union, mem_inter_iff, mem_prod, mem_univ, and_true, true_and, not_or,
+        not_and] at hn
+      have n1 : |w.1 - Mμ| < x := lt_of_not_le fun h => hn.1 h hw
+      have n2 : |w.2 - Mν| < x := lt_of_not_le fun h => hn.2 h hw
+      have hw' : |w.1 + w.2 - z| < b := by simpa [hit, mem_ball, Real.dist_eq] using hw
+      have : |z - (Mμ + Mν)| < 2 * x + b := by
+        calc |z - (Mμ + Mν)| = |(w.1 - Mμ) + (w.2 - Mν) - (w.1 + w.2 - z)| := by ring_nf
+          _ ≤ |(w.1 - Mμ) + (w.2 - Mν)| + |w.1 + w.2 - z| := abs_sub _ _
+          _ ≤ |w.1 - Mμ| + |w.2 - Mν| + |w.1 + w.2 - z| := by linarith [abs_add (w.1 - Mμ) (w.2 - Mν)]
+          _ < 2 * x + b := by linarith
+      linarith
+    have mA1 : MeasurableSet A1 := (mF1.prod MeasurableSet.univ).inter mB
+    have mA2 : MeasurableSet A2 := (MeasurableSet.univ.prod mF2).inter mB
+    have e1 : (μ.prod ν) A1 ≤ ENNReal.ofReal β * μ F1 := by
+      rw [Measure.prod_apply mA1, ← lintegral_indicator_const mF1]
+      apply lintegral_mono; intro a
+      by_cases ha : a ∈ F1
+      · rw [indicator_of_mem ha]
+        refine (measure_mono fun c hc => ?_).trans (hβν a)
+        have := hc.2
+        rw [← sec a]; exact this
+      · rw [indicator_of_not_mem ha]
+        apply le_of_eq; convert measure_empty (μ := ν)
+        ext c; simp [A1, ha]
+    have hβμ : ∀ c, μ (ball (z - c) b) ≤ ENNReal.ofReal β := fun c => by
+      rw [← ENNReal.ofReal_toReal (measure_ne_top μ _)]; exact ENNReal.ofReal_le_ofReal (hμ _)
+    have e2 : (μ.prod ν) A2 ≤ ENNReal.ofReal β * ν F2 := by
+      rw [Measure.prod_apply_symm mA2, ← lintegral_indicator_const mF2]
+      apply lintegral_mono; intro c
+      by_cases hc : c ∈ F2
+      · rw [indicator_of_mem hc]
+        refine (measure_mono fun a ha => ?_).trans (hβμ c)
+        have := ha.2
+        simp only [hit, mem_setOf_eq, mem_ball, Real.dist_eq] at this ⊢
+        rwa [show a - (z - c) = a + c - z by ring]
+      · rw [indicator_of_not_mem hc]
+        apply le_of_eq; convert measure_empty (μ := μ)
+        ext a; simp [A2, hc]
+    have c1 := chebyshev_law h₁ hx
+    have c2 := chebyshev_law h₂ hx
+    have r1 : (μ.prod ν).real A1 ≤ β * (lawVar μ / x ^ 2) := by
+      rw [measureReal_def]
+      refine (ENNReal.toReal_mono (by finiteness) e1).trans ?_
+      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hβ]
+      exact mul_le_mul_of_nonneg_left c1 hβ
+    have r2 : (μ.prod ν).real A2 ≤ β * (lawVar ν / x ^ 2) := by
+      rw [measureReal_def]
+      refine (ENNReal.toReal_mono (by finiteness) e2).trans ?_
+      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hβ]
+      exact mul_le_mul_of_nonneg_left c2 hβ
+    rw [measureReal_def, hconv, ← measureReal_def]
+    calc (μ.prod ν).real hit ≤ (μ.prod ν).real (A1 ∪ A2) := measureReal_mono cover (measure_ne_top _ _)
+      _ ≤ (μ.prod ν).real A1 + (μ.prod ν).real A2 := measureReal_union_le _ _
+      _ ≤ _ := by rw [add_div, mul_add]; linarith
+
 end Takagi
