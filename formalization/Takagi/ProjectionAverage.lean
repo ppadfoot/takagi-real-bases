@@ -20,7 +20,7 @@ private theorem sum_block_endpoints (J : ℕ → ℝ) (K m l : ℕ) :
   simp only [Nat.add_assoc,Nat.add_comm l] at eq ⊢
   linarith
 
-private theorem quadratic_endpoints (J : ℕ → ℝ) {v : ℝ} (rate : Tendsto (fun n : ℕ => J n/n) atTop (𝓝 v)) (l : ℕ) :
+theorem quadratic_endpoints (J : ℕ → ℝ) {v : ℝ} (rate : Tendsto (fun n : ℕ => J n/n) atTop (𝓝 v)) (l : ℕ) :
     Tendsto (fun n : ℕ => (∑ i ∈ Finset.range (n*n), (J (n+i+l)-J (n+i)))/(n:ℝ)^2) atTop (𝓝 (l*v)) := by
   have cast := tendsto_natCast_atTop_atTop (R := ℝ)
   have den := cast.atTop_mul_atTop₀ cast

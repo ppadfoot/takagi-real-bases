@@ -32,16 +32,16 @@ theorem conditional_atom_positive {Ω S : Type*} [MeasurableSpace Ω] [Measurabl
 /-- A reference law may depend on all the observed data. Predicting a
 fine cell by its reference-law weight in one of m candidate coarse cells
 costs at most m nats on average. -/
-theorem reference_output_cell_bound {Ω S X : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSpace X]
+theorem reference_output_cell_bound_on_covered_scores {Ω S X : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSpace X]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {y : Ω → X} {j h : X → ℤ}
     (ms : Measurable s) (my : Measurable y) (mj : Measurable j) (mh : Measurable h)
     (κ : Kernel S X) [IsMarkovKernel κ] {parent : ℤ → ℤ} (refines : ∀ x, parent (j x)=h x) {m : ℕ}
     (v : Fin m → S → ℤ) (mv : ∀ i, Measurable (v i))
-    (cover : ∀ᵐ x ∂μ, ∃ i, v i (s x)=h (y x))
     (positive : ∀ᵐ x ∂μ, κ (s x) (j ⁻¹' {j (y x)})≠0)
     (ij : Integrable (fun x => -Real.log ((κ (s x)).real (j ⁻¹' {j (y x)}))) μ)
     (ih : Integrable (fun x => -Real.log ((κ (s x)).real (h ⁻¹' {h (y x)}))) μ)
     {f : Ω → ℝ} (intf : Integrable f μ)
+    (cover : ∀ᵐ x ∂μ, f x ≤ 0 ∨ ∃ i, v i (s x)=h (y x))
     (score : ∀ᵐ x ∂μ, f x ≤ -Real.log ((condDistrib (j ∘ y) s μ (s x)).real {j (y x)})) :
     (∫ x, f x ∂μ) ≤ (∫ x, -Real.log ((κ (s x)).real (j ⁻¹' {j (y x)})) ∂μ)-
       (∫ x, -Real.log ((κ (s x)).real (h ⁻¹' {h (y x)})) ∂μ)+m := by
@@ -60,10 +60,16 @@ theorem reference_output_cell_bound {Ω S X : Type*} [MeasurableSpace Ω] [Measu
   let cost (g : X → ℤ) (x : Ω) := -Real.log ((κ (s x)).real (g ⁻¹' {g (y x)}))
   have d : ∀ᵐ x ∂μ, f x ≤ cost j x-cost h x+∑ i, R i x := by
     filter_upwards [score,cover,positive,conditional_atom_positive μ ms (mj.comp my)] with x fx hx hf hp
-    obtain ⟨i,hi⟩ := hx
     have sub : j ⁻¹' {j (y x)} ⊆ h ⁻¹' {h (y x)} := fun z e =>
       (refines z).symm.trans ((congrArg parent e).trans (refines (y x)))
     have hc := (pos_of_ne_zero hf).trans_le (measure_mono sub)
+    rcases hx with off | ⟨i,hi⟩
+    · have increment : 0 ≤ cost j x-cost h x := by
+        apply sub_nonneg.2; apply neg_le_neg; apply Real.log_le_log
+        · exact ENNReal.toReal_pos hf (measure_ne_top _ _)
+        · exact measureReal_mono sub
+      have total : 0 ≤ ∑ i, R i x := Finset.sum_nonneg (fun _ _ => ENNReal.toReal_nonneg)
+      linarith
     have weight : q i (s x) {j (y x)} = (κ (s x) (h ⁻¹' {h (y x)}))⁻¹*κ (s x) (j ⁻¹' {j (y x)}) := by
       change ((B (s x,v i (s x)) univ)⁻¹)*(B (s x,v i (s x)) {j (y x)})=_
       rw [hi]; change (((κ (s x)).restrict _).map j univ)⁻¹*(((κ (s x)).restrict _).map j {j (y x)})=_
@@ -90,6 +96,24 @@ theorem reference_output_cell_bound {Ω S X : Type*} [MeasurableSpace Ω] [Measu
   have ip : Integrable (fun x => cost j x-cost h x) μ := ij.sub ih
   rw [integral_add ip ir,integral_sub ij ih,integral_finset_sum _ (fun i _ => (rc i).1)] at bd
   exact bd.trans (add_le_add_left (by simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => (rc i).2)) _)
+
+/-- The expected fine-cell score given a covering list for every sampled
+coarse address is at most the reference entropy increment plus the list size. -/
+theorem reference_output_cell_bound {Ω S X : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSpace X]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {y : Ω → X} {j h : X → ℤ}
+    (ms : Measurable s) (my : Measurable y) (mj : Measurable j) (mh : Measurable h)
+    (κ : Kernel S X) [IsMarkovKernel κ] {parent : ℤ → ℤ} (refines : ∀ x, parent (j x)=h x) {m : ℕ}
+    (v : Fin m → S → ℤ) (mv : ∀ i, Measurable (v i))
+    (cover : ∀ᵐ x ∂μ, ∃ i, v i (s x)=h (y x))
+    (positive : ∀ᵐ x ∂μ, κ (s x) (j ⁻¹' {j (y x)})≠0)
+    (ij : Integrable (fun x => -Real.log ((κ (s x)).real (j ⁻¹' {j (y x)}))) μ)
+    (ih : Integrable (fun x => -Real.log ((κ (s x)).real (h ⁻¹' {h (y x)}))) μ)
+    {f : Ω → ℝ} (intf : Integrable f μ)
+    (score : ∀ᵐ x ∂μ, f x ≤ -Real.log ((condDistrib (j ∘ y) s μ (s x)).real {j (y x)})) :
+    (∫ x, f x ∂μ) ≤ (∫ x, -Real.log ((κ (s x)).real (j ⁻¹' {j (y x)})) ∂μ)-
+      (∫ x, -Real.log ((κ (s x)).real (h ⁻¹' {h (y x)})) ∂μ)+m := by
+  exact reference_output_cell_bound_on_covered_scores μ ms my mj mh κ refines v mv positive ij ih
+    intf (cover.mono (fun _ h => Or.inr h)) score
 
 /-- If the data give m candidates for the coarse output cell, the
 expected score of the realised fine cell given all the data costs at

@@ -14,7 +14,7 @@ import Takagi.ZeroAmplitude
 import Takagi.GoodScales
 import Takagi.TransferWindows
 import Takagi.ConjugatePhase
-import Takagi.ConjugateWindowComparison
+import Takagi.ExternalWindowEntropy
 import Takagi.RealChildren
 import Takagi.DirectionDecay
 import Takagi.ComplexChildren
