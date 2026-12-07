@@ -1,15 +1,17 @@
 import Takagi.ExternalEventHeight
+import Takagi.ExternalProjectedMean
 
-/-! The scalar output estimate on the actual Haar, input and shifted grid
-source used for the golden planar CP construction, localized to an
-arbitrary positive event on which the derivative is bounded. -/
+/-! Scalar and projected entropy on the golden Haar, input and shifted-grid source,
+localized to positive events of bounded derivative. The projected estimate uses a
+fixed direction approximating the derivative at the specified resolution. -/
 noncomputable section
 namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
 set_option maxHeartbeats 850000 in
-theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+/-- Scalar entropy and resampled projected entropy, on the same golden source conditioned on a positive event. -/
+theorem golden_external_event_projection {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
     let b := goldenRatio
     let η := physicalHaar b
     let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
@@ -22,7 +24,7 @@ theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1
     ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧ Measurable A ∧
       (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
         ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
-      ∀ (w : ℝ), |w|≤1 → ∀ (E : Set ShiftedPlanarSource), MeasurableSet E → P E≠0 →
+      ∀ (w : ℝ), |w|≤1 → ∀ (E : Set ShiftedPlanarSource), MeasurableSet E → ∀ (nonzero : P E≠0),
       ∀ m : ℕ, (∀ᵐ p ∂P.restrict E, |A (V p+translationOrbit b (X p),w)|≤m) →
       let Q := ProbabilityTheory.cond P E
       let T : PhaseSpace := fun j => ((goldenConj^j*w:ℝ):PhaseCircle)
@@ -34,16 +36,23 @@ theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1
         let data n k p := ((((s p,label p),o p),translatedCell (o p) (u p) k),pastRecord n p)
         let score n k l (L : ℝ) p := min L
           (-Real.log ((condDistrib (j (k+l)) (data n k) Q (data n k p)).real {j (k+l) p}))
-        ∀ (l : ℕ) (L ε : ℝ), 0≤L → 0<ε → ∀ᶠ n : ℕ in atTop,
+        (∀ (l : ℕ) (L ε : ℝ), 0≤L → 0<ε → ∀ᶠ n : ℕ in atTop,
           (∑ i ∈ Finset.range (n*n), ∫ p, score n (n+i) l L p ∂Q)/(n:ℝ)^2
-            ≤ l*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε := by
+            ≤ l*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε) ∧
+        (∀ (q : ℝ) (l : ℕ), (∀ᵐ p ∂P.restrict E,
+          |q-A (V p+translationOrbit b (X p),w)|≤((2:ℝ)^(l+3))⁻¹) →
+          let v k p := translatedCellPoint (o p) (u p) k
+          let pair n k := (letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure nonzero; conditionalWindowPair Q (data n k) (v k))
+          ∀ ε : ℝ, 0<ε → ∀ᶠ n : ℕ in atTop,
+            (∑ i ∈ Finset.range (n*n), ∫ p, projectedInformation l q (pair n (n+i) p).1 * depthCost l ∂Q)/(n:ℝ)^2
+              ≤ (l+3:ℕ)*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε) := by
   classical
   intro b η P₀ P s V X o u
   have stat := physicalHaar_stationary one_lt_gold
   obtain ⟨t,t0,t1,lower,reference⟩ := stationary_external_event_height one_lt_gold hs h1 η stat (physicalHaar_ergodic one_lt_gold)
   obtain ⟨A,mA,der,support⟩ := golden_sampled_external_derivative hs h1
   refine ⟨t,A,t0,t1,lower,mA,support,?_⟩
-  intro w hw E mE ep m size Q T Y label j W mW pastRecord mp data score l L ε hL epos
+  intro w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
   letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure ep
   have phys : T ∈ orbitGroup b := by
     have bridge (j : ℤ) : (((w:ℂ)*(goldenConj:ℂ)^j).re)=goldenConj^j*w := by
@@ -100,10 +109,56 @@ theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1
   have df : ∀ᵐ p ∂Q, ∃ a : ℝ, |a|≤m ∧ HasDerivAt (fun h => F (S p,h)) a (u p 0) := by
     filter_upwards [ac.ae_le sampled,qs] with p hp hm
     exact ⟨_,hm,hp⟩
-  have H := differentiable_external_window_entropy Q mS mu mo pastRecord mp mF m df κ r0 t1 bound
-  dsimp only at H
   have point (p : ShiftedPlanarSource) : u p 1+F (S p,u p 0)=Y p := congrFun equal p
-  simp only [point] at H
-  exact H jointQ (ac.ae_le rate) l L ε hL epos
+  constructor
+  · intro l L ε hL epos
+    have H := differentiable_external_window_entropy Q mS mu mo pastRecord mp mF m df κ r0 t1 bound
+    dsimp only at H
+    simp only [point] at H
+    exact H jointQ (ac.ae_le rate) l L ε hL epos
+  · intro q l close v pair ε ep'
+    have qc : ∀ᵐ p ∂Q, |q-A (V p+translationOrbit b (X p),w)|≤((2:ℝ)^(l+3))⁻¹ :=
+      Measure.AbsolutelyContinuous.ae_le (Measure.AbsolutelyContinuous.rfl.smul_left _) close
+    have dA : ∀ᵐ p ∂Q, HasDerivAt (fun h => F (S p,h)) (A (V p+translationOrbit b (X p),w)) (u p 0) :=
+      ac.ae_le sampled
+    have H := differentiable_external_projected_window Q mS mu mo pastRecord mp mF dA m qs κ r0 t1 bound q l qc
+    dsimp only at H
+    simp only [point] at H
+    exact H jointQ (ac.ae_le rate) ε ep'
+
+set_option maxHeartbeats 850000 in
+theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let η := physicalHaar b
+    let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 2)
+    let s (p : ShiftedPlanarSource) := parentObservation b 0 p.1
+    let V (p : ShiftedPlanarSource) := (s p).1.1
+    let X (p : ShiftedPlanarSource) := timeInput 0 p.1
+    let o (p : ShiftedPlanarSource) := planarGridOrigin p.2
+    let u (p : ShiftedPlanarSource) := planarSample b lam p.1
+    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧ Measurable A ∧
+      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
+      ∀ (w : ℝ), |w|≤1 → ∀ (E : Set ShiftedPlanarSource), MeasurableSet E → P E≠0 →
+      ∀ m : ℕ, (∀ᵐ p ∂P.restrict E, |A (V p+translationOrbit b (X p),w)|≤m) →
+      let Q := ProbabilityTheory.cond P E
+      let T : PhaseSpace := fun j => ((goldenConj^j*w:ℝ):PhaseCircle)
+      let Y p := torusHeight b lam (V p+T) (X p)
+      let label := E.indicator (fun _ => (1:ℕ))
+      let j k p := scalarAddress k (Y p)
+      ∀ {W : Type*} [MeasurableSpace W] (pastRecord : ℕ → ShiftedPlanarSource → W),
+        (∀ n, Measurable (pastRecord n)) →
+        let data n k p := ((((s p,label p),o p),translatedCell (o p) (u p) k),pastRecord n p)
+        let score n k l (L : ℝ) p := min L
+          (-Real.log ((condDistrib (j (k+l)) (data n k) Q (data n k p)).real {j (k+l) p}))
+        ∀ (l : ℕ) (L ε : ℝ), 0≤L → 0<ε → ∀ᶠ n : ℕ in atTop,
+          (∑ i ∈ Finset.range (n*n), ∫ p, score n (n+i) l L p ∂Q)/(n:ℝ)^2
+            ≤ l*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε := by
+  intro b η P₀ P s V X o u
+  obtain ⟨t,A,ht,h1t,hL,mA,supp,est⟩ := golden_external_event_projection hs h1
+  refine ⟨t,A,ht,h1t,hL,mA,supp,?_⟩
+  intro w hw E mE ep m size Q T Y label j W mW pastRecord mp data score
+  exact (est w hw E mE ep m size pastRecord mp).1
 
 end Takagi
