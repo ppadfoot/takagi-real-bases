@@ -232,3 +232,19 @@ run_cmd do
 #print axioms Takagi.golden_prescribed_phase_sharp_of_wu
 #print axioms Takagi.golden_five_fourths_every_phase_of_wu
 #print axioms Takagi.exp_four_all_phases_of_wu
+
+-- Without external projection theorems (slice gain and Fourier moments, App. B)
+#print axioms Takagi.slice_projection_gain
+#print axioms Takagi.height_one_of_slice_projection
+#print axioms Takagi.transcendental_graph
+#print axioms Takagi.exp_four_graph
+#print axioms Takagi.height_one_of_supported_perturbations
+#print axioms Takagi.realConj_graph
+#print axioms Takagi.golden_graph
+#print axioms Takagi.golden_five_fourths_graph
+#print axioms Takagi.nonunit_graph
+#print axioms Takagi.rational_graph
+#print axioms Takagi.integer_graph
+#print axioms Takagi.complexConj_ergodic_height_one
+#print axioms Takagi.ergodic_height_one_of_unitSlow
+#print axioms Takagi.theoremA_of_unitSlow
