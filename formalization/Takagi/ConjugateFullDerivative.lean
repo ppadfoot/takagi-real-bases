@@ -9,7 +9,7 @@ namespace Takagi
 open Set Filter MeasureTheory Metric
 open scoped ENNReal Topology
 
-private theorem series_difference_derivative {b lam k d a : ℝ} (lp : 0 ≤ lam)
+theorem series_difference_derivative {b lam k d a : ℝ} (lp : 0 ≤ lam)
     (h1 : lam < 1) (kp : 0 < k) (hd : 0 < d) (ap : 0 ≤ a) (fast : a*k<1)
     (U W : ℕ → ℝ) (N : ℕ)
     (amp : ∀ h j, |term b lam W j h-term b lam U j h| ≤ a^j)

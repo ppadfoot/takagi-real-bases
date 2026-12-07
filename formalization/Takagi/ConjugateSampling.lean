@@ -63,11 +63,11 @@ private theorem same_slope_at_cutoffs (b lam c : ℝ) (V : PhaseSpace) (w : ℝ)
   unfold realConjugateSlope
   exact congrArg (_+·) ((eq N a).trans (eq M d).symm)
 
-private theorem measurable_tent_slope : Measurable tentSlope :=
+theorem measurable_tent_slope : Measurable tentSlope :=
   (measurable_of_countable (f := fun k : ℤ => (-1:ℝ)^k)).comp
     (Int.measurable_floor.comp (measurable_const.mul measurable_id))
 
-private theorem measurable_past_slope_param (c : ℝ) {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
+theorem measurable_past_slope_param (c : ℝ) {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
     Measurable (fun p : (ℕ → ℝ) × ℝ => realPastSlope c q p.1 p.2) := by
   let g (i : ℕ) (p : (ℕ → ℝ) × ℝ) := q^(i+1)*tentSlope (p.1 (i+1)+p.2/c^(i+1))
   have mg (i : ℕ) : Measurable (g i) := measurable_const.mul
@@ -79,7 +79,7 @@ private theorem measurable_past_slope_param (c : ℝ) {q : ℝ} (q0 : 0 ≤ q) (
     (fun i => by simp [g,tentSlope,norm_mul,norm_zpow,pow_succ,Real.norm_eq_abs,abs_of_nonneg q0])
   exact sm.hasSum.tendsto_sum_nat
 
-private theorem measurable_indexed_sum {X : Type*} [MeasurableSpace X] (f : ℕ → X → ℝ)
+theorem measurable_indexed_sum {X : Type*} [MeasurableSpace X] (f : ℕ → X → ℝ)
     (mf : ∀ n, Measurable (f n)) (k : X → ℕ) (mk : Measurable k) :
     Measurable (fun x => f (k x) x) := by
   let g (p : X × ℕ) := f p.2 p.1
