@@ -703,6 +703,57 @@ theorem replicate_eq_tuples (k : ℕ) : ∀ n : ℕ, ∀ S : Set ℝ, Measurable
     rw [← (Fin.consEquiv (fun _ : Fin (n+1) => Fin k → Fin 3)).sum_comp, Fintype.sum_prod_type]
     rfl
 
+
+theorem node_spec (k : ℕ) (f : Fin k → Fin 3) : Node (T.node k f) (D * r ^ k) (a * r ^ k) p0 :=
+  ⟨T.prob k f, T.center k f, T.spread k f⟩
+
+/-- Small balls of a tuple convolution, with decay away from its mean. -/
+theorem tuple_ball_bound (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr : 0 < r) {h k : ℕ}
+    (hh : 0 < h) (P : Fin (h + h) → (Fin k → Fin 3)) {b : ℝ} (hb : 0 < b) (z : ℝ) :
+    haveI := listConv_prob _ (T.tupleConv_allProb P)
+    (T.tupleConv P).real (ball z b) ≤
+        Real.exp (1/2) * (b * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-b ^ 2 / (16 * (D * r ^ k) ^ 2))) ∧
+    ∀ x : ℝ, 0 < x → 2 * x + b ≤ |z - lawMean (T.tupleConv P)| →
+      (T.tupleConv P).real (ball z b) ≤
+        Real.exp (1/2) * (b * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-b ^ 2 / (16 * (D * r ^ k) ^ 2))) *
+        (((h + h : ℕ) : ℝ) * (D * r ^ k) ^ 2 / x ^ 2) := by
+  set β := Real.exp (1/2) * (b * Real.sqrt (3 / (h * p0 * (a * r ^ k) ^ 2)) +
+          Real.sqrt 2 * Real.exp (-b ^ 2 / (16 * (D * r ^ k) ^ 2)))
+  set l1 := List.ofFn fun i : Fin h => T.node k (P (Fin.castAdd h i))
+  set l2 := List.ofFn fun j : Fin h => T.node k (P (Fin.natAdd h j))
+  have hsplit : (List.ofFn fun i => T.node k (P i)) = l1 ++ l2 := List.ofFn_add _
+  have nodes1 : ∀ ν ∈ l1, Node ν (D * r ^ k) (a * r ^ k) p0 := fun ν hν => by
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hν; exact T.node_spec k _
+  have nodes2 : ∀ ν ∈ l2, Node ν (D * r ^ k) (a * r ^ k) p0 := fun ν hν => by
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hν; exact T.node_spec k _
+  have Dk : 0 ≤ D * r ^ k := by positivity
+  obtain ⟨hp1, ⟨C1, hC1⟩, hV1⟩ := listConv_facts Dk l1 (fun ν hν => ⟨(nodes1 ν hν).prob, (nodes1 ν hν).center⟩)
+  obtain ⟨hp2, ⟨C2, hC2⟩, hV2⟩ := listConv_facts Dk l2 (fun ν hν => ⟨(nodes2 ν hν).prob, (nodes2 ν hν).center⟩)
+  haveI := hp1; haveI := hp2
+  have len1 : l1.length = h := List.length_ofFn
+  have len2 : l2.length = h := List.length_ofFn
+  have β1 : ∀ z', (listConv l1).real (ball z' b) ≤ β := fun z' => by
+    have := listConv_ball_le (by positivity) (by positivity) hp0 l1 nodes1 (by rw [len1]; exact hh) z' hb
+    simp only [len1] at this; exact this
+  have β2 : ∀ z', (listConv l2).real (ball z' b) ≤ β := fun z' => by
+    have := listConv_ball_le (by positivity) (by positivity) hp0 l2 nodes2 (by rw [len2]; exact hh) z' hb
+    simp only [len2] at this; exact this
+  have hconv : T.tupleConv P = (listConv l1).conv (listConv l2) := by
+    unfold tupleConv; rw [hsplit, listConv_append l1 l2 (fun ν hν => (nodes1 ν hν).prob)
+      (fun ν hν => (nodes2 ν hν).prob)]
+  have hmean : lawMean (T.tupleConv P) = lawMean (listConv l1) + lawMean (listConv l2) := by
+    rw [hconv, lawMean_conv hC1 hC2]
+  have sp := conv_ball_split (listConv l1) (listConv l2) hC1 hC2 (by positivity) β1 β2 z
+  rw [hconv]
+  refine ⟨sp.1, fun x hx far => ?_⟩
+  rw [lawMean_conv hC1 hC2] at far
+  refine (sp.2 x hx far).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [len1] at hV1; rw [len2] at hV2
+  push_cast; linarith
+
 end SpreadTree
 
 end Takagi
