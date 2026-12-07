@@ -9,7 +9,7 @@ open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel weakLawProb
 
-private theorem supported_mean_rate (P : Measure PlanarPair) [IsProbabilityMeasure P]
+theorem supported_mean_rate (P : Measure PlanarPair) [IsProbabilityMeasure P]
     (ω : Measure ℝ) [IsProbabilityMeasure ω] {t : ℝ} (t0 : 0≤t)
     (bound : ∀ᵐ a ∂ω, ∃ K : ℝ, ∀ n, markProjectionScore n a P ≤ t*depthCost n+K) :
     ∀ ε : ℝ, 0<ε → ∀ᶠ n in atTop,
@@ -56,7 +56,7 @@ private theorem supported_mean_rate (P : Measure PlanarPair) [IsProbabilityMeasu
   simp only [Pi.add_apply,integral_add (integrable_const t) ei,integral_const,measureReal_univ_eq_one,one_smul] at H
   exact H.trans (add_le_add_left hn.le _)
 
-private theorem constant_direction_average {E : Type*} [MeasurableSpace E]
+theorem constant_direction_average {E : Type*} [MeasurableSpace E]
     (ν : Measure E) [IsProbabilityMeasure ν] (C : Kernel E PlanarPair) [IsMarkovKernel C]
     (P : Measure PlanarPair) [IsProbabilityMeasure P] (same : (ν ⊗ₘ C).snd=P)
     (ω : Measure ℝ) [IsProbabilityMeasure ω] (n : ℕ) :
