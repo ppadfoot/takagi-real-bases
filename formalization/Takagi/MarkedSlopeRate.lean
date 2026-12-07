@@ -17,7 +17,7 @@ private theorem score_bound (l : ℕ) (q : ℝ) (p : PlanarPair) :
   rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (projectedInformation_bounds ..).1 lp)]
   exact mul_le_of_le_one_left lp (projectedInformation_bounds ..).2
 
-private theorem score_on_event {Z : Type*} [MeasurableSpace Z] (μ : Measure Z) [IsProbabilityMeasure μ]
+theorem score_on_event {Z : Type*} [MeasurableSpace Z] (μ : Measure Z) [IsProbabilityMeasure μ]
     (Q : Kernel Z PlanarPair) [IsMarkovKernel Q] (l : ℕ) (q C : ℝ) {D : Set Z} (mD : MeasurableSet D)
     (bound : ∀ B, MeasurableSet B → B ⊆ D →
       (∫ p in Prod.fst ⁻¹' B, projectedInformation l q p.2.1*depthCost l ∂μ ⊗ₘ Q) ≤ μ.real B*C) :
