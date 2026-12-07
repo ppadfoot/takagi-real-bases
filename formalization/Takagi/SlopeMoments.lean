@@ -607,4 +607,102 @@ theorem conv_ball_split (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProba
       _ ≤ (μ.prod ν).real A1 + (μ.prod ν).real A2 := measureReal_union_le _ _
       _ ≤ _ := by rw [add_div, mul_add]; linarith
 
+
+/-! ### Spread trees -/
+
+/-- A ternary tree of laws: each node is the equal-weight average of its three
+children, has diameter `D r^k` and spread `a r^k` at level `k`. -/
+structure SpreadTree (D a p0 r : ℝ) where
+  node : (k : ℕ) → (Fin k → Fin 3) → Measure ℝ
+  prob : ∀ k f, IsProbabilityMeasure (node k f)
+  center : ∀ k f, ∃ m, ∀ᵐ x ∂node k f, |x - m| ≤ D * r ^ k
+  spread : ∀ k f, Spread (node k f) (a * r ^ k) p0
+  branch : ∀ k f, node k f = (3:ℝ≥0∞)⁻¹ • ∑ j : Fin 3, node (k+1) (Fin.snoc f j)
+
+namespace SpreadTree
+variable {D a p0 r : ℝ} (T : SpreadTree D a p0 r)
+
+/-- The law at the root. -/
+def root : Measure ℝ := T.node 0 Fin.elim0
+
+instance (k : ℕ) (f : Fin k → Fin 3) : IsProbabilityMeasure (T.node k f) := T.prob k f
+
+theorem root_eq_level (k : ℕ) :
+    T.root = ((3:ℝ≥0∞) ^ k)⁻¹ • ∑ f : Fin k → Fin 3, T.node k f := by
+  induction k with
+  | zero =>
+    simp only [pow_zero, inv_one, one_smul]
+    rw [Fintype.sum_unique]; rfl
+  | succ k ih =>
+    rw [ih]
+    have : ∑ f : Fin k → Fin 3, T.node k f =
+        (3:ℝ≥0∞)⁻¹ • ∑ g : Fin (k+1) → Fin 3, T.node (k+1) g := by
+      simp_rw [T.branch k]
+      rw [← Finset.smul_sum]
+      congr 1
+      rw [← (Fin.snocEquiv (fun _ : Fin (k+1) => Fin 3)).sum_comp, Fintype.sum_prod_type_right]
+      rfl
+    rw [this, smul_smul, pow_succ, ENNReal.mul_inv (by simp) (by simp)]
+
+/-- Convolution of the laws at a tuple of nodes. -/
+def tupleConv {n k : ℕ} (P : Fin n → (Fin k → Fin 3)) : Measure ℝ :=
+  listConv (List.ofFn fun i => T.node k (P i))
+
+theorem tupleConv_allProb {n k : ℕ} (P : Fin n → (Fin k → Fin 3)) :
+    AllProb (List.ofFn fun i => T.node k (P i)) := by
+  intro μ hμ
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hμ
+  infer_instance
+
+theorem conv_apply_eq_lintegral (μ ν : Measure ℝ) [SFinite ν] {S : Set ℝ} (hS : MeasurableSet S) :
+    (μ.conv ν) S = ∫⁻ x, ν ((x + ·) ⁻¹' S) ∂μ := by
+  rw [← lintegral_indicator_one hS, Measure.lintegral_conv (measurable_one.indicator hS)]
+  congr 1; funext x
+  rw [← lintegral_indicator_one (measurable_const_add x hS)]
+  rfl
+
+/-- The `n`-fold convolution of the root is the average of the tuple convolutions
+at any level. -/
+theorem replicate_eq_tuples (k : ℕ) : ∀ n : ℕ, ∀ S : Set ℝ, MeasurableSet S →
+    listConv (List.replicate n T.root) S =
+      ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P S
+  | 0, S, hS => by
+    simp [tupleConv, listConv]
+  | n+1, S, hS => by
+    have hP : ∀ P : Fin n → (Fin k → Fin 3), IsProbabilityMeasure (T.tupleConv P) :=
+      fun P => listConv_prob _ (T.tupleConv_allProb P)
+    haveI : IsProbabilityMeasure (listConv (List.replicate n T.root)) := by
+      apply listConv_prob
+      intro μ hμ
+      rw [List.eq_of_mem_replicate hμ]
+      exact T.prob 0 _
+    simp only [List.replicate_succ, listConv]
+    rw [conv_apply_eq_lintegral _ _ hS]
+    have inner : ∀ x : ℝ, listConv (List.replicate n T.root) ((x + ·) ⁻¹' S) =
+        ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P ((x + ·) ⁻¹' S) :=
+      fun x => replicate_eq_tuples k n _ (measurable_const_add x hS)
+    simp_rw [inner]
+    rw [T.root_eq_level k, lintegral_smul_measure, lintegral_finset_sum_measure]
+    have meas : ∀ P : Fin n → (Fin k → Fin 3), Measurable fun x : ℝ => T.tupleConv P ((x + ·) ⁻¹' S) :=
+      fun P => measurable_measure_prodMk_left (s := {w : ℝ × ℝ | w.1 + w.2 ∈ S}) (measurable_add hS)
+    have each : ∀ f : Fin k → Fin 3, ∫⁻ x, ((3:ℝ≥0∞) ^ (k * n))⁻¹ *
+        ∑ P : Fin n → (Fin k → Fin 3), T.tupleConv P ((x + ·) ⁻¹' S) ∂T.node k f =
+        ((3:ℝ≥0∞) ^ (k * n))⁻¹ * ∑ P : Fin n → (Fin k → Fin 3),
+          T.tupleConv (Fin.cons f P) S := by
+      intro f
+      rw [lintegral_const_mul _ (Finset.measurable_sum _ fun P _ => meas P),
+        lintegral_finset_sum _ (fun P _ => meas P)]
+      congr 1; apply Finset.sum_congr rfl; intro P _
+      haveI : IsProbabilityMeasure (listConv (List.ofFn fun i => T.node k (P i))) := hP P
+      simp only [tupleConv, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, listConv]
+      rw [conv_apply_eq_lintegral _ _ hS]
+    simp_rw [each]
+    rw [← Finset.mul_sum, smul_eq_mul, ← mul_assoc, ← ENNReal.mul_inv (by simp) (by simp), ← pow_add,
+      show k + k * n = k * (n + 1) by ring]
+    congr 1
+    rw [← (Fin.consEquiv (fun _ : Fin (n+1) => Fin k → Fin 3)).sum_comp, Fintype.sum_prod_type]
+    rfl
+
+end SpreadTree
+
 end Takagi
