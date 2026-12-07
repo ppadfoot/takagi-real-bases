@@ -1,51 +1,82 @@
 # Hausdorff dimension of Takagi graphs for real bases
 
-Contact email: <yuzhakovtimofei@gmail.com>
+**Timofei Iuzhakov** · Preprint v1.0.0 · 6 December 2026 · Contact: <yuzhakovtimofei@gmail.com>
 
-**Timofei Iuzhakov** · Preprint v1.0.0 · 6 December 2026
+[Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [LaTeX source](iuzhakov-takagi-real-bases.tex) · [What Lean verifies](formalization/README.md) · [How to cite](#how-to-cite-this-preprint)
 
-[Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean proofs](formalization/README.md) · [BibTeX](CITATION.bib)
+Start with a row of triangular peaks. Make a narrower, shorter copy, then repeat. At each horizontal position, add the heights of all the waves, including the original. The graph of this infinite sum is a **Takagi graph**. You can slide each wave left or right before adding it. **Can these shifts change the dimension of the graph?**
 
-How much can shifting the terms of a Takagi series change the Hausdorff dimension of its graph?
+A straight line has Hausdorff dimension 1, and a filled square has dimension 2. A curve can have a dimension between the two. The answer depends on the shape of the wave.
 
-**Theorem A · The tent graph keeps its dimension under every choice of phases.** For every real base $b>1$ and amplitude $0<\lambda<1$, that dimension is $\max\lbrace 1,2+\log_b\lambda\rbrace$ on every interval of positive length. The natural graph measure on each bounded such interval is exact dimensional with that value.
+- **Theorem A — Triangular waves.** Once you fix how much narrower and shorter each copy is, the graph has the same dimension for *every* choice of shifts. For example, halve the width and multiply the height by $1/\sqrt{2}$ (about 0.71) at each step. The dimension is exactly $3/2$.
+- **Theorem B — Other wave shapes.** Start with a repeating pattern of straight segments instead. For some patterns the same width and height factors allow *every* dimension from $1$ to $3/2$. Only the shifts need to change. The paper characterizes the patterns and factors for which this happens.
 
-**Theorem B · One cancellation gives a whole spectrum.** Fix $b>1$, $1/b<\lambda<1$ and a nonconstant continuous periodic piecewise linear profile with finitely many pieces. Write $D=2+\log_b\lambda$. Either every phase gives graph dimension $D$, or changing only the phases realizes **every graph dimension** in $[1,D]$. The second case occurs exactly when some two-sided phase makes the rescaled height increment vanish at every displacement.
+![From left to right, the sum of one, three and nine aligned waves on the interval from 0 to 1 develops finer peaks.](assets/adding-tent-waves.png)
 
-## The graph dimension theorem
+*All shifts are zero, and all three panels use the same axes. Each finite graph shown has dimension 1. The graph of the infinite sum has dimension $3/2$.*
 
-For a periodic profile $\psi$, the series with prescribed phases $\theta_n$ is
+## What Theorem A computes
 
-$$
-T_{\psi,\theta}(x)=\sum_{n=0}^{\infty}\lambda^n\psi(b^n x+\theta_n).
-$$
+The starting wave rises from 0 at each integer to $1/2$ halfway to the next integer, then falls back to 0. Call its height $\phi(x)$. Three choices determine the sum.
 
-Theorem A takes $\psi$ to be the tent function $\phi$, the distance to the nearest integer. The frequencies are ordinary real powers $b^n$. The natural measure is obtained by sampling $x$ uniformly on the interval and mapping it to the point above it on the graph. For example, at the golden ratio $b=(1+\sqrt{5})/2$ with $\lambda=b^{-3/4}$, the graph and its natural measure both have dimension $5/4$.
-
-## What changes for other periodic profiles?
-
-Take $b=2$ and $\lambda=1/\sqrt{2}$. For the tent, Theorem A gives dimension $3/2$ for every phase sequence. Now take the profile $\psi(x)=\phi(x)-\lambda\phi(2x)$ at those same parameters. At zero phase the series telescopes to $\phi(x)$, whose graph has dimension $1$. Keeping this profile and both parameters fixed, one can prescribe phases to obtain any graph dimension in $[1,3/2]$, including $5/4$. Each chosen dimension holds on all intervals of positive length, even if a finite prefix of the phase sequence is prescribed in advance. [Construction of the spectrum, §8](iuzhakov-takagi-real-bases.pdf#page=31)
-
-Whenever cancellation occurs, some periodic phase witnesses it. For each fixed profile there is a finite list of pairs $(R,L)$. A parameter pair $(b,\lambda)$ is exceptional exactly when $(b^n,\lambda^n)=(R,L)$ for one listed pair and a positive integer $n$. For algebraic breakpoint locations and slope jumps the list is computable. [Theorem B, pp. 1–2](iuzhakov-takagi-real-bases.pdf#page=1)
-
-## The real-base question
-
-The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for the Hausdorff dimension of the unshifted series with ordinary real powers. For noninteger $b$, iterating the map $x\mapsto bx\bmod 1$ gives a different model. Theorem A addresses the ordinary-power question and allows a different prescribed phase at every scale. [Yu et al., Introduction](https://doi.org/10.1016/j.cam.2026.117799) · [Bárány, Hochman and Rapaport, Corollary 7.6](https://doi.org/10.1007/s00222-018-00849-y) · [Earlier work and comparison of the two models, pp. 2–3](iuzhakov-takagi-real-bases.pdf#page=2)
-
-**How the proof works.** The mass of a small square around a graph point equals its horizontal scale times the length of the set of displacements for which the rescaled height returns to a narrow strip. Projections give the height estimate for stationary phase laws. A transfer argument carries the estimate to each fixed phase. The first Fourier harmonic of the tent survives at every base and every phase. This rules out the cancellation that opens up a whole interval of dimensions for other profiles. [Mass identity and transfer, §2](iuzhakov-takagi-real-bases.pdf#page=3) · [First harmonic and conclusion, §5](iuzhakov-takagi-real-bases.pdf#page=22)
-
-**Where to read.** For Theorem A, follow §§2–5 to Corollary 5.13 on p. 22. For the spectrum in Theorem B, read the full-dimension criterion there and §8 on pp. 31–32. For deciding when cancellation occurs and finding a periodic witness, read §§6–7 on pp. 23–31. The three appendices start on p. 32. [Full-dimension criterion](iuzhakov-takagi-real-bases.pdf#page=22) · [Exceptional parameters](iuzhakov-takagi-real-bases.pdf#page=23) · [Attaining the spectrum](iuzhakov-takagi-real-bases.pdf#page=31)
-
-## Lean 4 formalization
-
-| Scope | Machine-checked result |
+| Choice | What it does |
 | --- | --- |
-| Theorem A, every $b$ with $0<\lambda\le 1/b$ | Graph dimension and exact dimension of the natural measure both equal 1. [Threshold theorem](formalization/Takagi/PeriodicCritical.lean) |
-| Theorem A, above the threshold, $b$ transcendental or the golden ratio | Both conclusions for every prescribed phase, **given Meng Wu’s planar projection theorem and ordinary ergodic decomposition for a planar dyadic CP distribution**. This includes $3/2$ at $(e^4,e^{-2})$ and the golden $5/4$ example. [Transcendental bases](formalization/Takagi/PlanarStationaryHeight.lean) · [Golden ratio](formalization/Takagi/GoldenHeightOne.lean) |
-| Theorem A, above the threshold, remaining algebraic bases | Every phase has a strict graph lower bound above 1 and the predicted upper bound. The matching general lower bound remains open in Lean. [Bounds and current proof status](formalization/README.md#what-remains) |
-| Theorem B | Lean proves dimension 1 for the graph of a cancelling phase and verifies explicit telescoping examples. The full phase spectrum, periodic-witness theorem and parameter classification remain open in Lean. [Formalization guide](formalization/README.md#what-remains) |
+| The base $b>1$ | Divides the width of each successive wave by $b$. It can be any real number greater than 1. |
+| The height factor $0<\lambda<1$ | Multiplies the height of each successive wave by $\lambda$. |
+| The phases $\theta_0,\theta_1,\ldots$ | Set the horizontal position of each wave separately, as a fraction of its period. All shifts can also be zero. |
 
-[Reproduce the verification](formalization/README.md#reproduce-the-verification) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
+At position $x$, the total height is
+
+$$
+T(x)=\sum_{n=0}^{\infty}\lambda^n\phi(b^n x+\theta_n).
+$$
+
+The classical Takagi curve takes $b=2$, $\lambda=1/2$ and all shifts zero. Its graph has dimension 1. The question posed by Yu, Selmi, Liang and Li concerns the unshifted sum with real bases, where the frequencies are the ordinary powers $1,b,b^2,\ldots$. Theorem A covers that question and allows a different shift at every scale. [Earlier results and the real-base question, pp. 2–3](iuzhakov-takagi-real-bases.pdf#page=2) · [Yu et al.](https://doi.org/10.1016/j.cam.2026.117799)
+
+On **every interval of positive length**, the Hausdorff dimension of the graph is
+
+$$
+D=\max\lbrace 1,\,2+\log_b\lambda\rbrace.
+$$
+
+Here $\log_b$ is the logarithm to base $b$. The dimension stays at 1 through $\lambda=1/b$ and rises above 1 for larger height factors. The figure uses $b=2$ and $\lambda=1/\sqrt{2}$. For a noninteger example, take $b$ equal to the golden ratio and $\lambda=b^{-3/4}$. The formula gives $5/4$ for every choice of shifts.
+
+Theorem A also describes how points are distributed on the graph. Pick a horizontal position uniformly in a bounded interval of positive length, and mark the point above it. What is the probability that a second, independently sampled point lies within distance $r$ of the first? For almost every first point, the logarithm of this probability divided by the logarithm of $r$ tends to $D$ as the radius shrinks. This is called *exact dimensionality*. [Theorem A, p. 1](iuzhakov-takagi-real-bases.pdf#page=1)
+
+## How the shifts can change the dimension (Theorem B)
+
+As in the figure, halve the width and multiply the height by $\lambda=1/\sqrt{2}$ at each step. Change only the starting wave. From one triangle wave $\phi(x)$ subtract its next, smaller copy, giving a new pattern $\psi(x)=\phi(x)-\lambda\phi(2x)$. With every shift zero, the next copy of this pattern adds back exactly the wave just subtracted. All the smaller copies cancel in the infinite sum, leaving the original triangle wave. Its graph has dimension 1.
+
+**For this same pattern**, Theorem B gives every graph dimension from $1$ to $3/2$, including $5/4$. You can even fix the first hundred shifts and still obtain any of these dimensions by choosing the rest.
+
+In general, fix a nonconstant, continuous, repeating wave made of finitely many straight segments per period. Take $1/b<\lambda<1$, and let $D$ be the value in Theorem A.
+
+To test for *cancellation*, allow waves at successively *larger* scales as well as smaller ones. For a single choice of their shifts, add up the height differences between horizontal positions $0$ and $u$ on all the waves. Cancellation means that this total is zero for **every** $u$. There are exactly two possibilities.
+
+| What the waves can do | Which graph dimensions occur? |
+| --- | --- |
+| No choice of shifts cancels the height differences across all scales. | Every choice gives dimension $D$. The graph measure on each bounded interval of positive length is exact dimensional with dimension $D$ as well. |
+| Some choice cancels those differences. | Exactly the interval $[1,D]$. For each target dimension and any prescribed finite start, one sequence of shifts realizes that dimension on every interval of positive length. |
+
+Whenever cancellation occurs, some repeating sequence of shifts produces it. For the triangle wave, its first Fourier harmonic (the component with the same period as the wave) survives every choice of shifts. This rules out cancellation and explains why the triangle always gives the first outcome. [Theorem B, pp. 1–2](iuzhakov-takagi-real-bases.pdf#page=1) · [Constructing the full interval of dimensions, §8](iuzhakov-takagi-real-bases.pdf#page=31)
+
+<details>
+<summary>Which width and height factors allow cancellation?</summary>
+
+For a fixed wave shape, the parameter pairs that allow cancellation all come from a finite list. The first entry in each listed pair is rational. Take the same positive integer root of both numbers in any listed pair to obtain an exceptional pair, and every such pair occurs this way. The list is computable when all corner positions and changes of slope are algebraic numbers. [Classification, §§6–7](iuzhakov-takagi-real-bases.pdf#page=23)
+
+</details>
+
+## Paper and Lean proofs
+
+The [preprint](iuzhakov-takagi-real-bases.pdf) gives the proofs of A and B. Sections 2–5 prove the dimension formula for the triangular wave. Sections 6–7 classify cancellations for other wave shapes, and §8 constructs shifts for each attainable dimension.
+
+Lean 4 currently verifies part of each theorem.
+
+- **Theorem A.** The dimension-1 range $0<\lambda\le 1/b$ is fully verified for every base. Above that range, the results for transcendental bases and the golden ratio rely on two external inputs about projections and measures. For other algebraic bases, Lean proves a graph dimension strictly above 1 and at most $D$.
+- **Theorem B.** Lean verifies dimension 1 for a cancelling phase and explicit examples like the one above. The construction of the full interval, the existence of a periodic cancelling phase and the classification of parameters remain open in Lean.
+
+[Precise Lean statements, Meng Wu’s projection theorem and ergodic decomposition](formalization/README.md) · [Run the verification](formalization/README.md#reproduce-the-verification) · [Companion paper on Weierstrass graphs](https://github.com/ppadfoot/weierstrass-real-bases)
 
 ## How to cite this preprint
 
