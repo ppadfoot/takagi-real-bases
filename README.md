@@ -13,7 +13,7 @@ A straight line has Hausdorff dimension 1, and a filled square has dimension 2. 
 
 ![From left to right, the sum of one, three and nine aligned waves on the interval from 0 to 1 develops finer peaks.](assets/adding-tent-waves.png)
 
-*All shifts are zero, and all three panels use the same axes. Each finite graph shown has dimension 1. The graph of the infinite sum has dimension $3/2$.*
+*All shifts are zero, and all three panels use the same axes. Each finite graph shown has dimension 1. The graph of the infinite sum has dimension 3/2.*
 
 ## What Theorem A computes
 
@@ -36,7 +36,7 @@ The classical Takagi curve takes $b=2$, $\lambda=1/2$ and all shifts zero. Its g
 On **every interval of positive length**, the Hausdorff dimension of the graph is
 
 $$
-D=\max\lbrace 1,\,2+\log_b\lambda\rbrace.
+D=\max\lbrace 1, 2+\log_b\lambda\rbrace.
 $$
 
 Here $\log_b$ is the logarithm to base $b$. The dimension stays at 1 through $\lambda=1/b$ and rises above 1 for larger height factors. The figure uses $b=2$ and $\lambda=1/\sqrt{2}$. For a noninteger example, take $b$ equal to the golden ratio and $\lambda=b^{-3/4}$. The formula gives $5/4$ for every choice of shifts.
