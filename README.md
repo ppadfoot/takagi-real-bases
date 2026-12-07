@@ -66,6 +66,10 @@ The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for
 
 [Reproduce the verification](formalization/README.md#reproduce-the-verification) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
 
+## Acknowledgement of assistance
+
+The author used GPT (OpenAI) and Claude (Anthropic) to test conjectures, derive and check formulas, draft arguments and develop the Lean formalization.
+
 ## How to cite this preprint
 
 Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases* (preprint, version 1.0.0). GitHub.
