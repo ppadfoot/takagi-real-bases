@@ -63,19 +63,21 @@ private lemma geometric_bracket {s g r : ℝ} (hs : 0 < s) (h1 : s < 1)
 
 /-- A direct lower bound on the share of ball mass escaping a strip of relative
 width ε. The same ε works for all centers, radii and test strips. -/
-theorem ternary_relative_escape {L : Type*}
-    (ball : TernaryAddress → ℝ → Set TernaryAddress) (outside : L → ℝ → Set TernaryAddress)
+theorem address_relative_escape {L A : Type*} [MeasurableSpace (ℕ → A)]
+    (μ : Measure (ℕ → A)) {weight : ℝ} (positive : 0<weight)
+    (cyl : ∀ v k, μ (PiNat.cylinder v k)=ENNReal.ofReal (weight^k))
+    (ball : (ℕ → A) → ℝ → Set (ℕ → A)) (outside : L → ℝ → Set (ℕ → A))
     {s gap cap width : ℝ} (hs : 0<s) (h1 : s<1) (hg : 0<gap) (hw : 0<width)
     (outer : ∀ v k r, 0<r → r ≤ gap*s^k → ball v r ⊆ PiNat.cylinder v k)
     (inner : ∀ v k r, cap*s^k < r → PiNat.cylinder v k ⊆ ball v r)
     (mono : ∀ l {a b : ℝ}, a ≤ b → outside l b ⊆ outside l a)
     (child : ∀ v k l, ∃ w ∈ PiNat.cylinder v k, PiNat.cylinder w (k+1) ⊆ outside l (width*s^k)) :
     ∃ ε > 0, ∀ v r, 0<r → r ≤ gap → ∀ l,
-      ENNReal.ofReal ε * ternaryLaw (ball v r) ≤ ternaryLaw (ball v r ∩ outside l (ε*r)) := by
+      ENNReal.ofReal ε * μ (ball v r) ≤ μ (ball v r ∩ outside l (ε*r)) := by
   obtain ⟨M,small⟩ := ((tendsto_pow_atTop_nhds_zero_of_lt_one hs.le h1).const_mul cap).eventually
     (gt_mem_nhds (show cap*0 < gap*s by simpa using mul_pos hg hs)) |>.exists
   change cap*s^M < gap*s at small
-  let ε := min ((1/3:ℝ)^(M+1)) (width*s^M/gap)
+  let ε := min (weight^(M+1)) (width*s^M/gap)
   have he : 0<ε := lt_min (by positivity) (div_pos (mul_pos hw (pow_pos hs _)) hg)
   refine ⟨ε,he,?_⟩
   intro v r hr hr0 l
@@ -94,11 +96,22 @@ theorem ternary_relative_escape {L : Type*}
     _ ≤ (width*s^M/gap)*(gap*s^k) := mul_le_mul (min_le_right ..) hk' hr.le (by positivity)
     _ = _ := by rw [pow_add]; field_simp; ring
   calc
-    _ ≤ ENNReal.ofReal ((1/3:ℝ)^(M+1)) * ternaryLaw (PiNat.cylinder v k) :=
+    _ ≤ ENNReal.ofReal (weight^(M+1)) * μ (PiNat.cylinder v k) :=
       mul_le_mul' (ENNReal.ofReal_le_ofReal (min_le_left ..)) (measure_mono (outer v k r hr hk'))
-    _ = ternaryLaw (PiNat.cylinder w (k+M+1)) := by
-      rw [ternaryLaw_cylinder,ternaryLaw_cylinder,←ENNReal.ofReal_mul (by positivity),
+    _ = μ (PiNat.cylinder w (k+M+1)) := by
+      rw [cyl,cyl,←ENNReal.ofReal_mul (by positivity),
         ←pow_add]; congr 2; omega
     _ ≤ _ := by apply measure_mono; intro x hx; exact ⟨inBall (below hx),mono l scale (exit hx)⟩
+
+theorem ternary_relative_escape {L : Type*}
+    (ball : TernaryAddress → ℝ → Set TernaryAddress) (outside : L → ℝ → Set TernaryAddress)
+    {s gap cap width : ℝ} (hs : 0<s) (h1 : s<1) (hg : 0<gap) (hw : 0<width)
+    (outer : ∀ v k r, 0<r → r ≤ gap*s^k → ball v r ⊆ PiNat.cylinder v k)
+    (inner : ∀ v k r, cap*s^k < r → PiNat.cylinder v k ⊆ ball v r)
+    (mono : ∀ l {a b : ℝ}, a ≤ b → outside l b ⊆ outside l a)
+    (child : ∀ v k l, ∃ w ∈ PiNat.cylinder v k, PiNat.cylinder w (k+1) ⊆ outside l (width*s^k)) :
+    ∃ ε > 0, ∀ v r, 0<r → r ≤ gap → ∀ l,
+      ENNReal.ofReal ε * ternaryLaw (ball v r) ≤ ternaryLaw (ball v r ∩ outside l (ε*r)) :=
+  address_relative_escape ternaryLaw (by norm_num : (0:ℝ)<1/3) ternaryLaw_cylinder ball outside hs h1 hg hw outer inner mono child
 
 end Takagi

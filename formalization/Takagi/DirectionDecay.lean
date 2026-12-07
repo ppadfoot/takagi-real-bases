@@ -7,7 +7,7 @@ noncomputable section
 namespace Takagi
 open Set MeasureTheory
 
-private theorem strip_complement_bound {E : Type*} [MeasurableSpace E] (μ : Measure E)
+theorem strip_complement_bound {E : Type*} [MeasurableSpace E] (μ : Measure E)
     [IsFiniteMeasure μ] {S T O : Set E} {ε : ℝ} (he : 0 ≤ ε) (mS : MeasurableSet S) (meas : MeasurableSet O)
     (disj : Disjoint T O) (mass : ENNReal.ofReal ε * μ S ≤ μ (S ∩ O)) :
     μ.real (S ∩ T) ≤ (1-ε)*μ.real S := by
