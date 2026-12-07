@@ -8,7 +8,7 @@ namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
-private theorem conditional_piece_ac {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+theorem conditional_piece_ac {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} (ms : Measurable s)
     {i : Ω → ℕ} (mi : Measurable i) {y : Ω → ℝ} (my : Measurable y) :
     ∀ᵐ x ∂μ, condDistrib y (fun x => (s x,i x)) μ (s x,i x) ≪ condDistrib y s μ (s x) := by

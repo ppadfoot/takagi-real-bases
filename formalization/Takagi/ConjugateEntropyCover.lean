@@ -76,6 +76,40 @@ theorem differentiable_external_output_candidates {F : ℝ → ℝ} {a : ℝ}
   have ok : s<2*(m+2)+1 := by dsimp [s,M] at *; omega
   exact ⟨⟨s,ok⟩,by change ⌊p⌋+(s:ℤ)-(M:ℤ)=⌊y⌋; dsimp [s]; omega⟩
 
+/-- Physical derivative of the height difference at a sampled horizontal input. -/
+theorem golden_sampled_external_derivative {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let c := goldenConj
+    let μ := (physicalHaar b : Measure PhaseSpace)
+    ∃ A : PhaseSpace × ℝ → ℝ, Measurable A ∧
+      (∀ w : ℝ, |w|≤1 → ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ∀ᵐ p ∂μ.prod ν,
+        let V := p.1
+        let x := p.2
+        let T : PhaseSpace := fun j => ((c^j*w:ℝ):PhaseCircle)
+        let F t := torusHeight b lam (V+T) t-torusHeight b lam V t
+        HasDerivAt F (A (V+translationOrbit b x,w)) x) ∧
+      (∀ᵐ V ∂μ, ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ t ∂ω, ∀ s ∈ 𝓝 t, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (V,w))) s ≠ 0) := by
+  intro b c μ
+  obtain ⟨A,mA,der,support⟩ := golden_external_height_derivative hs h1
+  refine ⟨A,mA,?_,support⟩
+  intro w hw ν prob
+  have tr := translated_phase_sampling b (physicalHaar b) (physicalHaar_stationary one_lt_gold) ν
+  filter_upwards [tr.quasiMeasurePreserving.ae (der w hw)] with p H
+  rcases p with ⟨V,x⟩
+  intro _ _ T F
+  let W := V+translationOrbit b x
+  let a := A (W,w)
+  let f h := torusHeight b lam (W+T) h-torusHeight b lam W h
+  change HasDerivAt f a 0 at H
+  have inc (h : ℝ) : f h=F (x+h)-F x := by
+    dsimp only [f,W,F]
+    rw [add_right_comm V (translationOrbit b x) T,torus_recenter one_lt_gold hs h1,
+      torus_recenter one_lt_gold hs h1]; ring
+  apply hasDerivAt_iff_tendsto_slope_zero.2
+  change Tendsto (fun h : ℝ => h⁻¹ • (F (x+h)-F x)) (𝓝[≠] 0) (𝓝 a)
+  simpa only [zero_add,inc,add_zero,sub_self,sub_zero] using H.tendsto_slope_zero
+
 /-- The output being predicted is the actual perturbed height. At almost
 every sampled graph point the candidate list covers its scalar address
 at every sufficiently fine scale, simultaneously for all grid origins. -/
@@ -97,25 +131,13 @@ theorem golden_coarse_output_cover {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 :
       (∀ᵐ V ∂μ, ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
         ∀ᵐ t ∂ω, ∀ s ∈ 𝓝 t, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (V,w))) s ≠ 0) := by
   intro b c μ
-  obtain ⟨A,mA,der,support⟩ := golden_external_height_derivative hs h1
+  obtain ⟨A,mA,der,support⟩ := golden_sampled_external_derivative hs h1
   refine ⟨A,mA,?_,support⟩
   intro w hw ν prob
-  have tr := translated_phase_sampling b (physicalHaar b) (physicalHaar_stationary one_lt_gold) ν
-  filter_upwards [tr.quasiMeasurePreserving.ae (der w hw)] with p H
+  filter_upwards [der w hw ν] with p H
   rcases p with ⟨V,x⟩
   intro _ _ T F u m hm
-  let W := V+translationOrbit b x
-  let a := A (W,w)
-  let f h := torusHeight b lam (W+T) h-torusHeight b lam W h
-  change HasDerivAt f a 0 at H
-  have inc (h : ℝ) : f h=F (x+h)-F x := by
-    dsimp only [f,W,F]
-    rw [add_right_comm V (translationOrbit b x) T,torus_recenter one_lt_gold hs h1,
-      torus_recenter one_lt_gold hs h1]; ring
-  have localDer : HasDerivAt F a (u 0) := by
-    apply hasDerivAt_iff_tendsto_slope_zero.2
-    change Tendsto (fun h : ℝ => h⁻¹ • (F (x+h)-F x)) (𝓝[≠] 0) (𝓝 a)
-    simpa only [zero_add,inc,add_zero,sub_self,sub_zero] using H.tendsto_slope_zero
+  have localDer : HasDerivAt F (A (V+translationOrbit b x,w)) (u 0) := H
   have add : u 1+F (u 0)=torusHeight b lam (V+T) x := by
     change torusHeight b lam V x+(torusHeight b lam (V+T) x-torusHeight b lam V x)=_; ring
   simpa only [add] using differentiable_external_output_candidates u localDer hm

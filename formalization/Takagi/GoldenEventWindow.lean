@@ -1,0 +1,109 @@
+import Takagi.ExternalEventHeight
+
+/-! The scalar output estimate on the actual Haar, input and shifted grid
+source used for the golden planar CP construction, localized to an
+arbitrary positive event on which the derivative is bounded. -/
+noncomputable section
+namespace Takagi
+open Set Filter MeasureTheory ProbabilityTheory Metric
+open scoped ENNReal Topology
+
+set_option maxHeartbeats 850000 in
+theorem golden_external_event_window {lam : ℝ} (hs : goldenRatio⁻¹<lam) (h1 : lam<1) :
+    let b := goldenRatio
+    let η := physicalHaar b
+    let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 2)
+    let s (p : ShiftedPlanarSource) := parentObservation b 0 p.1
+    let V (p : ShiftedPlanarSource) := (s p).1.1
+    let X (p : ShiftedPlanarSource) := timeInput 0 p.1
+    let o (p : ShiftedPlanarSource) := planarGridOrigin p.2
+    let u (p : ShiftedPlanarSource) := planarSample b lam p.1
+    ∃ (t : ℝ) (A : PhaseSpace × ℝ → ℝ), 0<t ∧ t≤1 ∧ HeightLowerForLaw b lam η t ∧ Measurable A ∧
+      (∀ᵐ v ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ NoAtoms ω ∧
+        ∀ᵐ a ∂ω, ∀ e ∈ 𝓝 a, ((volume.restrict (ball (0:ℝ) 1)).map (fun w => A (v,w))) e ≠ 0) ∧
+      ∀ (w : ℝ), |w|≤1 → ∀ (E : Set ShiftedPlanarSource), MeasurableSet E → P E≠0 →
+      ∀ m : ℕ, (∀ᵐ p ∂P.restrict E, |A (V p+translationOrbit b (X p),w)|≤m) →
+      let Q := ProbabilityTheory.cond P E
+      let T : PhaseSpace := fun j => ((goldenConj^j*w:ℝ):PhaseCircle)
+      let Y p := torusHeight b lam (V p+T) (X p)
+      let label := E.indicator (fun _ => (1:ℕ))
+      let j k p := scalarAddress k (Y p)
+      ∀ {W : Type*} [MeasurableSpace W] (pastRecord : ℕ → ShiftedPlanarSource → W),
+        (∀ n, Measurable (pastRecord n)) →
+        let data n k p := ((((s p,label p),o p),translatedCell (o p) (u p) k),pastRecord n p)
+        let score n k l (L : ℝ) p := min L
+          (-Real.log ((condDistrib (j (k+l)) (data n k) Q (data n k p)).real {j (k+l) p}))
+        ∀ (l : ℕ) (L ε : ℝ), 0≤L → 0<ε → ∀ᶠ n : ℕ in atTop,
+          (∑ i ∈ Finset.range (n*n), ∫ p, score n (n+i) l L p ∂Q)/(n:ℝ)^2
+            ≤ l*(t*Real.log 2)+(2*(m+2)+1:ℕ)+ε := by
+  classical
+  intro b η P₀ P s V X o u
+  have stat := physicalHaar_stationary one_lt_gold
+  obtain ⟨t,t0,t1,lower,reference⟩ := stationary_external_event_height one_lt_gold hs h1 η stat (physicalHaar_ergodic one_lt_gold)
+  obtain ⟨A,mA,der,support⟩ := golden_sampled_external_derivative hs h1
+  refine ⟨t,A,t0,t1,lower,mA,support,?_⟩
+  intro w hw E mE ep m size Q T Y label j W mW pastRecord mp data score l L ε hL epos
+  letI : IsProbabilityMeasure Q := cond_isProbabilityMeasure ep
+  have phys : T ∈ orbitGroup b := by
+    have bridge (j : ℤ) : (((w:ℂ)*(goldenConj:ℂ)^j).re)=goldenConj^j*w := by
+      rw [←Complex.ofReal_zpow,←Complex.ofReal_mul,Complex.ofReal_re,mul_comm]
+    simpa only [bridge,T,b] using golden_conjugate_phases (w:ℂ)
+  have ml : Measurable label := measurable_const.indicator mE
+  let S p := (s p,label p)
+  have ms : Measurable s := (measurable_parentObservation b 0).comp measurable_fst
+  have mS : Measurable S := ms.prodMk ml
+  have mo : Measurable o := measurable_planarGridOrigin.comp measurable_snd
+  have mu : Measurable u := (measurable_planarSample one_lt_gold hs h1).comp measurable_fst
+  let F (z : (ParentObservation × ℕ) × ℝ) :=
+    torusHeight b lam (z.1.1.1.1+T) z.2-torusHeight b lam z.1.1.1.1 z.2
+  have mv : Measurable (fun z : (ParentObservation × ℕ) × ℝ => z.1.1.1.1) :=
+    measurable_fst.fst.fst.fst
+  have mh := measurable_torusHeight one_lt_gold hs h1
+  have mt (T' : PhaseSpace) : Measurable (fun z : (ParentObservation × ℕ) × ℝ =>
+      torusHeight b lam (z.1.1.1.1+T') z.2) := by
+    have m1 : Measurable (fun z : (ParentObservation × ℕ) × ℝ => z.1.1.1.1+T') := mv.add_const T'
+    have m2 : Measurable (Prod.snd : ((ParentObservation × ℕ) × ℝ) → ℝ) := measurable_snd
+    have H := mh.comp (m1.prodMk m2)
+    exact H
+  have base : Measurable (fun z : (ParentObservation × ℕ) × ℝ =>
+      torusHeight b lam z.1.1.1.1 z.2) := by simpa only [add_zero] using mt 0
+  have mF : Measurable F := (mt T).sub base
+  have minput : Measurable X := (timeInput_measurable 0).comp measurable_fst
+  have phaseMeas : Measurable (fun p : ShiftedPlanarSource => V p+T) := ms.fst.fst.add_const T
+  have my0 := mh.comp (phaseMeas.prodMk minput)
+  have my : Measurable Y := my0
+  have dx (p : ShiftedPlanarSource) : u p 0=X p := by simp [u,X,planarSample,planarCoordinates]
+  have dy (p : ShiftedPlanarSource) : u p 1=torusHeight b lam (V p) (X p) := by
+    simp [u,X,V,s,planarSample,planarCoordinates,sampledHeight,Function.comp_def,parentObservation]
+  have equal : (fun p => u p 1+F (S p,u p 0))=Y := funext fun p => by
+    rw [dx,dy]; dsimp only [F,Y,S,V]; ring
+  obtain ⟨R,κ,markov,r0,bound,joint,rate⟩ := reference T phys label ml
+  letI := markov
+  let B : Set (ParentObservation × ℕ) := {z | z.2=1}
+  have mb : MeasurableSet B := measurable_snd (measurableSet_singleton 1)
+  have pre : S ⁻¹' B=E := by
+    ext p; change label p=1 ↔ p ∈ E
+    by_cases h : p ∈ E <;> simp [label,h]
+  have jointQ : Q.map (fun p => (S p,Y p))=Q.map S ⊗ₘ κ := by
+    have J := conditional_joint_on_recorded_event P mS my κ joint mb
+    simpa only [pre] using J
+  have ac : Q ≪ P := cond_absolutelyContinuous
+  let ν := (volume.restrict (Ico (0:ℝ) 1) : Measure ℝ)
+  letI : IsProbabilityMeasure ν := ⟨by simp [ν]⟩
+  have fp : MeasurePreserving (Prod.fst : ShiftedPlanarSource → _) P P₀ := ⟨measurable_fst,by simp [P]⟩
+  have gp : MeasurePreserving (fun p => (V p,X p)) P ((η : Measure PhaseSpace).prod ν) :=
+    (trajectory_phase_input η stat 0).comp fp
+  have sampled := gp.quasiMeasurePreserving.ae (der w hw ν)
+  have qs : ∀ᵐ p ∂Q, |A (V p+translationOrbit b (X p),w)|≤m :=
+    Measure.AbsolutelyContinuous.ae_le (Measure.AbsolutelyContinuous.rfl.smul_left _) size
+  have df : ∀ᵐ p ∂Q, ∃ a : ℝ, |a|≤m ∧ HasDerivAt (fun h => F (S p,h)) a (u p 0) := by
+    filter_upwards [ac.ae_le sampled,qs] with p hp hm
+    exact ⟨_,hm,hp⟩
+  have H := differentiable_external_window_entropy Q mS mu mo pastRecord mp mF m df κ r0 t1 bound
+  dsimp only at H
+  have point (p : ShiftedPlanarSource) : u p 1+F (S p,u p 0)=Y p := congrFun equal p
+  simp only [point] at H
+  exact H jointQ (ac.ae_le rate) l L ε hL epos
+
+end Takagi
