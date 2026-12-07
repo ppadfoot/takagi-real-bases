@@ -8,7 +8,7 @@ noncomputable section
 namespace Takagi
 open Set Filter MeasureTheory
 
-private theorem slope_eq_of_half_index {x y : ℝ} (h : ⌊2*x⌋=⌊2*y⌋) :
+theorem tentSlope_eq_of_half_index {x y : ℝ} (h : ⌊2*x⌋=⌊2*y⌋) :
     tentSlope x = tentSlope y := by simp only [tentSlope,h]
 
 /-- At fixed base phase and perturbation, encode each crossing by its time
@@ -77,14 +77,14 @@ theorem conjugate_future_piece_identities {b lam c w : ℝ} (hl : 0 ≤ lam) (h1
     split_ifs at eq with X Y Y
     · have step (t : ℝ) (e : ⌊2*z t j⌋=⌊2*v t j⌋) : inc t j=tentSlope (z t j)*(c^j*w) := by
         simpa [inc,v] using tent_increment_on_piece (z t j) (v t j) e.symm
-      simp only [ds,slope_eq_of_half_index X.symm,slope_eq_of_half_index Y.symm,sub_self,
+      simp only [ds,tentSlope_eq_of_half_index X.symm,tentSlope_eq_of_half_index Y.symm,sub_self,
         step x X,step y Y]
       exact ⟨trivial,by ring⟩
     · obtain ⟨Z,V⟩ : ⌊2*z x j⌋=⌊2*z y j⌋ ∧ ⌊2*v x j⌋=⌊2*v y j⌋ := by simpa using eq
       have dz := tent_increment_on_piece (z x j) (z y j) Z.symm
       have dv := tent_increment_on_piece (v x j) (v y j) V.symm
-      have slopeZ := slope_eq_of_half_index Z.symm
-      have slopeV := slope_eq_of_half_index V.symm
+      have slopeZ := tentSlope_eq_of_half_index Z.symm
+      have slopeV := tentSlope_eq_of_half_index V.symm
       constructor
       · simp only [ds,slopeZ,slopeV]
       · simp only [inc,ds,slopeZ,sub_self,mul_zero,add_zero]
@@ -96,7 +96,7 @@ theorem conjugate_future_piece_identities {b lam c w : ℝ} (hl : 0 ≤ lam) (h1
     have H := tail j hj
     change (if ⌊2*z x j⌋=⌊2*v x j⌋ then Sum.inl () else Sum.inr (⌊2*z x j⌋,⌊2*v x j⌋))=Sum.inl () at H
     split_ifs at H with eq
-    · simp [ds,slope_eq_of_half_index eq.symm]
+    · simp [ds,tentSlope_eq_of_half_index eq.symm]
   have Wv (t : ℝ) (j : ℕ) : W j+b^j*t=v t j := by dsimp [W,v,z]; ring
   have sw (t : ℝ) : Summable (fun j : ℕ => lam^j*inc t j) := by
     have H := (summable_term hl h1 b W t).sub (summable_term hl h1 b U t)
