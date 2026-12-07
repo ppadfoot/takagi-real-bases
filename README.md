@@ -14,7 +14,7 @@ $$
 T_{\psi,\theta}(x)=\sum_{n=0}^{\infty}\lambda^n\psi(b^n x+\theta_n).
 $$
 
-The frequencies are the ordinary real powers $b^n$. The **tent profile** is $\phi(x)=\operatorname{dist}(x,\mathbb{Z})$, the distance to the nearest integer. The classical Takagi function corresponds to $\psi=\phi$, $b=2$, $\lambda=1/2$ and all phases zero.
+The frequencies are the ordinary real powers $b^n$. The **tent profile** is $\phi(x)=\min_{k\in\mathbb{Z}}|x-k|$, the distance to the nearest integer. The classical Takagi function corresponds to $\psi=\phi$, $b=2$, $\lambda=1/2$ and all phases zero.
 
 For an interval $I$ of positive length, write $G_I(f)$ for the graph of $f$ over $I$ and $\dim_H$ for Hausdorff dimension. The paper determines $\dim_H G_I(T_{\phi,\theta})$ for every prescribed phase sequence. It also asks which dimensions can occur when a piecewise linear profile, the base and the amplitude are fixed and only the phases vary.
 
