@@ -14,7 +14,7 @@ $$
 T_\theta(x)=\sum_{n=0}^{\infty}\lambda^n\phi(b^n x+\theta_n).
 $$
 
-**Theorem A of the preprint** gives the Hausdorff dimension of the graph on every interval of positive length. For **every prescribed phase sequence**, including zero, it equals $\max\{1,\,2+\log_b\lambda\}$.
+**Theorem A of the preprint** gives the Hausdorff dimension of the graph on every interval of positive length. For **every prescribed phase sequence**, including zero, it equals $\max\lbrace 1,2+\log_b\lambda\rbrace$.
 
 On a bounded interval, sample $x$ uniformly and map it to the point above it on the graph. The local dimension of this measure exists and equals the same dimension at almost every sampled point. For example, at the golden ratio $b=(1+\sqrt{5})/2$ with $\lambda=b^{-3/4}$, both dimensions are $5/4$.
 
