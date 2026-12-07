@@ -177,8 +177,8 @@ its mass times minus the logarithm of its normalized collision mass. -/
 theorem component_info_ge_collision (ν ρ : Measure ℝ) [IsProbabilityMeasure ν] [IsFiniteMeasure ρ]
     {a r R : ℝ} (hr : 0 < r) (supp : ∀ᵐ y ∂ρ, y ∈ Icc (-R) R)
     (abs : ∀ i, ν.real (scalarGridCell a r i) = 0 → ρ.real (scalarGridCell a r i) = 0)
-    (hm : 0 < ρ.real univ) :
-    ρ.real univ * (-Real.log (collision ρ r) + 2 * Real.log (ρ.real univ)) ≤
+    (hm : 0 < ρ.real univ) {C : ℝ} (hC : collision ρ r ≤ C) :
+    ρ.real univ * (-Real.log C + 2 * Real.log (ρ.real univ)) ≤
       ∫ y, -Real.log (ν.real (scalarGridCell a r (scalarGridIndex a r y))) ∂ρ := by
   set m := ρ.real univ
   set G := gridRange a r R
@@ -208,7 +208,7 @@ theorem component_info_ge_collision (ν ρ : Measure ℝ) [IsProbabilityMeasure 
       have : ∑ i ∈ G, p i ≤ 0 := Finset.sum_nonpos fun i hi => hne i hi
       linarith
     exact lt_of_lt_of_le (by positivity) (Finset.single_le_sum (fun j _ => sq_nonneg (p j)) hi)
-  have col := sum_sq_cells_le_collision ρ (a := a) hr G
+  have col := (sum_sq_cells_le_collision ρ (a := a) hr G).trans hC
   rw [eq2, Real.log_div spos.ne' (by positivity), Real.log_pow]
   have := Real.log_le_log spos col
   push_cast; linarith
@@ -498,5 +498,349 @@ theorem remainder_info_lower (μ : Measure E) [IsProbabilityMeasure μ] (γ : Ke
     have := integral_mono (integrable_const (-1 : ℝ)) iM mlog
     simpa using this
   linarith
+
+
+theorem collision_mono (ν : Measure ℝ) [IsFiniteMeasure ν] {δ δ' : ℝ} (h : δ ≤ δ') :
+    collision ν δ ≤ collision ν δ' :=
+  measureReal_mono (fun w hw => lt_of_lt_of_le hw h) (measure_ne_top _ _)
+
+/-- The eventual entropy bound for one direction, given the decomposition into
+the Frostman piece and the remainder. -/
+theorem entropy_eventually_of_decomposition (μ : Measure E) [IsProbabilityMeasure μ]
+    (γ : Kernel E ℝ) [IsMarkovKernel γ] (ρ' : Kernel E ℝ) [IsFiniteKernel ρ'] (hle : ∀ u, ρ' u ≤ γ u)
+    (β : Measure (E × ℝ)) [IsFiniteMeasure β] (hsum : μ ⊗ₘ γ = β + μ ⊗ₘ ρ') (θ : E)
+    {R t s : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hts : t < s) (hm : 0 < β.real univ)
+    (bounded : ∀ᵐ z ∂(μ ⊗ₘ γ), slopeProj θ z ∈ Icc (-R) R)
+    (coll : ∀ᶠ l : ℕ in atTop, collision (β.map (slopeProj θ)) ((1/2 : ℝ) ^ l) ≤ ((1/2 : ℝ) ^ l) ^ s)
+    (slices : ∀ᵐ z ∂(μ ⊗ₘ ρ'), ∀ t'' < t, ∀ᶠ r in 𝓝[>] (0:ℝ),
+      0 < γ z.1 (ball z.2 r) ∧ γ z.1 (ball z.2 r) ≤ ENNReal.ofReal (r ^ t''))
+    {c : ℝ} (hc : 1 ≤ c) (a : ℕ → ℝ) :
+    ∀ᶠ l : ℕ in atTop, (t + β.real univ * (s - t) / 2) * (l * Real.log 2) ≤
+      scalarGridEntropy ((μ ⊗ₘ γ).map (slopeProj θ)) (a l) (c * (1/2 : ℝ) ^ l) := by
+  set η := μ ⊗ₘ γ
+  set ρr := μ ⊗ₘ ρ'
+  set m := β.real univ
+  have mp := measurable_slopeProj' θ
+  set ν := η.map (slopeProj θ)
+  haveI : IsProbabilityMeasure ν := isProbabilityMeasure_map mp.aemeasurable
+  set βθ := β.map (slopeProj θ)
+  set ρθ := ρr.map (slopeProj θ)
+  have hν : ν = βθ + ρθ := by simp only [ν, βθ, ρθ]; rw [hsum, Measure.map_add _ _ mp]
+  have βη : β ≤ η := by rw [hsum]; exact Measure.le_add_right le_rfl
+  have ρη : ρr ≤ η := by rw [hsum]; exact Measure.le_add_left le_rfl
+  have βν : βθ ≤ ν := by rw [hν]; exact Measure.le_add_right le_rfl
+  have ρν : ρθ ≤ ν := by rw [hν]; exact Measure.le_add_left le_rfl
+  have massρ : ρr.real univ = 1 - m := by
+    have : η.real univ = m + ρr.real univ := by
+      rw [hsum, measureReal_def, Measure.add_apply, ENNReal.toReal_add (measure_ne_top _ _)
+        (measure_ne_top _ _)]; rfl
+    rw [measureReal_univ_eq_one] at this; linarith
+  have massβθ : βθ.real univ = m := by
+    simp only [βθ, measureReal_def, Measure.map_apply mp MeasurableSet.univ, preimage_univ]; rfl
+  have suppβ : ∀ᵐ w ∂βθ, w ∈ Icc (-R) R :=
+    (ae_map_iff mp.aemeasurable measurableSet_Icc).2 (ae_mono βη bounded)
+  have suppρ : ∀ᵐ z ∂ρr, slopeProj θ z ∈ Icc (-R) R := ae_mono ρη bounded
+  have suppρθ : ∀ᵐ w ∂ρθ, w ∈ Icc (-R) R := (ae_map_iff mp.aemeasurable measurableSet_Icc).2 suppρ
+  -- scales
+  let r (l : ℕ) := c * (1/2 : ℝ) ^ l
+  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt c (by norm_num : (1:ℝ) < 2)
+  have rpos : ∀ l, 0 < r l := fun l => by positivity
+  have r0 : Tendsto r atTop (𝓝 0) := by
+    have := (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2)
+      (by norm_num)).const_mul c
+    rwa [mul_zero] at this
+  have r0' : Tendsto r atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨r0, Eventually.of_forall rpos⟩
+  have rk : ∀ l, k ≤ l → r l ≤ (1/2 : ℝ) ^ (l - k) := fun l hl => by
+    simp only [r]
+    have e : (1/2 : ℝ) ^ l = (1/2 : ℝ) ^ (l - k) * (1/2) ^ k := by rw [← pow_add, Nat.sub_add_cancel hl]
+    calc c * (1/2 : ℝ) ^ l ≤ 2 ^ k * (1/2 : ℝ) ^ l := mul_le_mul_of_nonneg_right hk.le (by positivity)
+      _ = (1/2 : ℝ) ^ (l - k) := by
+          rw [e, mul_comm ((1/2 : ℝ) ^ (l - k)), ← mul_assoc, ← mul_pow]; norm_num
+  -- the clipped remainder functions
+  let f (l : ℕ) (z : E × ℝ) : ℝ := max 0 (min t (clippedBallInfo (γ z.1) (r l) z.2 / (-Real.log (r l))))
+  have mf : ∀ l, Measurable (f l) := fun l =>
+    measurable_const.max (measurable_const.min ((measurable_clippedBallInfo_kernel γ (r l)).div_const _))
+  have bf : ∀ l z, 0 ≤ f l z ∧ f l z ≤ t := fun l z => ⟨le_max_left _ _, max_le ht0 (min_le_left _ _)⟩
+  have fconv : ∀ᵐ z ∂ρr, Tendsto (fun l => f l z) atTop (𝓝 t) := by
+    filter_upwards [slices] with z hz
+    rw [Metric.tendsto_atTop]
+    intro ε εp
+    obtain ⟨t'', ht''1, ht''2⟩ : ∃ t'', t - ε < t'' ∧ t'' < t := ⟨t - ε / 2, by linarith, by linarith⟩
+    have ev := r0'.eventually (hz t'' ht''2)
+    have ev1 := r0.eventually (gt_mem_nhds (show (0:ℝ) < 1 by norm_num))
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (ev.and ev1)
+    refine ⟨N, fun l hl => ?_⟩
+    obtain ⟨⟨hp0, hb⟩, hr1⟩ := hN l hl
+    have lr : 0 < -Real.log (r l) := neg_pos.2 (Real.log_neg (rpos l) hr1)
+    have hball : (γ z.1).real (ball z.2 (r l)) ≤ (r l) ^ t'' := by
+      rw [measureReal_def]; exact ENNReal.toReal_le_of_le_ofReal (by positivity) hb
+    have hpos : 0 < (γ z.1).real (ball z.2 (r l)) := by
+      rw [measureReal_def]; exact ENNReal.toReal_pos hp0.ne' (measure_ne_top _ _)
+    have lower : t'' ≤ clippedBallInfo (γ z.1) (r l) z.2 / (-Real.log (r l)) := by
+      rw [le_div_iff₀ lr]
+      apply le_min
+      · nlinarith [lr]
+      · have := Real.log_le_log hpos hball
+        rw [Real.log_rpow (rpos l)] at this; linarith
+    have : t'' ≤ f l z := le_max_of_le_right (le_min ht''2.le lower)
+    rw [Real.dist_eq, abs_lt]; constructor <;> linarith [bf l z]
+  have Xconv : Tendsto (fun l => ∫ z, f l z ∂ρr) atTop (𝓝 (t * (1 - m))) := by
+    have := tendsto_integral_of_dominated_convergence (fun _ => t) (fun l => (mf l).aestronglyMeasurable)
+      (integrable_const t) (fun l => ae_of_all _ fun z => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (bf l z).1]; exact (bf l z).2) fconv
+    rwa [integral_const, smul_eq_mul, massρ, mul_comm] at this
+  -- the lower bound sequence
+  let L (l : ℕ) : ℝ := m * s * (1 - k / l) + (2 * m * Real.log m - 1) / (l * Real.log 2) +
+    (1 - Real.log c / (l * Real.log 2)) * ∫ z, f l z ∂ρr
+  have ln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have Lconv : Tendsto L atTop (𝓝 (m * s + t * (1 - m))) := by
+    have inv : Tendsto (fun l : ℕ => (1 : ℝ) / l) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
+    have h1 : Tendsto (fun l : ℕ => (k : ℝ) / l) atTop (𝓝 0) := by
+      simpa [mul_one_div] using inv.const_mul (k : ℝ)
+    have h2 : Tendsto (fun l : ℕ => (2 * m * Real.log m - 1) / (l * Real.log 2)) atTop (𝓝 0) := by
+      have := inv.const_mul ((2 * m * Real.log m - 1) / Real.log 2)
+      simp only [mul_zero] at this
+      refine this.congr fun l => ?_
+      field_simp; ring
+    have h3 : Tendsto (fun l : ℕ => Real.log c / (l * Real.log 2)) atTop (𝓝 0) := by
+      have := inv.const_mul (Real.log c / Real.log 2)
+      simp only [mul_zero] at this
+      refine this.congr fun l => ?_
+      field_simp; ring
+    have c1 : Tendsto (fun l : ℕ => (1 : ℝ) - k / l) atTop (𝓝 (1 - 0)) := tendsto_const_nhds.sub h1
+    have c3 : Tendsto (fun l : ℕ => (1 : ℝ) - Real.log c / (l * Real.log 2)) atTop (𝓝 (1 - 0)) :=
+      tendsto_const_nhds.sub h3
+    have := ((c1.const_mul (m * s)).add h2).add (c3.mul Xconv)
+    simp only [sub_zero, mul_one, add_zero, one_mul] at this
+    exact this
+  have δpos : 0 < m * (s - t) / 2 := by have := sub_pos.2 hts; positivity
+  have target : m * s + t * (1 - m) = t + 2 * (m * (s - t) / 2) := by ring
+  have evL := Lconv.eventually (lt_mem_nhds (show t + m * (s - t) / 2 < m * s + t * (1 - m) by
+    rw [target]; linarith))
+  -- collision bound at the shifted scales
+  have collk : ∀ᶠ l : ℕ in atTop, collision βθ (r l) ≤ ((1/2 : ℝ) ^ (l - k)) ^ s := by
+    filter_upwards [(tendsto_sub_atTop_nat k).eventually coll, eventually_ge_atTop k] with l hl hkl
+    exact (collision_mono _ (rk l hkl)).trans hl
+  filter_upwards [evL, collk, r0.eventually (gt_mem_nhds (show (0:ℝ) < 1 by norm_num)),
+    eventually_ge_atTop (max k 1)] with l hL hcol hr1 hl
+  have l1 : (1 : ℝ) ≤ l := by exact_mod_cast (le_max_right _ _).trans hl
+  have lk : (k : ℝ) ≤ l := by exact_mod_cast (le_max_left _ _).trans hl
+  have lpos : 0 < (l : ℝ) * Real.log 2 := by positivity
+  have hr : 0 < r l := rpos l
+  -- split the entropy over the two parts
+  set g : ℝ → ℝ := fun w => -Real.log (ν.real (scalarGridCell (a l) (r l) (scalarGridIndex (a l) (r l) w)))
+  have suppν : ∀ᵐ w ∂ν, w ∈ Icc (-R) R := (ae_map_iff mp.aemeasurable measurableSet_Icc).2 bounded
+  have ig1 : Integrable g βθ := (integral_cell_fun βθ (a := a l) hr suppβ
+    (fun i => -Real.log (ν.real (scalarGridCell (a l) (r l) i)))).1
+  have ig2 : Integrable g ρθ := (integral_cell_fun ρθ (a := a l) hr suppρθ
+    (fun i => -Real.log (ν.real (scalarGridCell (a l) (r l) i)))).1
+  have split : scalarGridEntropy ν (a l) (r l) = ∫ w, g w ∂βθ + ∫ w, g w ∂ρθ := by
+    unfold scalarGridEntropy
+    rw [show (∫ y, -Real.log (ν.real (scalarGridCell (a l) (r l) (scalarGridIndex (a l) (r l) y))) ∂ν) =
+      ∫ w, g w ∂ν from rfl]
+    conv_lhs => rw [hν]
+    exact integral_add_measure ig1 ig2
+  -- the Frostman piece
+  have absβ : ∀ i, ν.real (scalarGridCell (a l) (r l) i) = 0 → βθ.real (scalarGridCell (a l) (r l) i) = 0 :=
+    fun i h => le_antisymm (by
+      rw [← h, measureReal_def, measureReal_def]
+      exact ENNReal.toReal_mono (measure_ne_top _ _) (βν _)) measureReal_nonneg
+  have A := component_info_ge_collision ν βθ hr suppβ absβ (massβθ ▸ hm) hcol
+  rw [massβθ] at A
+  have colpow : -Real.log (((1/2 : ℝ) ^ (l - k)) ^ s) = (l - k) * s * Real.log 2 := by
+    have hkl : k ≤ l := (le_max_left _ _).trans hl
+    rw [Real.log_rpow (by positivity), Real.log_pow, one_div, Real.log_inv, Nat.cast_sub hkl]
+    ring
+  -- the remainder
+  have B := remainder_info_lower μ γ ρ' hle θ ν ρν (a := a l) hr hr1.le suppρ
+  have clip : (-Real.log (r l)) * ∫ z, f l z ∂ρr ≤ ∫ z, clippedBallInfo (γ z.1) (r l) z.2 ∂ρr := by
+    rw [← integral_const_mul]
+    have hL0 : 0 < -Real.log (r l) := neg_pos.2 (Real.log_neg hr hr1)
+    apply integral_mono ((integrable_const _).mono' ((mf l).const_mul _).aestronglyMeasurable
+        (ae_of_all _ fun z => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hL0.le (bf l z).1)]
+          exact mul_le_mul_of_nonneg_left (bf l z).2 hL0.le))
+      (integrable_of_norm_le (measurable_clippedBallInfo_kernel γ (r l)).aestronglyMeasurable
+        (-Real.log (r l)) fun z => by
+          have := clippedBallInfo_bounds (γ z.1) hr hr1.le z.2
+          rw [Real.norm_eq_abs, abs_of_nonneg this.1]; exact this.2)
+    intro z
+    have cb := (clippedBallInfo_bounds (γ z.1) hr hr1.le z.2).1
+    calc -Real.log (r l) * f l z
+        ≤ -Real.log (r l) * max 0 (clippedBallInfo (γ z.1) (r l) z.2 / (-Real.log (r l))) :=
+          mul_le_mul_of_nonneg_left (max_le_max le_rfl (min_le_right _ _)) hL0.le
+      _ = clippedBallInfo (γ z.1) (r l) z.2 := by
+          rw [max_eq_right (div_nonneg cb hL0.le)]; exact mul_div_cancel₀ _ hL0.ne'
+  have logr : -Real.log (r l) = l * Real.log 2 - Real.log c := by
+    simp only [r]; rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, one_div, Real.log_inv]; ring
+  have Lmul : L l * (l * Real.log 2) = m * ((l - k) * s * Real.log 2 + 2 * Real.log m) +
+      (l * Real.log 2 - Real.log c) * (∫ z, f l z ∂ρr) - 1 := by
+    simp only [L]; field_simp; ring
+  have ent : scalarGridEntropy ((μ ⊗ₘ γ).map (slopeProj θ)) (a l) (c * (1/2 : ℝ) ^ l) =
+      ∫ w, g w ∂βθ + ∫ w, g w ∂ρθ := split
+  rw [ent]
+  calc (t + m * (s - t) / 2) * (l * Real.log 2) ≤ L l * (l * Real.log 2) :=
+        mul_le_mul_of_nonneg_right hL.le lpos.le
+    _ = _ := Lmul
+    _ ≤ _ := by rw [colpow] at A; rw [logr] at clip; linarith
+
+
+/-- Higher Fourier moments follow from lower ones, since characteristic
+functions of probabilities have modulus at most one. -/
+theorem moment_mono (ω : Measure E) [IsProbabilityMeasure ω] {p p' ρ Cω : ℝ} (hp : 0 ≤ p)
+    (hpp : p ≤ p')
+    (hω : ∀ e : E, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →
+      ∫ ξ, ‖charFun ω (ξ • e)‖ ^ p ∂gaussianReal 0 w ≤ Cω * (w:ℝ) ^ (-(1 - ρ) / 2)) :
+    ∀ e : E, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →
+      ∫ ξ, ‖charFun ω (ξ • e)‖ ^ p' ∂gaussianReal 0 w ≤ Cω * (w:ℝ) ^ (-(1 - ρ) / 2) := by
+  intro e he w hw
+  have m : Measurable (fun ξ : ℝ => ‖charFun ω (ξ • e)‖) :=
+    ((measurable_charFun (μ := ω)).comp (measurable_id.smul_const e)).norm
+  refine le_trans (integral_mono (integrable_of_norm_le (m.pow_const p').aestronglyMeasurable 1
+      fun ξ => ?_) (integrable_of_norm_le (m.pow_const p).aestronglyMeasurable 1 fun ξ => ?_)
+      fun ξ => ?_) (hω e he w hw)
+  · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact Real.rpow_le_one (norm_nonneg _) (norm_charFun_le_one _) (hp.trans hpp)
+  · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact Real.rpow_le_one (norm_nonneg _) (norm_charFun_le_one _) hp
+  · exact Real.rpow_le_rpow_of_exponent_ge' (norm_nonneg _) (norm_charFun_le_one _) hp hpp
+
+/-- **Lemma B.1 (gain over the vertical slices).** Let `μ ⊗ γ` be a compactly
+supported probability on `E × ℝ` whose horizontal law has lower local dimension at
+least `h > 0` on a set of positive measure and whose slices have lower local
+dimension at least `t`. For a direction law with the Fourier moment bound of
+exponent `ρ < 1 - t`, almost every projection `(u,y) ↦ y + ⟪θ,u⟫` has lower
+entropy dimension strictly above `t`, uniformly over grid translations. -/
+theorem slice_gain_entropy (μ : Measure E) [IsProbabilityMeasure μ] (γ : Kernel E ℝ)
+    [IsMarkovKernel γ] (ω : Measure E) [IsProbabilityMeasure ω]
+    {M0 t ρ p Cω h : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) (hρt : ρ < 1 - t) (hp : 1 < p) (hC : 1 ≤ Cω)
+    (hh : 0 < h)
+    (hω : ∀ e : E, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →
+      ∫ ξ, ‖charFun ω (ξ • e)‖ ^ p ∂gaussianReal 0 w ≤ Cω * (w:ℝ) ^ (-(1 - ρ) / 2))
+    (bounded : ∀ᵐ z ∂(μ ⊗ₘ γ), ‖z.1‖ ≤ M0 ∧ |z.2| ≤ M0)
+    {A : Set E} (hA : MeasurableSet A) (hμA : 0 < μ A)
+    (horiz : ∀ᵐ u ∂(μ.restrict A), ∀ᶠ r in 𝓝[>] (0:ℝ), μ (ball u r) ≤ ENNReal.ofReal (r ^ h))
+    (slices : ∀ᵐ z ∂(μ ⊗ₘ γ), ∀ t' < t, ∀ᶠ r in 𝓝[>] (0:ℝ),
+      0 < γ z.1 (ball z.2 r) ∧ γ z.1 (ball z.2 r) ≤ ENNReal.ofReal (r ^ t')) :
+    ∃ δ > 0, ∀ᵐ θ ∂ω, ∀ c : ℝ, 1 ≤ c → ∀ a : ℕ → ℝ, ∀ᶠ l : ℕ in atTop,
+      (t + δ) * (l * Real.log 2) ≤
+        scalarGridEntropy ((μ ⊗ₘ γ).map (slopeProj θ)) (a l) (c * (1/2 : ℝ) ^ l) := by
+  set η := μ ⊗ₘ γ
+  -- exponents
+  set p' := p + (1 - ρ) / h + 1
+  have hp' : 1 < p' := by have : 0 < (1 - ρ) / h := div_pos (by linarith) hh; simp only [p']; linarith
+  set q' := Real.conjExponent p'
+  have hpq : p'.HolderConjugate q' := Real.HolderConjugate.conjExponent hp'
+  have hω' := moment_mono ω (by linarith) (show p ≤ p' by simp only [p']; have := div_pos (show (0:ℝ) < 1 - ρ by linarith) hh; linarith) hω
+  have ha : 0 < (1 - ρ) / p' := div_pos (by linarith) (by linarith)
+  have hah : (1 - ρ) / p' < h := by
+    rw [div_lt_iff₀ (by linarith)]
+    have : (1 - ρ) / h * h = 1 - ρ := div_mul_cancel₀ _ hh.ne'
+    simp only [p']; nlinarith
+  set ε := min (t / 2) ((1 - ρ - t) / (2 * p'))
+  have εp : 0 < ε := lt_min (by linarith) (div_pos (by linarith) (by linarith))
+  set t' := t - ε
+  have ht'0 : 0 < t' := by have := min_le_left (t / 2) ((1 - ρ - t) / (2 * p')); simp only [t']; linarith
+  have ht't : t' < t := by simp only [t']; linarith
+  have ht'1 : t' ≤ 1 := by linarith
+  set s0 := t' / q' + (1 - ρ) / p'
+  have hq' : 1 / q' = 1 - 1 / p' := by
+    have := hpq.inv_add_inv_eq_one; rw [one_div, one_div]; linarith
+  have hs0 : t < s0 := by
+    have e1 : s0 = t' - t' / p' + (1 - ρ) / p' := by
+      simp only [s0]; rw [div_eq_mul_one_div t' q', hq']; ring
+    have e2 : ε ≤ (1 - ρ - t) / (2 * p') := min_le_right _ _
+    have e3 : (1 - ρ - t) / (2 * p') < (1 - ρ - t') / p' - ε + (1 - ρ - t) / (2 * p') + ε := by
+      have : (1 - ρ - t) / p' ≤ (1 - ρ - t') / p' :=
+        div_le_div_of_nonneg_right (by linarith) (by linarith)
+      have h2 : (1 - ρ - t) / (2 * p') * 2 = (1 - ρ - t) / p' := by field_simp; ring
+      nlinarith [div_pos (show 0 < 1 - ρ - t by linarith) (show (0:ℝ) < 2 * p' by linarith)]
+    rw [e1]
+    have : t' - t' / p' + (1 - ρ) / p' = t - ε + (1 - ρ - t') / p' := by simp only [t']; ring
+    rw [this]
+    have : (1 - ρ - t) / p' ≤ (1 - ρ - t') / p' := div_le_div_of_nonneg_right (by linarith) (by linarith)
+    have h2 : (1 - ρ - t) / (2 * p') * 2 = (1 - ρ - t) / p' := by field_simp; ring
+    nlinarith [div_pos (show 0 < 1 - ρ - t by linarith) (show (0:ℝ) < 2 * p' by linarith)]
+  obtain ⟨s, hts, hss0⟩ := exists_between hs0
+  -- sets with power bounds on balls
+  obtain ⟨mTh, monoTh, boundTh, exhTh⟩ := rational_frostman (fun (u : E) r => μ (ball u r))
+    (fun u r r' hrr' => measure_mono (ball_subset_ball hrr'))
+    (fun r => Kernel.measurable_kernel_prodMk_left (κ := Kernel.const E μ)
+      (measurableSet_lt (measurable_snd.dist measurable_fst) measurable_const))
+    (fun u r => prob_le_one) hh.le
+  obtain ⟨mT, monoT, boundT, exhT⟩ := rational_frostman (fun (z : E × ℝ) r => γ z.1 (ball z.2 r))
+    (fun z r r' hrr' => measure_mono (ball_subset_ball hrr'))
+    (fun r => measurable_kernel_ball γ r) (fun z r => prob_le_one) ht'0.le
+  set Th := fun n : ℕ => {u | ∀ r : ℚ, 0 < (r:ℝ) → μ (ball u r) ≤ ENNReal.ofReal (n * (r:ℝ) ^ h)}
+  set T := fun n : ℕ => {z : E × ℝ | ∀ r : ℚ, 0 < (r:ℝ) → γ z.1 (ball z.2 r) ≤ ENNReal.ofReal (n * (r:ℝ) ^ t')}
+  set G := fun n : ℕ => (A ∩ Th n) ×ˢ (univ : Set ℝ) ∩ T n
+  have mG : ∀ n, MeasurableSet (G n) := fun n => ((hA.inter (mTh n)).prod MeasurableSet.univ).inter (mT n)
+  have monoG : Monotone G := fun n m hnm => inter_subset_inter
+    (prod_mono (inter_subset_inter_right _ (monoTh hnm)) subset_rfl) (monoT hnm)
+  obtain ⟨n, hn⟩ : ∃ n, 0 < η (G n) := by
+    have claim : ∀ᵐ z ∂η, z.1 ∈ A → ∃ n, z ∈ G n := by
+      have h1 : ∀ᵐ u ∂μ, u ∈ A → ∃ n, u ∈ Th n := by
+        rw [← ae_restrict_iff' hA]; exact horiz.mono fun u hu => exhTh u hu
+      have h1' : ∀ᵐ z ∂η, z.1 ∈ A → ∃ n, z.1 ∈ Th n := by
+        have : ∀ᵐ u ∂η.map Prod.fst, u ∈ A → ∃ n, u ∈ Th n := by
+          rw [← Measure.fst, Measure.fst_compProd]; exact h1
+        exact ae_of_ae_map measurable_fst.aemeasurable this
+      have h2 : ∀ᵐ z ∂η, ∃ n, z ∈ T n := slices.mono fun z hz =>
+        exhT z ((hz t' ht't).mono fun r hr => hr.2)
+      filter_upwards [h1', h2] with z hz1 hz2 hzA
+      obtain ⟨n1, hn1⟩ := hz1 hzA
+      obtain ⟨n2, hn2⟩ := hz2
+      exact ⟨max n1 n2, ⟨⟨hzA, monoTh (le_max_left _ _) hn1⟩, mem_univ _⟩, monoT (le_max_right _ _) hn2⟩
+    have hAη : η (A ×ˢ univ) = μ A := by
+      rw [Measure.compProd_apply_prod hA MeasurableSet.univ]; simp
+    have le : η (A ×ˢ univ) ≤ η (⋃ n, G n) := by
+      apply measure_mono_ae
+      filter_upwards [claim] with z hz hzA
+      obtain ⟨n, hn⟩ := hz hzA.1
+      exact mem_iUnion.2 ⟨n, hn⟩
+    rw [monoG.measure_iUnion, hAη] at le
+    have := hμA.trans_le le
+    exact lt_iSup_iff.1 this
+  set S := A ∩ Th n
+  have hS : MeasurableSet S := hA.inter (mTh n)
+  set β := η.restrict (G n)
+  have hβ : β = (μ.restrict S) ⊗ₘ restrictKernel γ (T n) := restrict_compProd_eq μ γ hS (mT n)
+  set ρ' := restrictKernel γ (G n)ᶜ
+  have hρ : η.restrict (G n)ᶜ = μ ⊗ₘ ρ' := by
+    have := restrict_compProd_eq μ γ MeasurableSet.univ (mG n).compl
+    rwa [Measure.restrict_univ, univ_prod_univ, univ_inter] at this
+  have hsum : η = β + μ ⊗ₘ ρ' := by rw [← hρ]; exact (Measure.restrict_add_restrict_compl (mG n)).symm
+  have hm : 0 < β.real univ := by
+    rw [measureReal_def, Measure.restrict_apply_univ]
+    exact ENNReal.toReal_pos hn.ne' (measure_ne_top _ _)
+  -- collision estimate for the Frostman piece
+  have coll := slice_gain_collision (μ.restrict S) (restrictKernel γ (T n))
+    (fun u => (restrictKernel_le γ (mT n) u univ).trans prob_le_one) ω hpq (by linarith) hC hω' ha hah ht'1
+    (Dσ := (2:ℝ) ^ h * n) (Dκ := (2:ℝ) ^ t' * n) (s := s) (by positivity) (by positivity)
+    (by
+      filter_upwards [ae_restrict_mem hS] with u hu r hr
+      exact (Measure.restrict_le_self _).trans (boundTh n u hu.2 r hr))
+    (fun u => by
+      rw [restrictKernel_eq γ (mT n) u]
+      filter_upwards [ae_restrict_mem (measurable_prodMk_left (mT n))] with y hy r hr
+      exact (Measure.restrict_le_self _).trans (boundT n (u, y) hy r hr))
+    hss0
+  rw [← hβ] at coll
+  refine ⟨β.real univ * (s - t) / 2, by have := sub_pos.2 hts; positivity, ?_⟩
+  filter_upwards [coll] with θ hθ c hc a
+  have bndθ : ∀ᵐ z ∂η, slopeProj θ z ∈ Icc (-(M0 + ‖θ‖ * M0)) (M0 + ‖θ‖ * M0) := by
+    filter_upwards [bounded] with z hz
+    have hi := abs_real_inner_le_norm θ z.1
+    have : |slopeProj θ z| ≤ M0 + ‖θ‖ * M0 := by
+      unfold slopeProj
+      calc |z.2 + ⟪θ, z.1⟫_ℝ| ≤ |z.2| + |⟪θ, z.1⟫_ℝ| := abs_add _ _
+        _ ≤ M0 + ‖θ‖ * M0 := add_le_add hz.2 (hi.trans (mul_le_mul_of_nonneg_left hz.1 (norm_nonneg _)))
+    exact abs_le.1 this
+  have slicesρ : ∀ᵐ z ∂(μ ⊗ₘ ρ'), ∀ t'' < t, ∀ᶠ r in 𝓝[>] (0:ℝ),
+      0 < γ z.1 (ball z.2 r) ∧ γ z.1 (ball z.2 r) ≤ ENNReal.ofReal (r ^ t'') := by
+    rw [← hρ]; exact ae_restrict_of_ae slices
+  exact entropy_eventually_of_decomposition μ γ ρ' (fun u => restrictKernel_le γ (mG n).compl u) β hsum θ
+    ht0.le ht1 hts hm bndθ hθ slicesρ hc a
 
 end Takagi
