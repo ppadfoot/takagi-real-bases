@@ -30,11 +30,11 @@
 \hypersetup{pdftitle={Hausdorff dimension of Takagi graphs for real bases},pdfauthor={Timofei Iuzhakov},pdfsubject={Generalized Takagi series with prescribed phases},pdfkeywords={Takagi function, Takagi--Landsberg functions, Hausdorff dimension, non-integer bases, phase spectrum, exact dimensionality}}
 \title{Hausdorff dimension of Takagi graphs for real bases}
 \author{Timofei Iuzhakov\\[3pt]\small\href{mailto:yuzhakovtimofei@gmail.com}{\texttt{yuzhakovtimofei@gmail.com}}}
-\date{6 December 2026}
+\date{7 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $b>1$ be real, $0<\lambda<1$, and let $\theta_n$ be any prescribed phases. We prove that the graph of $\sum_{n\ge0}\lambda^n\dist(b^nx+\theta_n,\mathbb Z)$ on every interval of positive length has Hausdorff dimension $\max\{1,2+\log_b\lambda\}$. The image of normalised length on a bounded interval is exact dimensional with the same exponent. For every nonconstant periodic piecewise linear profile with finitely many pieces and $b\lambda>1$, the set of attainable graph dimensions is either the singleton $\{2+\log_b\lambda\}$ or the full interval $[1,2+\log_b\lambda]$. The interval occurs precisely when some periodic phase cancels the two-sided increment at every displacement. A finite list of parameter pairs and their simultaneous roots describes all exceptions for a fixed profile. The geometric step connects small-square mass to the length of a height return. For the tent, its first Fourier harmonic rules out cancellation uniformly in the base and the phases.
+Let $b>1$ be real, $0<\lambda<1$, and let $\theta_n$ be any prescribed phases. We prove that the graph of $\sum_{n\ge0}\lambda^n\dist(b^nx+\theta_n,\mathbb Z)$ on every interval of positive length has Hausdorff dimension $\max\{1,2+\log_b\lambda\}$. The image of normalised length on a bounded interval is exact dimensional with the same exponent. For every nonconstant periodic piecewise linear profile with finitely many pieces and $b\lambda>1$, the set of attainable graph dimensions is either the singleton $\{2+\log_b\lambda\}$ or the full interval $[1,2+\log_b\lambda]$. The interval occurs precisely when some periodic phase cancels the two-sided increment at every displacement. A finite list of parameter pairs and their simultaneous roots describes all exceptions for a fixed profile. The mass of a small square is controlled by a height return. In the noncancelling case the available slopes support a measure satisfying a Fourier moment bound. It forces a strict gain in projected entropy if the height dimension is below one and a limiting magnification retains positive horizontal dimension. For the tent, its first Fourier harmonic rules out cancellation uniformly in the base and the phases.
 \end{abstract}
 \noindent\small\textit{2020 Mathematics Subject Classification.} Primary 28A80. Secondary 26A27, 37C45.\normalsize
 
@@ -65,12 +65,12 @@ Consider now a nonconstant continuous periodic piecewise linear profile with fin
 The negative-index terms converge locally uniformly because their Lipschitz constants form a summable geometric sequence. Call $V$ cancelling when $F_V$ vanishes for every $u\in\mathbb R$.
 
 \begin{mainresult}[The phase spectrum]\label{thm:spectrum-main}
-Fix such a profile, $b>1$ and $b^{-1}<\lambda<1$. If there is no cancelling phase, every prescribed phase gives graph and natural measure of dimension $D$ as in Theorem~\ref{thm:tent}. If a cancelling phase exists, there is a periodic cancelling phase. In this case every $d\in[1,D]$ is realised on all nondegenerate intervals by a single one-sided phase extending any specified finite prefix. These are all the attainable Hausdorff dimensions.
+Fix such a profile, $b>1$ and $b^{-1}<\lambda<1$. If there is no cancelling phase, every prescribed phase gives graph and natural measure of dimension $D$ as in Theorem~\ref{thm:tent}. If a cancelling phase exists, there is a periodic cancelling phase. In this case for every $d\in[1,D]$ and any specified finite prefix, a single one-sided phase extending that prefix gives a graph of Hausdorff dimension $d$ on every nondegenerate interval. These are all the attainable Hausdorff dimensions.
 \par
 For each fixed profile, there is a finite list of pairs $(R,L)$, where $R>1$ is rational and $R^{-1}<L<1$, such that the second case occurs precisely at $(b,\lambda)=(R^{1/n},L^{1/n})$ for a listed pair and a positive integer $n$. The list is effectively computable for algebraic breakpoint locations and slope jumps.
 \end{mainresult}
 
-A cancelling phase makes $T_{\psi,\theta}$ Lipschitz by expressing it as the negative-index sum up to a constant. For example, take $b=2$, a nonconstant periodic polygonal $g$, and $\psi(t)=g(t)-\lambda g(2t)$. At zero phase all successive terms telescope to $g(x)$. Theorem~\ref{thm:spectrum-main} says that this one cancellation allows every intermediate dimension at the very same profile, base and amplitude. It does not assign a dimension from the mere fact that a particular phase is nonperiodic.
+A cancelling phase makes $T_{\psi,\theta}$ Lipschitz since the one-sided function equals its value at zero minus the negative-index increment sum. For example, take $b=2$, a nonconstant periodic polygonal $g$, and $\psi(t)=g(t)-\lambda g(2t)$. At zero phase all successive terms telescope to $g(x)$. Theorem~\ref{thm:spectrum-main} says that this one cancellation allows every intermediate dimension at the very same profile, base and amplitude. It does not assign a dimension from the mere fact that a particular phase is nonperiodic.
 
 \subsection{The geometric mechanism}
 A horizontal interval of radius $r$ can see a vertical oscillation of order $r^\alpha$, but oscillation alone does not measure how often the height returns near its value at the centre. Set $q=(b\lambda)^{-1}$ and $h(x)_j=b^jx\bmod1$, and write $S$ for the left shift. For a bounded interval $I$, an interior input $x$ and $b^{-n}<\dist(x,\partial I)$, the square of radius $b^{-n}$ about the point above $x$ on the two-sided graph has mass
@@ -80,13 +80,13 @@ A horizontal interval of radius $r$ can see a vertical oscillation of order $r^\
 \]
 The factor $b^{-n}$ accounts for horizontal scale. When the closed phase family is invariant under shifts in both directions and under all translations by $h(t)$, and contains no cancelling phase, the length on the right is $q^{n+o(n)}$ for almost every centre of every prescribed phase. This supplies the remaining $1-\alpha$ in the dimension. The one-sided and two-sided graphs differ by a Lipschitz vertical shear.
 
-There are two distinct steps in proving this return law. For stationary laws on the phase space, a projection argument forces the dimension of the height to be one unless the whole increment cancels. Different contraction rates can be processed in order. When they agree, the horizontal coefficients and the correction to the slope are generated by the same variable. Section~\ref{sec:kinks} constructs their joint distribution from the jumps of the slope. A separate transfer lemma (Section~\ref{sec:transfer}) then gives a result for each fixed sequence, including zero phase. Finally, the spectral coefficient at frequency one, extracted from $F_V(\cdot+u)-F_V(\cdot)$ after division by $e^{2\pi i u}-1$ for $u\notin\mathbb Z$, has modulus at least $1/(2\pi^2)$ for the tent. This single estimate excludes the exceptional branch at every base.
+To obtain the stationary return exponent, let $t$ be the dimension of the height law. In a limiting magnification the conditional vertical measures at fixed horizontal coordinates still have dimension $t$. In the noncancelling case the slope law can be chosen to satisfy the Fourier moment bound in Section~\ref{sec:projection}. If $t<1$ and the horizontal marginal has positive dimension, this bound forces the mean entropy of the projected height above $t$ per scale. The same projections come from physical heights whose mean entropy is at most $t$ per scale. This contradiction determines the stationary height exponent (Sections~\ref{sec:projection}--\ref{sec:dichotomy}). When two horizontal scales coincide, Section~\ref{sec:kinks} constructs their joint coefficients from the kinks using a single parameter. The transfer lemma in Section~\ref{sec:transfer} then applies to each prescribed phase, including zero. Finally, the spectral coefficient at frequency one, extracted from $F_V(\cdot+u)-F_V(\cdot)$ after division by $e^{2\pi i u}-1$ for $u\notin\mathbb Z$, has modulus at least $1/(2\pi^2)$ for the tent. This single estimate excludes the exceptional branch at every base.
 
 \subsection{Relation to earlier work}
-Mauldin and Williams already used two-sided increments with prescribed phases. For the tent at fixed $\alpha$, their Theorem~8 gives the lower bound $2-\alpha-C/\log b$ for all sufficiently large real $b$ \cite{MW}. Hu and Lau studied the two-sided increment at zero phase and used it to characterise their $\mathcal K$-dimension of Weierstrass-type graphs \cite[Theorem~4.1 and Proposition~4.3]{HuLau}; for the unshifted tent they obtained $\mathcal K$-dimension $2-\alpha$. B\'ar\'any, Hochman and Rapaport computed the Hausdorff dimension of the dyadic Takagi--Landsberg graph throughout the supercritical range \cite[Corollary~7.6]{BHR}. Anttila, B\'ar\'any and K\"aenm\"aki studied its slices \cite{ABK}. Han Yu studied weak tangents and level sets in the real-power model \cite{HanYu}. B\'ar\'any, Rams and Simon proved the formula for the graph defined using iterates of $f_b(x)=bx\bmod 1$ \cite[Section~6.2, Theorem~6.2]{BRS}. Their zero-phase graph is exactly \eqref{eq:series} at integer $b$. For example, at $b=3/2$ and $x=3/4$ one has $f_b^2(x)=3/16$, whereas the fractional part of $b^2x$ is $11/16$, giving tent values $3/16$ and $5/16$. Ren and Shen proved a sharp dichotomy at integer bases with zero phase for every real analytic periodic profile \cite{RenShen}. Yu, Selmi, Liang and Li expressly pose the dimension problem for the unshifted, real-power model \cite[Introduction]{JCAM}. Theorem~\ref{thm:tent} treats the unshifted lower bound together with arbitrary prescribed phases and their natural graph measures. Hunt proved an almost-sure Hausdorff formula for random phases in the cosine model; his profile hypothesis excludes the tent \cite{Hunt}. The passage from one-sided to two-sided increments by a Lipschitz shear and the use of physical scale windows also occur in the author's earlier real-base cosine preprint \cite{Iuzhakov}. In the present setting the jumps in the slope give the directions used in the projection argument and also permit an arithmetic classification of cancellation.
+Mauldin and Williams already used two-sided increments with prescribed phases. For the tent at fixed $\alpha$, their Theorem~8 gives the lower bound $2-\alpha-C/\log b$ for all sufficiently large real $b$ \cite{MW}. Hu and Lau studied the two-sided increment at zero phase and used it to characterise their $\mathcal K$-dimension of Weierstrass-type graphs \cite[Theorem~4.1 and Proposition~4.3]{HuLau}; for the unshifted tent they obtained $\mathcal K$-dimension $2-\alpha$. B\'ar\'any, Hochman and Rapaport computed the Hausdorff dimension of the dyadic Takagi--Landsberg graph throughout the supercritical range \cite[Corollary~7.6]{BHR}. Anttila, B\'ar\'any and K\"aenm\"aki studied its slices \cite{ABK}. Han Yu studied weak tangents and level sets in the real-power model \cite{HanYu}. B\'ar\'any, Rams and Simon proved the formula for the graph defined using iterates of $f_b(x)=bx\bmod 1$ \cite[Section~6.2, Theorem~6.2]{BRS}. Their zero-phase graph is exactly \eqref{eq:series} at integer $b$. For example, at $b=3/2$ and $x=3/4$ one has $f_b^2(x)=3/16$, whereas the fractional part of $b^2x$ is $11/16$, giving tent values $3/16$ and $5/16$. Ren and Shen proved a sharp dichotomy at integer bases with zero phase for every real analytic periodic profile \cite{RenShen}. Yu, Selmi, Liang and Li expressly pose the dimension problem for the unshifted, real-power model \cite[Introduction]{JCAM}. Theorem~\ref{thm:tent} treats the unshifted lower bound together with arbitrary prescribed phases and their natural graph measures. Hunt proved an almost-sure Hausdorff formula for random phases in the cosine model; his profile hypothesis excludes the tent \cite{Hunt}. The passage from one-sided to two-sided increments by a Lipschitz shear and the use of physical scale windows also occur in the author's earlier real-base cosine preprint \cite{Iuzhakov}. In the present setting the jumps in the slope give the directions used in the projection argument and also permit an arithmetic classification of cancellation. Wu's countable-exception theorem for planar CP-distributions \cite{Wu} and the restricted projection theorem of Cohen, Shmerkin, Wang and Zakharov \cite{CSWZ} give optimal projection dimensions under their respective hypotheses. A strict entropy gain for the conditional measures in our magnifications suffices here. Appendix~\ref{app:strict-gain} derives it from concentration estimates for sums of independent slopes.
 
 
-Sections~\ref{sec:transfer}--\ref{sec:dichotomy} prove Theorem~\ref{thm:tent} and the full-dimension criterion. Sections~\ref{sec:jumps} and~\ref{sec:period} recover the exceptional parameters and a periodic witness from the slope jumps. Section~\ref{sec:spectrum} completes Theorem~\ref{thm:spectrum-main} using Bara\'nski's sparse-frequency theorem \cite{Baranski}. The appendices give further results about sparse phases, finite Fourier spectra and one sequence of phases that works simultaneously for every Lipschitz profile of the stated class.
+Sections~\ref{sec:transfer}--\ref{sec:dichotomy} prove Theorem~\ref{thm:tent} and the full-dimension criterion. Sections~\ref{sec:jumps} and~\ref{sec:period} recover the exceptional parameters and a periodic witness from the slope jumps. Section~\ref{sec:spectrum} completes Theorem~\ref{thm:spectrum-main} using Bara\'nski's sparse-frequency theorem \cite{Baranski}. Appendices~\ref{app:sparse}--\ref{app:normal} treat sparse phases, finite Fourier spectra and one sequence of phases that works simultaneously for every Lipschitz profile of the stated class.
 
 \section{From stationary heights to individual graphs}\label{sec:transfer}
 
@@ -180,7 +180,7 @@ Let $\mathcal S$ be the shift on trajectories. The similarity maps the ball at o
 After division by $n$ we may replace $\log J_{n-j}$ by $\log J_\infty$. For $n-j\ge M$ the mean absolute error is bounded by the ergodic average of $\sup_{h\ge M}|\log J_h-\log J_\infty|$, whose expectation tends to zero as $M\to\infty$. For each of the last $M$ indices, integrability of the same majorant at $M=1$ and Borel--Cantelli give an error $o(n)$ almost surely. The ergodic theorem now gives \eqref{eq:similarity-entropy}, and monotonicity of ball masses supplies the intermediate radii.
 \end{proof}
 
-The proposition also applies after adjoining a mark to the state whenever, on a specified branch, the parent and child values of the mark determine one another given the state and branch. Marks obtained from the same stationary trajectory preserve ergodicity.
+In the coding above, conditioning on $(s,i)$ is equivalent to conditioning on the child state $s_i$. If a mark $M$ measurable on the ergodic trajectory and its child $M'$ determine one another given $(s,i)$, then conditioning on $(s,i,M)$ is equivalent to conditioning on $(s_i,M')$. Thus the child-law hypothesis persists after adjoining this mark, and the marked trajectory remains ergodic. For a general state process it suffices to check this child-law hypothesis for the joint observable and mark.
 
 Apply Proposition~\ref{prop:similarity} to $Z=x$. The contraction is $b^{-1}$ and $i$ is determined by $(s,x)$. Lemma~\ref{lem:state-interval} gives $d_x=1$, hence $H(i\mid s)=\log b$. Apply the proposition again to the scalar height $Z=F_V(x)$, using \eqref{eq:height-branch}. Denote its conditional exact dimension by $t_\mu$. Then $0\le t_\mu\le1$ and
 \begin{equation}
@@ -353,19 +353,19 @@ support of its law as $w$ varies at the fixed center $(s,u)$.
 All the data defining the partition and coefficients are measurable.
 
 \begin{lemma}[Projection at the slowest scale]\label{lem:projection}
-Suppose that at almost every $(s,u)$ there is a probability
-$\omega$ on $\Gamma_{s,u}$ such that, for each fixed probability
-$\eta$ supported on a slice where all fast coordinates are constant,
+Suppose $t<1$. At almost every $(s,u)$ assume that there is a
+probability on $\Gamma_{s,u}$ whose marginal $\omega$ on the
+coefficients of $U_*$ satisfies
 \begin{equation}\label{eq:projection-directions}
- \underline{\dim}_H(\pi_\theta)_*\eta
-   =\min\{1,\underline{\dim}_H\eta\}
-   \quad\text{for $\omega$-almost every $\theta$.}
+ \sup_{|e|=1}\int_{-R}^R |\widehat\omega(\xi e)|^p\,d\xi
+       \le A R^\rho\qquad(R\ge1)
 \end{equation}
-The probability may depend on the center, and the exceptional set
-of coefficients may depend on $\eta$. In the planar case of one real
-horizontal coordinate, it suffices that $\Gamma_{s,u}$ carry a
-nonatomic probability at almost every center. Under either hypothesis,
-if $t<1$, then $\delta=0$, or equivalently
+for some $0<\rho<1-t$, $2\le p<\infty$ and $A<\infty$.
+Here $e$ ranges over the active horizontal space,
+$\widehat\omega(v)=\int e^{-2\pi i v\cdot a}\,d\omega(a)$,
+and the probability and constants may depend on the centre.
+Increasing $p$ preserves the bound since $|\widehat\omega|\le1$.
+Then $\delta=0$, or equivalently
 \begin{equation}\label{eq:projection-no-increment}
  H(i\mid s,Y)=H(i\mid s,Y,U_*).
 \end{equation}
@@ -439,18 +439,56 @@ $v>1$ admissible if there are none. Put
  \xi=\mu_{s,W_n}.
 \]
 Use Lemma~\ref{lem:conditionalcp} on this window. Write $Q$ for the
-average of $Q_z$ and $g=\dim\eta$ for a typical pair. On each
-ergodic component of a CP-distribution its typical measures are exact
-dimensional, and their common dimension is the expected one-step
-entropy. Indeed invariance and the entropy chain rule give $\mathbb E H_l=l\mathbb E H_1$ on each component; divide by $l$ and use exact dimensionality. Hence $\mathbb E_Q g=\mathbb E_Q H_1(\eta)$
-\cite[Corollary~7.8 and Lemma~7.9]{HS}. Here $H_j$ denotes the
-entropy of the grid of side $2^{-j}$. Every fast coordinate has
+average of $Q_z$ over the mark law $\zeta$.
+Write $H_j$ for dyadic entropy at depth $j$.
+Every fast coordinate has
 normalized diameter at most $O(2^{L-C_jn})=o(1)$. Applying weak
 convergence to the mean squared distance between the fast coordinates
-of two independent samples from $\eta_k$ shows that $Q$-almost every
-$\eta$ is supported on a slice of the required kind.
+of two independent samples from $\eta_k$ shows that every fast
+coordinate is constant on the support of $Q$-almost every $\eta$.
 
-\smallskip\noindent\emph{The two lower bounds.}
+\smallskip\noindent\emph{Dimensions on a window component.}
+Almost every ergodic component $P$ of each typical $Q_z$ is again
+adapted. Indeed, let $A$ be an invariant event and
+$p(\eta)=Q_z(A\mid\eta)$. Write $J$ for the first-level cell of the
+point, use subscripts for time, and put
+$\mathcal F_n=\sigma(\eta_0,J_0,\ldots,J_{n-1})$. Given
+$\mathcal F_n$ the rescaled point has law $\eta_n$, by adaptation
+and restriction to the realized cell. By invariance of $A$,
+$\mathbb E(\mathbf1_A\mid\mathcal F_n)=p(\eta_n)$. Stationarity
+makes the second moment of this martingale constant, so it equals
+$p(\eta_0)$ at every time. The digits specify the point, and hence
+$\mathbf1_A=p(\eta_0)$ almost surely. Applied to a countable
+generating class of the ergodic factor, this shows that conditioning
+on the component preserves the conditional point law given $\eta_0$.
+
+Write $(X_0,Y_0)$ for the horizontal and vertical coordinates of
+that point and $\eta(dx,dy)=\eta_X(dx)\gamma_x(dy)$ for
+$\eta=\eta_0$. Under $P$, the child measure $\eta_J$ is the
+normalized restriction to $J$ rescaled to the unit cube.
+Given $(\eta,J)$ the child point
+has this law. With $X_0$ added to the state, the branch determines
+the child horizontal coordinate $X_1$, and conversely $J,X_1$
+determine $X_0$. Disintegrating $\eta_J$ at $X_1$ therefore gives
+the child height law both given $(\eta,J,X_0)$ and given the child
+state $(\eta_J,X_1)$. Apply Proposition~\ref{prop:similarity} to
+the full point, to $X_0$, and to $Y_0$ with $X_0$ in the state.
+The ratio is $1/2$ in each case. The three laws
+$\eta,\eta_X,\gamma_x$ are exact dimensional almost surely, with
+respective dimensions
+\[
+ g_P=H_P(J\mid\eta),\qquad
+ h_P=H_P(J\mid\eta)-H_P(J\mid\eta,X_0),\qquad
+ v_P=H_P(J\mid\eta,X_0).
+\]
+Indeed the full point determines $J$. In particular $g_P=h_P+v_P$
+and $g_P=\mathbb E_P H_1(\eta)$, the usual one-step formula for
+a CP-distribution \cite{HS}. Write $g=\dim\eta$.
+Since the fast coordinates are constant on the support of each
+typical measure, the active horizontal marginal has dimension $h_P$,
+and conditioning on the active coordinates gives the same vertical slices.
+
+\smallskip\noindent\emph{The mean dimension.}
 At depth $K$ the horizontal extent of the entire prefix meets only a
 bounded number of cells. At depth $L$ retain the cells of $Y$ and
 $U_*$, conditioning the second entropy on the exact value of $Y$.
@@ -478,45 +516,79 @@ limit gives
  \mathbb E_Q g\ge t+\delta .
 \end{equation}
 
-We also need $g\ge t$ almost surely. Refine $W_n$ temporarily to
-$W_N$ with $N=\lfloor k/B\rfloor\ge n$. Its support meets at most
-$A$ cells of depth $k$, for a constant $A$ independent of $k$.
-The probability that the realized cell has conditional weight
-$p<2^{-\varepsilon l}$ given $(s,a,W_N)$ is at most
-$A2^{-\varepsilon l}$. Given this prefix and coarse cell, the
-weight of the realized descendant at depth $k+l$ is at most
-\[
- p^{-1}\nu_{s_N}\bigl(B(Y',c_0 2^{-l})\bigr),
-\]
-where $\nu_{s_N}$ is the child height law and $c_0$ is fixed.
-Indeed, the fine cell pulls back in the height coordinate to an
-interval of this size. Stationarity gives $(s_N,Y')$ its original
-joint law. Exact dimensionality then bounds the negative logarithm
-of the descendant weight below by $(t-2\varepsilon)l$ outside an
-event of probability $o_l(1)$, uniformly in $k,K$. For the detailed
-conditioning, average this nonnegative information within the cell
-to obtain its entropy. Removing the extra prefix can only increase
-the entropy of the mixture relative to the average of these
-entropies. More explicitly, let $I_l$ be the nonnegative information of the realised descendant after refining by $W_N$, let $\mathcal C$ be the coarse data before this refinement, and let $H_{\rm ref}$ be the refined cell entropy. Conditional concavity first gives $H_l(\eta_k)\ge\mathbb E(H_{\rm ref}\mid\mathcal C)$. Applying Jensen twice then bounds the deficit $(t-H_l(\eta_k)/l)_+$ by $\mathbb E[(t-I_l/l)_+\mid\mathcal C]$. The bad event contributes at most $t$ times its probability. Consequently
-\[
- \limsup_{l\to\infty}\ \sup_{K,\,K\le k<L}
- \mathbb E\bigl(t-l^{-1}H_l(\eta_k)\bigr)_+\le 2\varepsilon.
-\]
-First pass to $Q$ for fixed $l$ using zero dyadic boundary mass.
-Then $H_l(\eta)/l\to g$ for its typical exact-dimensional measures.
-Letting $l\to\infty$ and $\varepsilon\downarrow0$ gives
+\smallskip\noindent\emph{The conditional vertical dimension.}
+Let $\overline H_l$ denote one-dimensional depth-$l$ entropy
+averaged over translates of the grid by one cell width. Two such
+grids meet in at most two cells per cell, so their entropies differ
+by at most one bit. The average is translation invariant and
+continuous on probabilities on any fixed compact interval, since
+almost every translate has boundary of zero limiting mass. We claim
 \begin{equation}\label{eq:projection-lower-pointwise}
- g\ge t\qquad Q\text{-almost surely}.
+ \lim_{l\to\infty}\int\!\int
+ \left(t-\frac1l\int\overline H_l(\gamma_x)\,d\eta_X(x)\right)_+
+ \,dQ_z(\eta,v)\,d\zeta(z)=0 .
 \end{equation}
 
-\smallskip\noindent\emph{The projected entropy bound.}
-Write $\overline H_l$ for one-dimensional depth-$l$ entropy averaged
-over translates of the grid by one cell width. Two such grids meet
-in at most two cells per cell, so their entropies differ by at most
-one bit. The average is translation invariant and continuous in both
-the measure and the projection coefficient on bounded sets, since
-almost every translate has boundary of zero limiting mass.
+Fix $l,m\ge1$ and $\varepsilon>0$. In the normalized input cube
+write $I_m$ for the depth-$m$ horizontal cell of the realized
+point. Refine the prefix temporarily to $W_N$, where
+$N=\lfloor k/B\rfloor\ge n$ for large $K$. Its horizontal extent
+is $O(2^{-CN})\le2^{-k-m}$ for all sufficiently large $K$ at fixed
+$m$, and its vertical extent is $O(2^{-BN})=O(2^{-k})$.
+Thus given $(s,a,W_N)$ the pair $(D_k,I_m)$ takes at most $A_0$
+values, with $A_0$ independent of $l,m,k,K$ once this size condition
+holds. The probability that the realized pair has conditional weight
+$p_0<2^{-\varepsilon l}$ is at most $A_0 2^{-\varepsilon l}$.
 
+For any translate of the normalized vertical depth-$l$ grid, the
+probability of the realized vertical cell given
+$(s,a,W_N,D_k,I_m)$ is at most
+\[
+ p_0^{-1}\nu_{s_N}\bigl(B(Y',c_0 2^{-l})\bigr).
+\]
+Indeed its pullback in the child height coordinate has length
+$2^{BN-k-l}$ and contains the realized child height $Y'$.
+Here $\nu_{s_N}$ is the child height law. By stationarity and its
+exact dimension, the ball has mass at most $2^{-(t-\varepsilon)l}$
+except on a set of probability $o_l(1)$, uniformly in the depths of
+the window and in the grid translation. Thus the negative logarithm
+of the cell probability is at least $(t-2\varepsilon)l$ outside
+an event of probability $A_0 2^{-\varepsilon l}+o_l(1)$.
+
+For an input measure $\eta$ let $F_{l,m}(\eta)$ be the sum over
+horizontal depth-$m$ cells $I$ of
+$\eta_X(I)\overline H_l(\mathcal L_\eta(Y_0\mid X_0\in I))$,
+omitting terms of zero mass. Removing the extra prefix $W_N$ can
+only increase the conditional entropy relative to the average of
+the refined entropies. Each refined entropy is the conditional
+expectation of the nonnegative information just estimated. Taking
+the average over $I_m$ and the vertical grid shift, convexity of
+$x\mapsto(t-x)_+$ therefore gives
+\[
+ \mathbb E\bigl(t-l^{-1}F_{l,m}(\eta_k)\bigr)_+
+ \le 2\varepsilon+t\bigl(A_0 2^{-\varepsilon l}+o_l(1)\bigr).
+\]
+For fixed $l,m$ the function $F_{l,m}$ is bounded and continuous at
+measures giving zero mass to the horizontal grid boundaries.
+Indeed restrictions converge weakly on every cell of positive
+limiting mass, and the other cell weights tend to zero.
+Lemma~\ref{lem:conditionalcp} permits passage to $Q$ along the
+window subsequence. Now let $m\to\infty$ with $l$ fixed.
+Martingale convergence on a countable family of continuous tests
+gives weak convergence of the conditional vertical laws in the
+cells $I_m(x)$ to $\gamma_x$ for $\eta_X$-almost every $x$.
+Bounded convergence gives the corresponding limit of $F_{l,m}$.
+Sending $l\to\infty$ and then $\varepsilon\downarrow0$ proves
+\eqref{eq:projection-lower-pointwise}.
+
+On a component $P$ the slice entropies
+$l^{-1}\overline H_l(\gamma_x)$ tend to $v_P$ almost surely by
+exact dimensionality and are uniformly bounded on the cube.
+Consequently \eqref{eq:projection-lower-pointwise} and bounded
+convergence give $v_P\ge t$ for almost every ergodic component of
+$Q_z$, for $\zeta$-almost every $z$.
+
+\smallskip\noindent\emph{The projected entropy bound.}
 Fix $l,M$, and take any measurable event in $(z,w)$ on which
 $|\theta_{s,u}(w)|\le M$. At fixed $(s,a,w)$ restrict $\mu_s$ to
 the intersection of this event with a single piece, normalizing when
@@ -570,43 +642,42 @@ Continuity in the coefficient extends the bound at almost every
 $z$ to all $\theta\in\Gamma_{s,u}$ with $|\theta|<M$.
 
 \smallskip\noindent\emph{Conclusion.}
-Fix such a mark and its probability $\omega$. For a probability of bounded support
-the lower entropy dimension is at least its lower Hausdorff dimension. Integrate \eqref{eq:projection-entropy-upper} over
-$|\theta|<M$ against $\omega$, apply Fatou's lemma as $l\to\infty$,
-and use \eqref{eq:projection-directions} for each fixed $\eta$.
-Fubini's theorem permits the exceptional set of directions to vary
-with $\eta$. Letting $M\to\infty$ yields
-\begin{equation}\label{eq:projection-truncation}
- \int\min\{1,\dim\eta\}\,dQ_z(\eta,v)\le t .
-\end{equation}
-This inequality has no dependence on the choice of $\omega$, so it
-can be integrated over marks without choosing these probabilities
-measurably.
+Fix a mark $z$ where the preceding component and upper bounds hold
+and whose direction support satisfies the hypothesis. For every
+coefficient $\theta$, concavity and translation invariance give
+\[
+ \overline H_l((\pi_\theta)_*\eta)
+       \ge \int\overline H_l(\gamma_x)\,d\eta_X(x).
+\]
+The right side divided by $l$ tends to $v_P$ on $P$-typical
+measures. Choose any $\theta\in\Gamma_{s,u}$, use
+\eqref{eq:projection-entropy-upper} with $M>|\theta|$ and apply
+Fatou's lemma. The average of $v_P$ over the components of this
+$Q_z$ is at most $t$. Hence $v_P=t$ almost everywhere at this mark.
 
-For the planar alternative, fix $z$ and decompose its CP-distribution
-$Q_z$ into ergodic CP-distributions. For each ergodic component
-the projection dimension is maximal outside a countable set of
-directions, and for each such direction the assertion holds for
-component-typical measures \cite[Theorem~1.5 and Proposition~4.4]{Wu}.
-The nonatomic probability on $\Gamma_{s,u}$ gives the exceptional
-set of each component zero mass. Applying Fubini first within
-each component and then over the decomposition yields
-\eqref{eq:projection-truncation} by the same Fatou argument.
-The dimension tests here are measurable, for instance through the
-lower local dimensions of the projected measures.
-
-Finally, if $t<1$, \eqref{eq:projection-lower-pointwise} makes the
-integrand in \eqref{eq:projection-truncation} at least $t$, and
-strictly larger wherever $g>t$. Hence $g=t$ almost surely.
-Equation~\eqref{eq:projection-lower-mean} forces $\delta=0$, which
-gives \eqref{eq:projection-no-increment}.
+If $\delta>0$, \eqref{eq:projection-lower-mean} allows us to choose
+such a mark with $\int g\,dQ_z>t$. Its components with $h_P=g_P-t>0$
+then have positive weight. Fix the probability on $\Gamma_{s,u}$
+in the hypothesis at this mark. On each of these components apply
+Lemma~\ref{lem:slice-gain} to a typical $\eta$ and the marginal
+$\omega$ on the active coefficients. The fast coordinates add only
+a constant to the form. Thus for almost every coefficient of the
+full probability the lower limit of
+$l^{-1}\overline H_l((\pi_\theta)_*\eta)$ strictly exceeds $t$
+on a set of positive $Q_z$-mass, by Fubini. On the other measures
+the slice bound gives lower limit at least $t$. For any such
+coefficient, Fatou's lemma contradicts
+\eqref{eq:projection-entropy-upper} with $M>|\theta|$. All these
+tests are measurable through finite-scale entropies. The probability
+on the support was chosen only after fixing the mark. This proves
+\eqref{eq:projection-no-increment}.
 \end{proof}
 
 In the planar application $U_*=x$ and $(s,x)$ determines $i$.
 The entropy identity of the stationary height gives
-$H(i\mid s,Y)=\log_2 b-t\log_2(1/\lambda)>0$. Thus the planar
-alternative forces $t=1$ whenever the external direction law at
-almost every center is nonatomic.
+$H(i\mid s,Y)=\log_2 b-t\log_2(1/\lambda)>0$.
+Under \eqref{eq:projection-directions} the lemma therefore rules
+out $t<1$.
 
 \section{Directions generated by the kinks}\label{sec:kinks}
 
@@ -751,26 +822,33 @@ hyperplane. Taking $\varepsilon$ smaller than these fixed distance
 and mass fractions proves \eqref{eq:hyperplane-decay}.
 \end{proof}
 
-\begin{corollary}[Projection directions]\label{cor:kink-projections}
-In the chart of linear forms $(y,\xi)\mapsto y+\theta\cdot\xi$,
-a scalar or joint coefficient law from Lemma~\ref{lem:kinks} has
-a normalized positive restriction such that, for every fixed source
-probability $\eta$, \eqref{eq:projection-directions} holds almost
-everywhere for that restriction.
+\begin{corollary}[Moments of the kink directions]\label{cor:kink-projections}
+Let $\nu$ be the scalar coefficient law in Lemma~\ref{lem:kinks},
+or its joint coefficient law when $q=|c|$. For every $\varepsilon>0$
+there are $p\ge2$ and $C<\infty$ such that
+\[
+ \int_{-R}^{R}|\widehat\nu(\xi e)|^p\,d\xi\le C R^\varepsilon
+ \qquad(R\ge1)
+\]
+for every unit vector $e$ in the coefficient space.
 \end{corollary}
 
 \begin{proof}
-For a one-dimensional target the model hyperplanes in this chart
-are affine hyperplanes of the coefficient space. Choose
-$z_0\in\operatorname{supp}\nu$ and a dyadic $0<r_*\le r_0$ so
-that $B(z_0,4r_*)$ lies in the chart. The original measure $\nu$ satisfies the local nonconcentration hypothesis by \eqref{eq:hyperplane-decay}. The ball-restriction lemma then makes $\nu|_{B(z_0,r_*)}/\nu(B(z_0,r_*))$ spread out at every dyadic scale. Apply the projection theorem of
-\cite[Sections~2.1, 2.4, Lemma~4.2 and Theorem~4.7]{CSWZ},
-which gives the claimed equality. In real coordinates the
-coefficients of $D\mapsto\operatorname{Re}(wD)$ are
-$(\operatorname{Re}w,-\operatorname{Im}w)$ when $E=\mathbb C$.
-This reflection, coordinate permutations, and coefficient translations
-preserve \eqref{eq:hyperplane-decay}. The source measure is held
-fixed when applying the projection theorem.
+Let $n_0$ be the initial exponent of the tree and $L$ its step.
+At depth $k$ write $n=n_0+kL$. The image of each node has diameter
+at most $C_0' q^n$. Given a unit vector $e$, take the affine
+hyperplane perpendicular to $e$ through the conditional mean of
+the image on the node. In the scalar case this hyperplane is a point.
+One of the $m+2$ equal-weight children lies entirely at distance
+at least $a_0q^n$ from it. The conditional variance in direction $e$
+is therefore at least $a_0^2 q^{2n}/(m+2)$. With scale ratio $q^L$,
+the uniform variance case of Lemma~\ref{lem:slope-moments} gives
+the stated estimate. At equality the scalar height and $w$ belong
+to the same child in the joint tree. Coefficient translations multiply
+the Fourier transform by a phase, and orthogonal changes of coordinates
+permute its rays. This includes the reflection
+$w\mapsto(\operatorname{Re}w,-\operatorname{Im}w)$ giving the real
+coefficients of $D\mapsto\operatorname{Re}(wD)$ for complex $D$.
 \end{proof}
 
 \section{Cancellation and the first harmonic of the tent}
@@ -920,20 +998,38 @@ the law of $V+h(x)+w$ is Haar measure on the fibre specified by its
 $H$-coset and its future. It is the conditional phase law on that fibre
 by Haar disintegration. When the centre is sampled, $V+h(x)$ itself
 has law $\mu$, since the unconditioned law of $(V,x)$ is
-$\mu\times L$. The law in $w$ of the slope difference
+$\mu\times L$. Put $U=V+h(x)$ and
 \[
- Z(V+h(x)+w)-Z(V+h(x))
+ v(T)=\operatorname{Var}_{w\in G} Z(T+w).
 \]
-is therefore atomless at almost every centre. The nonnegative coordinates
-of $W$ and $V$ agree, so $F_W-F_V=A_W-A_V$. This difference is
-piecewise affine on the input interval for almost every pair $(V,w)$.
-Restrict to its pieces of positive input measure. The resulting external
-height has exact dimension $t$, and its direction parameter at the centre
-is the slope difference displayed above. The planar conclusion of
-Section~\ref{sec:projection}, using \cite[Theorem~1.5 and
-Proposition~4.4]{Wu}, now applies. If $t<1$ it yields
-$H(i\mid s,Y)=H(i\mid s,Y,x)=0$, whereas the height identity gives
-$H(i\mid s,Y)=\log b-t\log(1/\lambda)>0$. Thus $t=1$.
+The function $v$ is measurable and $G$-invariant. It is positive
+for $\mu$-almost every $T$ by the atomless hypothesis. For fixed
+$U$ reveal the coordinates $w_{-1},\ldots,w_{-k}$ of a Haar path.
+The remaining phase is Haar on the smaller fibre. Thus the slope
+$Z(U+w)$ has conditional diameter at most
+$2\|\sigma\|_\infty q^{k+1}/(1-q)$ and conditional variance
+$q^{2k}v(S^{-k}(U+w))$. Indeed the first $k$ summands are known,
+and after division by $q^k$ the tail has the conditional slope law
+at the shifted coset and future.
+
+Take $\varepsilon_m=2^{-m-3}$, $m\ge1$, and choose $d_m>0$ with
+$\mu\{v<d_m\}<\varepsilon_m/2$. By the ergodic theorem for $S^{-1}$,
+$H$-invariance and Fubini, for almost every fixed $U$ and Haar-almost
+every $w$ the frequency of $k$ with $v(S^{-k}(U+w))<d_m$
+is $\mu\{v<d_m\}$, simultaneously for all $m$.
+Lemma~\ref{lem:slope-moments} therefore supplies one positive restriction
+of the Haar path law whose slope image obeys \eqref{eq:projection-directions}
+with arbitrarily small positive $\rho$. The lemma estimates independent copies under the original path law before imposing the restriction. Translating the slope by
+$-Z(U)$ preserves the moment bound, and the resulting probability
+is supported on the support of the original slope-difference law.
+
+The future coordinates of $W$ and $V$ agree, so $F_W-F_V=A_W-A_V$.
+For the piecewise affine profile this difference is affine on pieces
+with slope $Z(U+w)-Z(U)$ at almost every centre. Its external height
+on every piece of positive input mass has exact dimension $t$.
+If $t<1$, Lemma~\ref{lem:projection} gives
+$H(i\mid s,Y)=H(i\mid s,Y,x)=0$, whereas \eqref{eq:height-entropy}
+gives $H(i\mid s,Y)>0$. Hence $t=1$.
 \end{proof}
 
 \subsection{Lipschitz profiles in the planar argument}
@@ -941,15 +1037,17 @@ $H(i\mid s,Y)=\log b-t\log(1/\lambda)>0$. Thus $t=1$.
 \begin{lemma}[Differentiable linearisation of the external height]
 \label{lem:lipschitz-external}
 In the planar setting of Section~\ref{sec:projection}, suppose that
-the horizontal marginal is absolutely continuous and the external height is
+the horizontal marginal of $\mu_s$ is absolutely continuous for
+almost every state $s$, and the external height is
 \[
  G_{s,w}(x,y)=y+f_{s,w}(x),
  \qquad \sup_{s,w}\operatorname{Lip}(f_{s,w})<\infty.
 \]
 Suppose its pushforward is exact dimensional of dimension $t$ for
-almost every $(s,w)$. If the conditional distribution in $w$ of
-$f'_{s,w}(x)$ is atomless at almost every centre, then the planar
-conclusion of Section~\ref{sec:projection} holds.
+almost every $(s,w)$. Suppose $t<1$ and, at almost every centre,
+the support of the conditional law in $w$ of $f'_{s,w}(x)$
+carries a probability satisfying \eqref{eq:projection-directions}.
+Then \eqref{eq:projection-no-increment} holds.
 \end{lemma}
 
 \begin{proof}
@@ -996,9 +1094,11 @@ $Q_z$ and almost every $(z,w)$ we obtain
  \int l^{-1}\overline H_l\big((\pi_{f'_{s,w}(x)})_*\eta\big)
  \,dQ_z(\eta)\le t+O(l^{-1}),\qquad \pi_a(x,y)=y+ax.
 \]
-The conditional CP-distribution argument, Wu's countable-exception
-projection theorem \cite{Wu}, and the two lower bounds from
-Section~\ref{sec:projection} give the asserted conclusion.
+Take all $l$ simultaneously. Continuity of the averaged entropy
+in the slope extends this inequality to the entire conditional support
+at the fixed mark. This is \eqref{eq:projection-entropy-upper}; the
+slice estimates and the final argument of Lemma~\ref{lem:projection}
+now give \eqref{eq:projection-no-increment}.
 \end{proof}
 
 For a Lipschitz periodic $\psi$, choose any bounded measurable version
@@ -1007,8 +1107,11 @@ boundedly elsewhere. Absolute continuity of the summands of $A_V$
 and summability of $q^k\|\sigma\|_\infty$ give
 $A'_V(x)=Z(V+h(x))$ almost everywhere. When $W$ and $V$ agree in
 the future, we have $F_W=F_V+A_W-A_V$ identically and $A_W-A_V$ has a
-uniform Lipschitz bound. Thus Lemma~\ref{lem:lipschitz-external}
-proves Proposition~\ref{prop:resampling} for Lipschitz profiles. The
+uniform Lipschitz bound. The conditional diameter and variance
+calculation in Proposition~\ref{prop:resampling} uses only bounded
+measurability of $\sigma$. Its restriction therefore gives the required
+moments also for these derivatives, and Lemma~\ref{lem:lipschitz-external}
+proves the same proposition for Lipschitz profiles. The
 auxiliary tent partition in the stationary construction still gives
 the same conditional interval law. Lemma~\ref{lem:largest-past-atom}
 and Proposition~\ref{prop:point-cancellation} also apply unchanged.
@@ -1107,9 +1210,9 @@ large $j$. The jump $q^j\Delta$ at a free hyperplane dominates the
 oscillation of the tail. The estimate for the discarded strips in the
 tree construction gains only the factor $M$, which can be absorbed in
 the initial choice of radii. All subsequent estimates remain uniform
-over the added phases. Thus the scalar and joint hyperplane-avoidance
-measures have the projection property used below, by
-\cite[Lemma~4.2 and Theorem~4.7]{CSWZ} as in Section~\ref{sec:kinks}.
+over the added phases. In particular the diameter and escaping-child
+bounds in the proof of Corollary~\ref{cor:kink-projections} give its
+scalar and joint Fourier estimates for this profile.
 
 \subsection{Information revealed by the height}
 
@@ -1125,10 +1228,10 @@ label $i$ is determined.
 \label{lem:successive-information}
 Suppose the branch similarities and child laws persist after conditioning
 on each of the added groups. For each $j<r$, assume that the hypotheses
-of Section~\ref{sec:projection} hold at state $\mathcal F_j$, with
-piecewise external height dimension $t_j$ and a direction law on the
-essential support which gives the full projection dimension for each
-fixed measure on a fibre of the fast coordinates. Then
+of Lemma~\ref{lem:projection} hold at state $\mathcal F_j$ whenever
+$t_j<1$, with piecewise external height dimension $t_j$ and a
+probability on the support of the coefficients whose marginal on the
+current group satisfies \eqref{eq:projection-directions}. Then
 \[
  I(i;Y\mid\mathcal F_j)=\min\{h_j,B\},\qquad
  t_j=\min\{h_j/B,1\}.
@@ -1158,24 +1261,31 @@ In each case the directions below refer to the forms in
 
 \begin{itemize}
 \item If $q>\rho$, then $x$ is the slow coordinate and $D$ is constant
-in the limiting magnifications. The slope law supplied by the scalar
-marginal of the tree gives the projection property on that fibre. Its
-lift to the full parameters is supported on $(w,a_z(w))$. Revealing $x$
-already determines the label together with the state.
+in the limiting magnifications. Take the image of the tree under
+$w\mapsto(w,a_z(w))$. Its active marginal is the scalar tree law
+translated by $r_z-a_0$, constant on the chosen parameter ball.
+Corollary~\ref{cor:kink-projections} gives \eqref{eq:projection-directions}
+on this marginal. Revealing $x$ already determines the label together
+with the state.
 
-\item If $q=\rho$, the first group is $(x,D)$. The joint law of the tree
-gives the projection property in the full parameter space. In real
-coordinates the coefficient of a complex $D$ is
-$(\operatorname{Re}w,-\operatorname{Im}w)$, an orthogonal change of
-the $w$-coordinates. Revealing the joint group again determines the label.
+\item If $q=\rho$, the first group is $(x,D)$. Both coefficients are evaluated at
+the same $w$ in the tree. The joint estimate of
+Corollary~\ref{cor:kink-projections}, after the scalar translation and
+the real coordinate change for $\operatorname{Re}(wD)$, gives
+\eqref{eq:projection-directions} in every direction of this group.
+Revealing the joint group again determines the label.
 
 \item If $q<\rho$, the first group is $D$, followed by $x$. In the first
 magnification $x$ is constant, and the relevant forms reduce, up to
-translation, to $y+\operatorname{Re}(wD)$. Uniform volume on an interior
-parameter ball satisfies the hyperplane-avoidance estimate of
-Section~\ref{sec:kinks}. It lifts to the essential support of the full
-parameter law by $w\mapsto(w,a_z(w))$ almost everywhere (the graph law
-itself charges its support fully).
+translation, to $y+\operatorname{Re}(wD)$. Take normalized volume
+on an interior cube of side $a>0$ in the parameter ball. On each
+dyadic subcube of depth $k$ the projected variance in every unit
+direction is $a^2 2^{-2k}/12$, and its diameter is
+$\sqrt m\,a2^{-k}$, where $m=\dim_{\mathbb R}E$.
+Lemma~\ref{lem:slope-moments} gives \eqref{eq:projection-directions}
+for the active coefficient. The image under $w\mapsto(w,a_z(w))$
+is a normalized restriction of the full coefficient law, so its support
+lies in the required conditional support.
 
 For the second group, condition on $D_V=d$. The affine rule
 $D=e_i+\lambda cD'$ recovers the child mark from its parent mark on a
@@ -1194,8 +1304,10 @@ has law $\mu$ for fixed $w$. The typical marked height dimension for
 length follows from the stationary marked height law by the same
 restriction argument. The external parameter $w$ remains independent
 of the point given $(s,d)$, and $\operatorname{Re}(wd)$ is now constant.
-The scalar tree law gives the projection property in the remaining
-coordinate $x$. Once $x$ is revealed the label is known.
+On this fibre the active coefficient of $x$ has the translated scalar
+tree law as a witness on its support. Corollary~\ref{cor:kink-projections}
+gives \eqref{eq:projection-directions} for this last group. Once $x$
+is revealed the label is known.
 \end{itemize}
 
 Since $h_0=H(i\mid s)=\log b>B$, formula
@@ -2710,7 +2822,7 @@ coordinates \(e^{2\pi i a_k}\) by products and extraction of roots,
 including roots of unity. Root choices may also be retained as
 variables before projection. Thus rational vertices, algebraic slope
 jumps and algebraic Fourier coefficients give an exact algorithm.
-More general input requires an effective presentation of the joint
+For more general input, this elimination procedure uses an effective presentation of the joint
 real field of the data, including the real and imaginary parts of the
 character constants. Algebraicity of the additive vertex coordinates
 alone does not supply this condition. Splitting the time indices into
@@ -2822,11 +2934,8 @@ $\sum_{j<0}(b\lambda)^j f(W_j+b^jx)$.
 Indeed each rescaled summand has this derivative almost everywhere,
 and the sum of the Lipschitz constants of the tails tends to zero.
 
-We claim that the conditional law of this external slope is
-atomless at almost every original centre. First observe that
-\[
-  \int_{\mathbb T}\operatorname{Var}_{Z\sim\nu} f(u+Z)\,du>0.
-\]
+Write $p(u)=\operatorname{Var}_{Z\sim\nu} f(u+Z)$. We first show
+that $\int_{\mathbb T}p(u)\,du>0$.
 If this integral vanished, then
 $\|f(\cdot+s)-f(\cdot+t)\|_{L^2}=0$ for $\nu\otimes\nu$-almost
 all $s,t$, by the expression of variance as half the expected squared
@@ -2836,44 +2945,43 @@ periods of $f$ would be the whole circle. Its nonzero Fourier
 coefficients would all vanish, making $f$ constant almost everywhere.
 Periodicity and absolute continuity would then make $\psi$ constant.
 
-To generate the fresh past, take independent pairs
-$(Z_j,Z'_j)\sim\nu\otimes\nu$ and independent fair bits choosing
-one member of each pair. For fixed $x$, $U+h(x)$ is Haar on $H$.
-Its shift, together with the independent pairs, is ergodic.
-Each coordinate of Haar measure projects to uniform measure on the
-circle, since the corresponding coordinate projection of $H$ is
-surjective. By the positive integrated variance, the ergodic theorem
-in negative time gives positive frequency of indices $j<0$ with
+At a fixed $x$, put $T=U+h(x)$ and
 \[
- f(U_j+b^jx+Z_j)\ne f(U_j+b^jx+Z'_j).
+ v(T)=\sum_{j\ge1}q^{2j}p(T_{-j}).
 \]
-Fubini gives this for almost every $(U,x)$ and almost every sequence
-of pairs. Conditional on $U,x$ and those pairs, the slope is a
-convergent sum of independent two-point choices, infinitely many of
-which have unequal values. To bound any atom, select $m$ unequal pairs,
-condition on all other bits, and order each selected pair so the
-difference is positive. Subsets producing a fixed sum form an
-antichain; Sperner's theorem bounds their number by
-$\binom{m}{\lfloor m/2\rfloor}$. The largest point mass is thus at most
-$2^{-m}\binom{m}{\lfloor m/2\rfloor}$ for every $m$, hence zero.
+The phase $T$ is Haar on $H$. Its coordinates are uniform on the
+circle, and the inverse Haar shift is ergodic. Thus a typical $T$
+visits $\{p(T_0)>0\}$ in negative time with positive frequency,
+so $v(T)>0$ almost surely. Conditional on $T$ the fresh negative
+symbols are independent. After their first $k$ values are revealed,
+the remaining external slope has diameter at most
+$2\|f\|_\infty q^{k+1}/(1-q)$ and variance exactly
+$q^{2k}v(S^{-k}T)$, independently of those values.
+For every $\varepsilon_m=2^{-m-3}$ choose $d_m>0$ with
+$m_H\{v<d_m\}<\varepsilon_m/2$. The ergodic theorem now gives, for
+almost every $T$ and every $m$, upper density less than $\varepsilon_m$
+of the depths with $v(S^{-k}T)<d_m$. Lemma~\ref{lem:slope-moments}
+gives a probability on the support of this fresh slope law satisfying
+\eqref{eq:projection-directions} with arbitrarily small positive $\rho$.
+Subtracting the fixed slope $A'_V(x)$ preserves this estimate.
 
-For precision about conditioning, at a realized stationary state $s$
-choose $(U,E)$ from its conditional law given $V=V(s)$, independently
-of the input point conditional on $s$. Then perform the fresh past
-choice. Before conditioning on $s$, the phase and the input have
-product law, so $(U,E,x)$ has the product of its original phase law
-with the input length law. The preceding atomlessness therefore holds
-for almost every $(s,x)$, after averaging the regular conditional laws.
-The interior slope $A'_V(x)$ is fixed there. The external parameter
-is independent of the input conditional on $s$, its phase has the same
-stationary marginal, and the conditional input law is absolutely
-continuous with respect to length. The height of $W$ on that input
-therefore has the stationary height dimension: the stationary theorem
-gives exact-dimensionality for the image of length, and differentiation
-of measures preserves that dimension under absolutely continuous
-restriction. Lemma~\ref{lem:lipschitz-external} now applies to the Lipschitz correction
-at the sampled centre. The planar conclusion of
-Lemma~\ref{lem:projection} gives stationary height dimension $1$.
+At a stationary state $s$, draw $(U,E)$ from its conditional law given
+$V=V(s)$, independently of the input given $s$, and then draw the fresh
+past. Before conditioning, $(V,x)$ has product law $\mu\otimes L$,
+so $(U,E,x)$ has law $m_H\otimes\eta\otimes L$. At almost every
+$(s,x)$, almost every latent choice thus gives a typical $T$ as above.
+The full conditional slope-difference law at this centre is the
+mixture over those latent choices. Its closed support has full measure
+for almost every component of the mixture, by disintegration.
+Choose one such typical component at this centre. Its moment witness
+is supported on the full conditional support, as required by
+Lemma~\ref{lem:lipschitz-external}. The external parameter was drawn
+independently of the input given $s$, and $W$ has marginal law $\mu$.
+Since the conditional input is absolutely continuous with respect to
+length, its image by $F_W$ has the stationary height dimension $t$
+for almost every draw. If $t<1$, the differentiable linearisation
+would give $H(i\mid s,Y)=H(i\mid s,Y,x)=0$, contradicting
+\eqref{eq:height-entropy}. Hence the stationary height dimension is $1$.
 The transfer just proved gives both claims on bounded intervals, and
 countable stability gives the graph assertion on unbounded intervals.
 The exceptional null set of input points may depend on $b,\lambda,\psi$.
@@ -2901,6 +3009,209 @@ would make the difference constant, and its integral is zero.
 When all translates from the support agree, any sequence in that
 support produces the same sum as a constant phase.
 \end{remark}
+
+\section{Strict entropy gain from conditional variances}\label{app:strict-gain}
+
+For a finite measure $\tau$ write
+$\widehat\tau(\xi)=\int e^{-2\pi i\xi\cdot x}\,d\tau(x)$.
+As in Section~\ref{sec:projection}, $\overline H_l$ denotes the entropy
+in bits of the grid of mesh $2^{-l}$, averaged over translations by
+one cell width. Write $\pi_\theta(u,y)=y+\theta\cdot u$.
+We omit horizontal coordinates constant on the support, since they
+contribute only a translation.
+
+\begin{lemma}[Gain over the vertical slices]\label{lem:slice-gain}
+Let $\eta(du,dy)=\mu(du)\gamma_u(dy)$ be a compactly supported
+probability on $\mathbb R^a\times\mathbb R$. Suppose $\mu$ is
+exact-dimensional of dimension $h>0$, and $\gamma_u$ is
+exact-dimensional of dimension $t<1$ for $\mu$-almost every $u$.
+Let $\omega$ be a probability on $\mathbb R^a$. Suppose that for some
+$0<\rho<1-t$, $p\ge2$ and $C<\infty$,
+\begin{equation}\label{eq:strict-slope-moment}
+ \int_{-R}^{R}|\widehat\omega(\xi e)|^p\,d\xi\le C R^\rho
+ \qquad(R\ge1,\ |e|=1).
+\end{equation}
+Then $\liminf_{l\to\infty}l^{-1}\overline H_l((\pi_\theta)_*\eta)>t$
+for $\omega$-almost every $\theta$.
+\end{lemma}
+
+\begin{proof}
+Choose $0<h'<h$. Since $|\widehat\omega|\le1$, we may increase $p$
+until $a_0=(1-\rho)/p<h'$. Choose $0<t'<t$ close enough to $t$ that
+$s_0=t'+(1-t'-\rho)/p>t$, taking $t'=0$ when $t=0$.
+For some $D<\infty$ there is a submeasure
+$\beta(du,dy)=\sigma(du)\kappa_u(dy)\le\eta$ of mass $m>0$ with
+\[
+ \sigma(B(x,r))\le D r^{h'},\qquad
+ \kappa_u(B(z,r))\le D r^{t'}\qquad(0<r\le1).
+\]
+Indeed restrict $\mu$ and each $\gamma_u$ to the centers at which the
+corresponding bound holds for every dyadic radius with a common
+constant. These sets are measurable and exhaust full measure as the
+constant increases. Doubling radii and enlarging $D$ gives the bounds
+at arbitrary centers and radii. The restrictions are unnormalized,
+so $\kappa_u(\mathbb R)\le1$.
+
+For any subprobability $\kappa$ with ball bound $Dr^v$, $0\le v\le1$,
+majorizing the frequency interval by a Gaussian gives, for $R\ge1$,
+\begin{equation}\label{eq:strict-gaussian}
+ \int_{-R}^{R}|\widehat\kappa(\xi)|^2\,d\xi
+ \le C R\iint e^{-cR^2|y-y'|^2}\,d\kappa(y)d\kappa(y')
+ \le C_D R^{1-v}.
+\end{equation}
+The last bound follows by summing over $R|y-y'|\le1$ and the dyadic
+annuli outside it. For $u\ne u'$, rescale
+\eqref{eq:strict-slope-moment} to bound the $p$th power integral of
+$\widehat\omega(\xi(u-u'))$ on $[-R,R]$ by
+$C'R^\rho|u-u'|^{-(1-\rho)}$. If $R|u-u'|<1$, the bound follows
+from $|\widehat\omega|\le1$. With $p'=p/(p-1)$, Cauchy--Schwarz,
+$|\widehat\kappa_u|\le1$ and \eqref{eq:strict-gaussian} give
+\[
+ \int_{-R}^{R}|\widehat\kappa_u(\xi)\widehat\kappa_{u'}(\xi)|^{p'}
+ \,d\xi\le C_D R^{1-t'}.
+\]
+Put $\beta_\theta=(\pi_\theta)_*\beta$. Expand
+$|\widehat\beta_\theta|^2$ and integrate in $\theta$. The resulting
+factor from the two horizontal points has modulus
+$|\widehat\omega(\xi(u-u'))|$. H\"older's inequality in $\xi$ gives
+\[
+ R^{-1}\int\!\int_{-R}^{R}|\widehat\beta_\theta(\xi)|^2\,d\xi\,d\omega(\theta)
+ \le C' R^{-s_0}\iint |u-u'|^{-a_0}\,d\sigma(u)d\sigma(u').
+\]
+The last integral is finite by the ball bound and $a_0<h'$.
+
+A constant multiple of $(\sin(\pi x/2)/(\pi x/2))^2$ majorizes
+$\mathbf 1_{[-1,1]}$ and has bounded Fourier transform supported in
+$[-1,1]$. At scale $R^{-1}$ the preceding inequality thus bounds
+$\int(\beta_\theta\otimes\beta_\theta)\{|y-y'|\le R^{-1}\}\,d\omega$
+by $O(R^{-s_0})$. Fix $t<s<s_0$. Markov's inequality and summation
+at $R=2^l$ bound the indicated collision mass by $2^{-ls}$ for all
+large $l$, for $\omega$-almost every $\theta$. In any grid the sum of
+the squared cell masses is at most this collision mass. For a
+probability vector $(p_i)$, Jensen's inequality gives
+$-\sum p_i\log_2 p_i\ge-\log_2\sum p_i^2$. The lower entropy
+dimension of $\beta_\theta/m$ is therefore at least $s$.
+
+If $m<1$, disintegrate $(\eta-\beta)/(1-m)$ over its horizontal
+marginal. Almost every conditional probability is dominated by a
+finite multiple of $\gamma_u$ and hence has lower local dimension
+at least $t$ almost everywhere. In any translated grid the cell of
+a point lies in the ball of one mesh width about it. Fatou's lemma
+for the cell information gives lower entropy dimension at least $t$
+for each such conditional probability. Under $\pi_\theta$ each is
+only translated, so entropy concavity and Fatou's lemma give the same
+bound for the projected remainder in every direction. A final use of
+concavity gives the asserted lower bound $ms+(1-m)t>t$.
+\end{proof}
+
+\begin{lemma}[Moments of the slope law]\label{lem:slope-moments}
+Let $X$ be a bounded random vector, $0<r<1$, and $(\mathcal F_k)_{k\ge0}$
+an increasing sequence of prefix $\sigma$-fields. Suppose the conditional
+law of $X$ given $\mathcal F_k$ has diameter at most $D r^k$ almost
+surely. If, for every unit vector $e$ and every $k$,
+$\operatorname{Var}(e\cdot X\mid\mathcal F_k)\ge d r^{2k}$ almost surely
+with a common $d>0$, then the law of $X$ satisfies
+\eqref{eq:strict-slope-moment} for every $0<\rho<1$, with $p,C$
+independent of $e$.
+
+For real $X$ the same conclusion holds for the law of $X$ on one
+normalized restriction of positive probability under the following
+weaker hypothesis. For every $\varepsilon>0$ there is $d>0$ such that
+almost surely
+\[
+ \limsup_{K\to\infty}K^{-1}\#\{0\le k<K:
+ \operatorname{Var}(X\mid\mathcal F_k)<d r^{2k}\}<\varepsilon.
+\]
+The restriction is taken in the original probability space and can be
+chosen independently of $\rho$.
+\end{lemma}
+
+\begin{proof}
+Fix $e$. On $n$ independent copies let $S_n=\sum_{i=1}^n e\cdot X_i$,
+$R_k=\sqrt n\,r^k$, and let $G_k$ be the event that at least half the
+copies have conditional variance in direction $e$ at least $d r^{2k}$.
+For an event $A$ measurable in the joint prefixes at $k$, put
+$Q_A(s)=\sup_z\Pr(A,|S_n-z|\le s)$. For every integer $L\ge1$ and
+all even $n\ge\max(16,C_D r^{-2L})$ we claim
+\begin{equation}\label{eq:slope-recurrence}
+ Q_{A\cap G_k}(R_{k+L})\le C_{D,d}r^L Q_A(R_k),\qquad
+ Q_{A\cap G_k^c}(R_{k+L})\le Q_A(R_k).
+\end{equation}
+The second inequality is monotonicity. For the first, condition on the
+joint prefixes, center each summand, and divide by $r^k$. The resulting
+independent variables are bounded in modulus by $D$. On $G_k$, split
+them into two groups, each with at least $n/8$ variables of variance
+at least $d$. For each such variable $Z$, using an independent copy
+$Z'$ gives
+$|\mathbb E e^{iuZ}|^2=\mathbb E\cos(u(Z-Z'))\le1-c d u^2$ for
+$|u|\le c_D$, by the quadratic bound for cosine near zero. The
+characteristic function of either group sum $T$ is bounded there by
+$\exp(-c d n u^2)$. With $b_0=\sqrt n\,r^L$, the squared sine kernel
+used above yields
+\[
+ \sup_z\Pr(|T-z|\le b_0)
+ \le C b_0\int_{-C/b_0}^{C/b_0}|\mathbb E e^{iuT}|\,du
+ \le C_d r^L.
+\]
+Our lower bound on $n$ puts the integral in $|u|\le c_D$.
+
+Let $m_0$ be the conditional mean of $S_n$, and put
+$j=\lfloor |z-m_0|/R_k\rfloor$. For $j\ge3$, a hit in
+$[z-R_{k+L},z+R_{k+L}]$ forces one group sum to have absolute value
+at least $(j-1)\sqrt n/2$ in normalized units. Its variance is at
+most $nD^2$, so Chebyshev's inequality costs $C_D/j^2$. Given that
+group, the other hits the translated target interval with probability
+at most $C_d r^L$. Summing the two choices, and using the interval
+bound alone for $j<3$, gives $C_{D,d}r^L/(1+j^2)$. For each interval
+$I$ of length $R_k$, the probability of prefixes in $A$ with
+$m_0\in I$ is at most $C_D Q_A(R_k)$. Indeed, conditionally, $S_n$
+has variance at most $D^2R_k^2$ and lies within $2D R_k$ of $m_0$
+with probability at least $1/2$. The enlarged interval is covered by
+$O_D(1)$ intervals of radius $R_k$. Summing the two intervals for
+each $j$ proves \eqref{eq:slope-recurrence}.
+
+In the uniform case take $L$ large enough that
+$C_{D,d}r^L\le r^{L(1-\rho)}$ and then fix an admissible $n$.
+Iteration at $k=0,L,2L,\ldots$ and monotonicity between these scales
+give $Q_\Omega(s)\le C s^{1-\rho}$ for $0<s\le1$, uniformly in $e$.
+The law of $S_n$ has Fourier transform $\widehat\omega(\xi e)^n$
+for $\omega=\operatorname{Law}(X)$. Thus \eqref{eq:strict-gaussian}
+gives \eqref{eq:strict-slope-moment} with $p=2n$.
+
+For the scalar case fix $\varepsilon_i\downarrow0$, with
+$\varepsilon_1<1/8$, and choose the corresponding $d_i$. For each $i$
+choose $K_i$ so that, outside an event of probability $<2^{-i-2}$
+($i\ge1$), the number of bad depths is at most $\varepsilon_i K$ for
+all $K\ge K_i$. Intersect these good events to obtain a single event
+$F$ of positive probability. Fix $i$ and use $d=d_i$ and
+$\varepsilon=\varepsilon_i$ in \eqref{eq:slope-recurrence}, applied to
+the original product law. Each tuple in $F^n$ has at most
+$2\varepsilon jL$ failures of $G_k$ for $0\le k<jL$, when $jL\ge K_i$.
+Some residue class $a$ modulo $L$ therefore has at most
+$2\varepsilon j$ failures at $a,a+L,\ldots,a+(j-1)L$, $0\le a<L$.
+
+Write $H(x)=-x\log x-(1-x)\log(1-x)$ in natural units. The number
+of binary patterns with at most $2\varepsilon j$ failures is at most
+$\exp(jH(2\varepsilon))$, by the binomial theorem. For each fixed
+pattern iterate \eqref{eq:slope-recurrence} from $k=a$: all earlier
+outcomes are measurable at each new prefix. If $C_{D,d}r^L<1$, this
+costs at most $(C_{D,d}r^L)^{(1-2\varepsilon)j}$ for an interval of
+radius $R_{a+jL}$. Covering an interval of radius $R_{jL}$ by such
+intervals costs $O(r^{-L})$. Sum over patterns and the $L$ residues,
+then divide by $\Pr(F)^n$ to pass to $n$ independent copies of the
+normalized restriction. The resulting ball bound at radius $R_{jL}$
+is at most
+\[
+ C_{L,n,F}\big[\exp(H(2\varepsilon))
+                  (C_{D,d}r^L)^{1-2\varepsilon}\big]^j .
+\]
+Given $0<\rho<1$, first choose $i$ with $2\varepsilon_i<\rho$, then
+$L$ so large that the bracket is at most $r^{L(1-\rho)}$, and finally
+$n$ as above. Monotonicity fills the intermediate scales, with the
+finitely many initial scales absorbed into the constant. Applying
+\eqref{eq:strict-gaussian} to this sum proves the moment bound for
+the law of a single restricted copy.
+\end{proof}
 
 \section*{Acknowledgement of assistance}
 The author used GPT (OpenAI) and Claude (Anthropic) to test conjectures,

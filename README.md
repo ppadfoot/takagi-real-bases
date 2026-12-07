@@ -2,7 +2,7 @@
 
 Contact email: <yuzhakovtimofei@gmail.com>
 
-**Timofei Iuzhakov** · Preprint v1.0.0 · 6 December 2026
+**Timofei Iuzhakov** · Preprint v1.1.0 · 7 December 2026
 
 [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean formalization](formalization/README.md) · [BibTeX](CITATION.bib)
 
@@ -43,19 +43,21 @@ For $j<0$ the Lipschitz constants of the summands are bounded by a constant time
 - **If no cancelling sequence exists**, every prescribed $\theta$ gives graph dimension $D$ on every interval of positive length. The natural graph measure on each bounded such interval has exact dimension $D$.
 - **If a cancelling sequence exists**, the attainable graph dimensions form the whole interval $[1,D]$. For every $d\in[1,D]$ and every prescribed finite prefix, there is a single sequence $\theta$ extending that prefix for which the graph has dimension $d$ on every interval of positive length. Some periodic two-sided sequence witnesses cancellation.
 
-For each fixed profile there is a finite list of pairs $(R,L)$, with $R>1$ rational and $1/R<L<1$. Cancellation occurs exactly when $(b^n,\lambda^n)=(R,L)$ for a listed pair and a positive integer $n$. The list is computable when all breakpoint locations and slope jumps are algebraic. [Theorem B, pp. 1–2](iuzhakov-takagi-real-bases.pdf#page=1)
+For each fixed profile there is a finite list of pairs $(R,L)$, with $R>1$ rational and $1/R<L<1$. Cancellation occurs exactly when $(b^n,\lambda^n)=(R,L)$ for a listed pair and a positive integer $n$. The list is computable when all breakpoint locations and slope jumps are algebraic. [Theorem B, p. 2](iuzhakov-takagi-real-bases.pdf#page=2)
 
-**Example.** Take $b=2$ and $\lambda=1/\sqrt{2}$. The graph of the tent series has dimension $3/2$ for every phase sequence. For the profile $\psi(x)=\phi(x)-\lambda\phi(2x)$, the zero-phase series telescopes to $\phi(x)$ and its graph has dimension 1. Varying the phases of this same profile gives every graph dimension in $[1,3/2]$. [Construction of the spectrum, §8](iuzhakov-takagi-real-bases.pdf#page=31)
+**Example.** Take $b=2$ and $\lambda=1/\sqrt{2}$. The graph of the tent series has dimension $3/2$ for every phase sequence. For the profile $\psi(x)=\phi(x)-\lambda\phi(2x)$, the zero-phase series telescopes to $\phi(x)$ and its graph has dimension 1. Varying the phases of this same profile gives every graph dimension in $[1,3/2]$. [Construction of the spectrum, §8](iuzhakov-takagi-real-bases.pdf#page=33)
 
 ## The real-base question
 
 The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for the Hausdorff dimension of the unshifted tent series with ordinary real powers. For noninteger $b$, iterating the map $x\mapsto bx\bmod 1$ gives a different model. Theorem A addresses the ordinary-power question and allows a different prescribed phase at every scale. [Yu et al., Introduction](https://doi.org/10.1016/j.cam.2026.117799) · [Bárány, Hochman and Rapaport, Corollary 7.6](https://doi.org/10.1007/s00222-018-00849-y) · [Earlier work and comparison of the two models, pp. 2–3](iuzhakov-takagi-real-bases.pdf#page=2)
 
-**How the proof works.** For the graph of the two-sided increment, the proof expresses the mass of a small square in terms of its horizontal scale and the length of the set of displacements for which the height returns to a narrow strip. Projections give the height estimate for stationary phase laws. A transfer argument carries the estimate to each fixed phase. The first Fourier harmonic of the tent survives at every base and every phase. This rules out the cancellation that opens up a whole interval of dimensions for other profiles. [Mass identity and transfer, §2](iuzhakov-takagi-real-bases.pdf#page=3) · [First harmonic and conclusion, §5](iuzhakov-takagi-real-bases.pdf#page=22)
+**How the proof works.** For the graph of the two-sided increment, the proof expresses the mass of a small square in terms of its horizontal scale and the length of the set of displacements for which the height returns to a narrow strip. At stationary magnifications the vertical slices retain the height dimension. In the absence of cancellation, the slopes satisfy a Fourier estimate. If the height dimension were below one and the horizontal marginal had positive dimension, this estimate would force a strict gain in projected entropy. The physical heights supply the opposing upper bound. A transfer argument carries the estimate to each fixed phase. The first Fourier harmonic of the tent survives at every base and every phase. This rules out the cancellation that opens up a whole interval of dimensions for other profiles. [Mass identity and transfer, §2](iuzhakov-takagi-real-bases.pdf#page=3) · [First harmonic and conclusion, §5](iuzhakov-takagi-real-bases.pdf#page=23)
 
-**Where to read.** For Theorem A, follow §§2–5 to Corollary 5.13 on p. 22. For the spectrum in Theorem B, read the full-dimension criterion there and §8 on pp. 31–32. For deciding when cancellation occurs and finding a periodic witness, read §§6–7 on pp. 23–31. The three appendices start on p. 32. [Full-dimension criterion](iuzhakov-takagi-real-bases.pdf#page=22) · [Exceptional parameters](iuzhakov-takagi-real-bases.pdf#page=23) · [Attaining the spectrum](iuzhakov-takagi-real-bases.pdf#page=31)
+**Where to read.** Sections 2–5 prove Theorem A and the full-dimension criterion. Sections 6–7 classify the exceptional parameters and construct a periodic witness. Section 8 realizes the phase spectrum in Theorem B. Appendix D proves the strict entropy gain and the estimates for sums of slopes. [Full-dimension criterion, p. 24](iuzhakov-takagi-real-bases.pdf#page=24) · [Exceptional parameters, p. 24](iuzhakov-takagi-real-bases.pdf#page=24) · [Phase spectrum, p. 33](iuzhakov-takagi-real-bases.pdf#page=33) · [Proof of the entropy gain, p. 44](iuzhakov-takagi-real-bases.pdf#page=44)
 
 ## Lean 4 formalization
+
+The published Lean proofs use the earlier projection argument. The strict entropy gain in v1.1.0 is a proof in the paper and has yet to be formalized.
 
 | Scope | Machine-checked result |
 | --- | --- |
@@ -72,9 +74,9 @@ The author used GPT (OpenAI) and Claude (Anthropic) to test conjectures, derive 
 
 ## How to cite this preprint
 
-Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases* (preprint, version 1.0.0). GitHub.
+Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases* (preprint, version 1.1.0). GitHub.
 
-[Download BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff) · [GitHub release v1.0.0](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0)
+[Download BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff) · [GitHub release v1.1.0](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0)
 
 For LaTeX, paste this entry into your `.bib` file and use `\cite{iuzhakov2026takagi}` in the text.
 
@@ -84,9 +86,9 @@ For LaTeX, paste this entry into your `.bib` file and use `\cite{iuzhakov2026tak
   title    = {Hausdorff dimension of {Takagi} graphs for real bases},
   year     = {2026},
   month    = dec,
-  date     = {2026-12-06},
-  note     = {Preprint, version 1.0.0},
-  url      = {https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.0.0},
+  date     = {2026-12-07},
+  note     = {Preprint, version 1.1.0},
+  url      = {https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0},
   keywords = {Takagi function, Hausdorff dimension, non-integer bases,
               prescribed phases, exact-dimensional measures, polygonal profiles}
 }
