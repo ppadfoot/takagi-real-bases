@@ -158,4 +158,46 @@ theorem Polygonal.exists_affine_increment {ψ : ℝ → ℝ} (hψ : Polygonal ψ
   rw [hL t t1, hR (t + a) t2, hL (Pk - a) p1, hR (Pk - a + a) p2]
   ring
 
+/-! ### A cancelling phase has a Lipschitz one-sided sum -/
+
+theorem cancelling_onesided_lipschitz {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {b lam : ℝ} (hb : 1 < b)
+    (hs : b⁻¹ < lam) (h1 : lam < 1) {V : ℤ → ℝ} (cancel : Cancelling ψ b lam V) :
+    ∃ C : ℝ≥0, LipschitzWith C (polySeries ψ b lam (fun m : ℕ => V m)) := by
+  obtain ⟨K, lip⟩ := hψ.lipschitz
+  obtain ⟨M, bdd⟩ := hψ.bounded
+  obtain ⟨C, hC⟩ := cancelling_lipschitz lip bdd hb hs h1 V cancel
+  exact ⟨C, by simpa [polySeries, profileSeries] using hC⟩
+
+/-! ### Lipschitz shears -/
+
+theorem shear_lipschitz (h : ℝ → ℝ) {C : ℝ≥0} (hh : LipschitzWith C h) :
+    LipschitzWith (2 + C) (fun z : ℂ => (⟨z.re, z.im + h z.re⟩ : ℂ)) := by
+  refine LipschitzWith.of_dist_le_mul fun z w => ?_
+  rw [Complex.dist_eq, Complex.dist_eq]
+  have hre := Complex.abs_re_le_norm (z - w)
+  have him := Complex.abs_im_le_norm (z - w)
+  have hl := hh.dist_le_mul z.re w.re
+  rw [Real.dist_eq, Real.dist_eq] at hl
+  simp only [Complex.sub_re, Complex.sub_im] at hre him
+  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+  simp only [Complex.sub_re, Complex.sub_im]
+  have : |z.im + h z.re - (w.im + h w.re)| ≤ |z.im - w.im| + |h z.re - h w.re| := by
+    rw [show z.im + h z.re - (w.im + h w.re) = (z.im - w.im) + (h z.re - h w.re) by ring]
+    exact abs_add _ _
+  have hC : (C : ℝ) * |z.re - w.re| ≤ C * ‖z - w‖ := mul_le_mul_of_nonneg_left hre C.2
+  push_cast
+  nlinarith
+
+theorem dimH_graph_shear (f g : ℝ → ℝ) {C : ℝ≥0} (hg : LipschitzWith C g) (J : Set ℝ) :
+    dimH ((fun x : ℝ => (⟨x, f x + g x⟩ : ℂ)) '' J) = dimH ((fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J) := by
+  have e1 : (fun z : ℂ => (⟨z.re, z.im + g z.re⟩ : ℂ)) '' ((fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J) =
+      (fun x : ℝ => (⟨x, f x + g x⟩ : ℂ)) '' J := by
+    rw [image_image]
+  have e2 : (fun z : ℂ => (⟨z.re, z.im + (-g) z.re⟩ : ℂ)) '' ((fun x : ℝ => (⟨x, f x + g x⟩ : ℂ)) '' J) =
+      (fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J := by
+    rw [image_image]; congr 1; funext x; simp
+  apply le_antisymm
+  · rw [← e1]; exact (shear_lipschitz g hg).dimH_image_le _
+  · rw [← e2]; exact (shear_lipschitz (-g) hg.neg).dimH_image_le _
+
 end Takagi
