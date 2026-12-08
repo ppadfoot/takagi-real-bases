@@ -40,7 +40,7 @@ def cubeH (v : ObservationCube (a+1)) : HSpace a := toH fun i => (v i.castSucc :
 /-- Vertical coordinate of a point of the cube. -/
 def cubeV (v : ObservationCube (a+1)) : ℝ := (v (Fin.last a) : ℝ)
 /-- Both groups of coordinates. -/
-def cubeHV (v : ObservationCube (a+1)) : HSpace a × ℝ := (cubeH v, cubeV v)
+noncomputable def cubeHV (v : ObservationCube (a+1)) : HSpace a × ℝ := (cubeH v, cubeV v)
 
 theorem measurable_cubeH : Measurable (cubeH (a := a)) :=
   measurable_toH.comp (measurable_pi_lambda _ fun i => measurable_subtype_coe.comp (measurable_pi_apply _))
@@ -278,7 +278,7 @@ theorem measurable_hHalfSlice_apply {S : Set ℝ} (hS : MeasurableSet S) :
     (hSliceKernel.measurable_coe ((measurableSet_halfCell j).inter (measurable_affine j hS)))
 
 /-- Slice data of a pair: the law and the horizontal point. -/
-def hSliceState (p : HPair a) : HLaw a × HSpace a := (p.1, cubeH p.2)
+noncomputable def hSliceState (p : HPair a) : HLaw a × HSpace a := (p.1, cubeH p.2)
 
 theorem measurable_hSliceState : Measurable (hSliceState (a := a)) :=
   measurable_fst.prodMk (measurable_cubeH.comp measurable_snd)
