@@ -1,6 +1,6 @@
 # Lean proofs for *Hausdorff dimension of Takagi graphs for real bases*
 
-The [preprint](../iuzhakov-takagi-real-bases.pdf) states two general theorems. This directory verifies Theorem A in full, with no hypothesis and no external theorem, together with selected results used in Theorem B. The table lists the final statement and the earlier cases, which remain separate theorems. In the table, “both conclusions” means the graph dimension on each interval of positive length and exact dimensionality of the natural graph measure on each bounded such interval. Every phase sequence is prescribed in advance.
+The [preprint](../iuzhakov-takagi-real-bases.pdf) states two general theorems. This directory verifies Theorem A in full, with no hypothesis and no external theorem. Of Theorem B it verifies the dimension bounds, the classification of exceptional parameters, the periodic witness and the phase spectrum; the full-dimension half is in progress. The table lists the final statement and the earlier cases, which remain separate theorems. In the table, “both conclusions” means the graph dimension on each interval of positive length and exact dimensionality of the natural graph measure on each bounded such interval. Every phase sequence is prescribed in advance.
 
 | Parameters of the tent series | Lean conclusion | Declaration |
 | --- | --- | --- |
@@ -31,7 +31,16 @@ The cubic root *b* > 9 of *b*³ − 9*b*² − 1 at λ = *b*<sup>−1/2</sup>, w
 
 ## What remains
 
-**Theorem B.** If a two-sided phase gives identically zero height, Lean proves graph dimension 1 for its one-sided series. There are explicit telescoping examples and constructions with prescribed finite sets of cancelling amplitudes at zero phase. The general spectrum over all phases, existence of a periodic witness and classification of all exceptional parameters remain to be formalized. [Cancellation](Takagi/Cancellation.lean#L97) · [Finite realization](Takagi/ZeroAmplitude.lean#L189)
+**Theorem B.** Done, for every fixed nonconstant polygonal profile ψ:
+
+* (B0) 1 ≤ dim Γ ≤ *D* for every one-sided phase and every interval with nonempty interior: [`one_le_polyGraph_dim`](Takagi/PolygonalProfile.lean#L134), [`polyGraph_dim_le`](Takagi/PolygonalProfile.lean#L143);
+* (B4) a finite list of rational pairs (*R*, *L*) such that (*b*, λ) is exceptional exactly when (*b*<sup>*n*</sup>, λ<sup>*n*</sup>) is a listed pair; the candidates for *L* are roots of explicit nonzero polynomials: [`exceptional_pairs`](Takagi/ExceptionalPairs.lean#L305), [`exceptional_pairs_effective`](Takagi/ExceptionalPairs.lean#L253); cancellation is equivalent to Fourier conditions of the jump equation: [`cancelling_iff_fourierCond`](Takagi/JumpCancel.lean#L382);
+* (B2) a periodic cancelling phase whenever a cancelling phase exists: [`periodic_cancelling`](Takagi/JumpPaths.lean#L684);
+* (B3) when a cancelling phase exists, every *d* ∈ [1, *D*] and every finite set of prescribed coordinates admit one phase with graph dimension *d* on every interval: [`phase_spectrum_of_exceptional`](Takagi/PhaseSpectrum.lean#L450).
+
+In progress: (B1) no cancelling phase ⇒ dimension *D* and exact dimensionality for every phase. The Theorem A machinery is generalized to normalized piecewise affine profiles in [Takagi/Prof](Takagi/Prof) (class `PLProfile`, absence of cancellation as the class `NoCancel`). Height one of ergodic stationary laws is proved at transcendental bases ([`Prof.transcendental_ergodic_height_one`](Takagi/Prof/Transcendental.lean#L291)) and when \|*P*(0)\| = 1, through a fast conjugate ([`Prof.complexConj_ergodic_height_one`](Takagi/Prof/ComplexConjugateHeightOne.lean#L458)) or a slow one ([`Prof.height_one_of_contracting_conjugate`](Takagi/Prof/UnitSlowCase.lean#L115)); the transfer to prescribed phases is [`Prof.prescribed_phase_graph_dimension`](Takagi/Prof/SharpTransfer.lean#L162). For \|*P*(0)\| ≥ 2 the moments of slope laws with rare bad depths ([`fourierMoments_restricted`](Takagi/BadDepthTree.lean#L1427)) and the translation invariance of the digit law ([`digitLaw_map_add`](Takagi/DigitPhaseAlgebra.lean#L329)) are done; the variance dichotomy, the cancelling case and the final assembly of `theoremB` remain. Plan and status: [NOTES_theoremB.md](NOTES_theoremB.md).
+
+The Theorem B modules contain no `sorry` and build individually, for example with `lake build Takagi.PhaseSpectrum Takagi.JumpPaths Takagi.ExceptionalPairs`. They are not yet imported by [Takagi.lean](Takagi.lean), so `verify.sh` and the GitHub run do not cover them yet; the axiom audit and kernel replay will be extended to them when `theoremB` is assembled.
 
 ## Reproduce the verification
 
