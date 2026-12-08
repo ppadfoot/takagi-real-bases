@@ -1,0 +1,43 @@
+# Plan: a Lean proof of Theorem B (preprint v1.1.0)
+
+Theorem B (thm:spectrum-main, thm:phase-spectrum, thm:jump-rational,
+thm:period-witness). Fixed: a nonconstant continuous 1-periodic profile ψ with
+finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ / log b.
+
+## Target statement (Lean)
+
+* (B0) every one-sided phase θ and interval J with nonempty interior:
+  1 ≤ dimH Γ_J(T_θ) ≤ D.
+* (B1) no cancelling two-sided phase ⇒ for every θ and J: dimH = D, and on
+  bounded J the natural graph measure is exact dimensional of dimension D.
+* (B2) a cancelling phase exists ⇒ a periodic cancelling phase exists.
+* (B3) a cancelling phase exists ⇒ for every d ∈ [1, D], every finite set of
+  prescribed coordinates, one extension θ with dimH Γ_J(T_θ) = d on every J.
+* (B4) finite list of rational pairs (R, L): exceptional (b, λ) are exactly
+  (R^{1/n}, L^{1/n}); R = u/v with 2 ≤ u ≤ min(M₊, M₋); candidates for L are
+  roots of explicit nonzero polynomials (formal rendering of effectivity).
+
+## Parts
+
+1. Profile layer: `Polygonal ψ`, Lipschitz, knots/jumps, one-sided series,
+   graph; bounds (B0) from `periodic_profile_series_holder`, `dimH_holder_graph_le`.
+2. §7 jump equation: cancellation ⇔ bounded solution of the jump recurrence
+   (needs the Fourier criterion on the orbit group H); finite support; rational
+   pairs (B4).
+3. §8 periodic witness (B2): states = finitely many atoms with labelled
+   weights; transition relation = finite union of rational affine pieces (in
+   lifted coordinates); stabilization; closing a cycle by the expansion
+   argument (R^p J - I invertible).
+4. Spectrum (B3): Barański-type theorem for Q(x) = Σ_k λ^{n_k} q(b^{n_k} x + w_k),
+   q polygonal mean zero nonconstant; choose n_k (k², ⌊R^k⌋, k!), upper box
+   covering and mass-distribution lower bound; shear by the Lipschitz T_{v*}.
+5. (B1) general PL stationary alternative: generalize the tent machinery.
+   * remote future trivial (b transcendental or |P(0)| ≥ 2): largest atom,
+     point masses ⇒ supp μ ⊂ E₀ (contradiction), atomless ⇒ resampling ⇒ t = 1;
+   * |P(0)| = 1: contracting conjugate (fast and slow) for a general profile;
+   * transfer to prescribed phases.
+6. Assembly `theoremB`, docs, audit, replay, push.
+
+## Progress
+
+(nothing yet)
