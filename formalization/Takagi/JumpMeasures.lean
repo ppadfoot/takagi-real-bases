@@ -125,4 +125,70 @@ theorem summable_covering {N : ℕ} (hN : 0 < N) {f : PhaseCircle → ℝ} :
     Summable f ↔ Summable (fun p : PhaseCircle × Fin N => f (preim N p.1 p.2)) :=
   ((mulEquiv hN).symm.summable_iff).symm
 
+/-! ### Atomic measures and their operations -/
+
+/-- Absolutely summable weights. -/
+def IsAtomic (η : PhaseCircle → ℝ) : Prop := Summable (fun y => |η y|)
+
+/-- Total variation. -/
+def tv (η : PhaseCircle → ℝ) : ℝ := ∑' y, |η y|
+
+/-- Pushforward under multiplication by `N`. -/
+def pushN (N : ℕ) (η : PhaseCircle → ℝ) (y : PhaseCircle) : ℝ := ∑ l : Fin N, η (preim N y l)
+
+/-- The lift distributing each atom equally over its `N` preimages. -/
+def liftN (N : ℕ) (η : PhaseCircle → ℝ) (x : PhaseCircle) : ℝ := η (N • x) / N
+
+/-- Translation of the atoms by `-t`. -/
+def transl (t : PhaseCircle) (η : PhaseCircle → ℝ) (y : PhaseCircle) : ℝ := η (y + t)
+
+/-- Fourier coefficients. -/
+def fhat (η : PhaseCircle → ℝ) (k : ℤ) : ℂ := ∑' y, (η y : ℂ) * echar (-k) y
+
+theorem IsAtomic.summable {η : PhaseCircle → ℝ} (h : IsAtomic η) : Summable η :=
+  Summable.of_abs h
+
+theorem tv_nonneg (η : PhaseCircle → ℝ) : 0 ≤ tv η := tsum_nonneg fun _ => abs_nonneg _
+
+theorem abs_le_tv {η : PhaseCircle → ℝ} (h : IsAtomic η) (y : PhaseCircle) : |η y| ≤ tv η :=
+  le_tsum h y (fun _ _ => abs_nonneg _)
+
+theorem fhat_summable {η : PhaseCircle → ℝ} (h : IsAtomic η) (k : ℤ) :
+    Summable (fun y => (η y : ℂ) * echar (-k) y) :=
+  Summable.of_norm (h.congr fun y => by rw [norm_mul, norm_echar, mul_one, Complex.norm_real, Real.norm_eq_abs])
+
+theorem norm_fhat_le {η : PhaseCircle → ℝ} (h : IsAtomic η) (k : ℤ) : ‖fhat η k‖ ≤ tv η := by
+  unfold fhat tv
+  refine (norm_tsum_le_tsum_norm (fhat_summable h k).norm).trans (le_of_eq ?_)
+  exact tsum_congr fun y => by rw [norm_mul, norm_echar, mul_one, Complex.norm_real, Real.norm_eq_abs]
+
+theorem isAtomic_transl {η : PhaseCircle → ℝ} (h : IsAtomic η) (t : PhaseCircle) : IsAtomic (transl t η) := by
+  unfold IsAtomic transl
+  have H := (Equiv.addRight t).summable_iff.2 h
+  exact H
+
+theorem tv_transl (η : PhaseCircle → ℝ) (t : PhaseCircle) : tv (transl t η) = tv η := by
+  unfold tv transl
+  have H := (Equiv.addRight t).tsum_eq (fun y => |η y|)
+  exact H
+
+theorem isAtomic_pushN {N : ℕ} (hN : 0 < N) {η : PhaseCircle → ℝ} (h : IsAtomic η) : IsAtomic (pushN N η) := by
+  have hc := (summable_covering hN).1 h
+  have each : Summable (fun y => ∑ l : Fin N, |η (preim N y l)|) :=
+    ((summable_prod_of_nonneg (fun _ => abs_nonneg _)).1 hc).2.congr fun y => tsum_fintype _
+  exact each.of_nonneg_of_le (fun _ => abs_nonneg _) (fun y => by
+    unfold pushN; exact Finset.abs_sum_le_sum_abs _ _)
+
+theorem isAtomic_liftN {N : ℕ} (hN : 0 < N) {η : PhaseCircle → ℝ} (h : IsAtomic η) : IsAtomic (liftN N η) := by
+  rw [IsAtomic, summable_covering hN]
+  have : Summable (fun p : PhaseCircle × Fin N => |η p.1| / N) := by
+    refine (summable_prod_of_nonneg (fun _ => by positivity)).2 ⟨fun y => (hasSum_fintype _).summable, ?_⟩
+    refine h.congr fun y => ?_
+    rw [tsum_fintype, eq_comm]
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have : (N:ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+    field_simp
+  refine this.congr fun p => ?_
+  simp only [liftN, nsmul_preim hN, abs_div, Nat.abs_cast]
+
 end Takagi
