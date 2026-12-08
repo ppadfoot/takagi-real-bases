@@ -697,5 +697,136 @@ theorem nonunit_dir_of_pos {b q : ℝ} (q0' : 0 < q) (q1 : q < 1) (p0 : P.coeff 
 
 end Positive
 
+/-! ### Tools on two-sided heights -/
+
+section Heights
+variable {b lam : ℝ}
+
+theorem torusHeight_zero (V : PhaseSpace) : torusHeight b lam V 0 = 0 := by
+  simp [torusHeight]
+
+/-- Continuity in the phase at a fixed displacement. -/
+theorem continuous_torusHeight_phase (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (t : ℝ) :
+    Continuous (fun W : PhaseSpace => torusHeight b lam W t) := by
+  have hb₀ := zero_lt_one.trans hb
+  have hl := (inv_pos.mpr hb₀).trans hs
+  apply continuous_tsum (u := envelope b lam t)
+  · intro j
+    exact continuous_const.mul ((continuous_ctent.comp ((continuous_apply j).add continuous_const)).sub
+      (continuous_ctent.comp (continuous_apply j)))
+  · exact summable_envelope hb hs h1 t
+  · intro j W
+    exact circle_increment_bound hb₀ hl (W j) t j
+
+/-- The cocycle identity of two-sided heights. -/
+theorem torusHeight_cocycle (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (W : PhaseSpace) (y t : ℝ) :
+    torusHeight b lam (W + translationOrbit b y) t = torusHeight b lam W (y + t) - torusHeight b lam W y := by
+  have b0 := (zero_lt_one.trans hb).ne'
+  rw [torusHeight_eq_lift, torusHeight_eq_lift, torusHeight_eq_lift]
+  rw [← height_translate tent_lipschitz tent_norm_le hb hs h1]
+  have e : (fun j => phaseLift ((W + translationOrbit b y) j)) =
+      fun j => phaseLift (W j) + b ^ j * y + ((fun j => phaseLift ((W + translationOrbit b y) j) -
+        (phaseLift (W j) + b ^ j * y)) j) := by funext j; ring
+  -- both sides are heights of lifts of the same circle phase
+  have c1 := torusHeight_of_real b lam (fun j => phaseLift ((W + translationOrbit b y) j)) t
+  have c2 := torusHeight_of_real b lam (physical (fun j => phaseLift (W j)) b y) t
+  rw [← c1, ← c2]
+  congr 1
+  funext j
+  simp only [physical, Pi.add_apply, (phaseLift_spec _).2, AddCircle.coe_add]
+  rfl
+
+/-- Scaling of two-sided heights by the shift. -/
+theorem torusHeight_shift (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (V : PhaseSpace) (t : ℝ) :
+    torusHeight b lam V t = lam * torusHeight b lam (phaseShift V) (b * t) := by
+  have b0 := (zero_lt_one.trans hb).ne'
+  have := torusHeight_branch hb hs h1 V 0 (b * t)
+  rw [add_zero, mul_div_cancel_left₀ _ b0, map_zero, add_zero, torusHeight_zero, mul_zero, zero_add] at this
+  exact this
+
+theorem torusHeight_shift_iter (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (n : ℕ) (V : PhaseSpace) (t : ℝ) :
+    torusHeight b lam V t = lam ^ n * torusHeight b lam (phaseShift^[n] V) (b ^ n * t) := by
+  induction n generalizing V t with
+  | zero => simp
+  | succ n ih =>
+    rw [ih, torusHeight_shift hb hs h1 _ (b ^ n * t), Function.iterate_succ_apply']
+    ring_nf
+
+theorem abs_torusHeight_le (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) :
+    ∃ B : ℝ, 0 < B ∧ ∀ (W : PhaseSpace) (u : ℝ), |u| ≤ 1 → |torusHeight b lam W u| ≤ B := by
+  obtain ⟨B, Bp, hB⟩ := tent_height_unit_bound hb hs h1
+  exact ⟨B, Bp, fun W u hu => by rw [torusHeight_eq_lift]; exact hB _ u hu⟩
+
+/-- A past perturbation changes the height by a Lipschitz function. -/
+theorem pastPert_lipschitz (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (V w : PhaseSpace)
+    (fut : ∀ n : ℕ, w n = 0) :
+    ∃ C : ℝ≥0, LipschitzWith C (fun t => torusHeight b lam (V + w) t - torusHeight b lam V t) := by
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.mpr b0).trans hs
+  set q := (b * lam)⁻¹
+  have q0 : 0 < q := inv_pos.mpr (mul_pos b0 l0)
+  have q1 : q < 1 := (inv_lt_one₀ (mul_pos b0 l0)).2 ((inv_lt_iff_one_lt_mul₀' b0).1 hs)
+  have q1' : 0 < 1 - q := by linarith
+  refine ⟨⟨2 * q / (1 - q), by positivity⟩, LipschitzWith.of_dist_le_mul fun t s => ?_⟩
+  simp only [NNReal.coe_mk, Real.dist_eq]
+  set term : PhaseSpace → ℤ → ℝ → ℝ := fun W j u => lam^j * (ctent (W j + ((b^j*u:ℝ):PhaseCircle)) - ctent (W j))
+  have sm : ∀ W u, Summable (fun j => term W j u) := fun W u =>
+    (summable_envelope hb hs h1 u).of_norm_bounded _ fun j => circle_increment_bound b0 l0 (W j) u j
+  set e : ℤ → ℝ := fun j => (term (V + w) j t - term V j t) - (term (V + w) j s - term V j s)
+  have se : Summable e := (((sm _ t).sub (sm _ t)).sub ((sm _ s).sub (sm _ s)))
+  have diff : (torusHeight b lam (V + w) t - torusHeight b lam V t) -
+      (torusHeight b lam (V + w) s - torusHeight b lam V s) = ∑' j, e j := by
+    unfold torusHeight
+    rw [← (sm _ t).tsum_sub (sm _ t), ← (sm _ s).tsum_sub (sm _ s), ← ((sm _ t).sub (sm _ t)).tsum_sub
+      ((sm _ s).sub (sm _ s))]
+  have zero : ∀ n : ℕ, e n = 0 := fun n => by
+    simp only [e, term, Pi.add_apply, fut n, add_zero]; ring
+  have one : ∀ (W : PhaseSpace) (j : ℤ), |term W j t - term W j s| ≤ lam ^ j * (b ^ j * |t - s|) := by
+    intro W j
+    simp only [term]
+    rw [show lam ^ j * (ctent (W j + ((b^j*t:ℝ):PhaseCircle)) - ctent (W j)) -
+        lam ^ j * (ctent (W j + ((b^j*s:ℝ):PhaseCircle)) - ctent (W j)) =
+        lam ^ j * (ctent ((W j + ((b^j*s:ℝ):PhaseCircle)) + ((b^j*(t-s):ℝ):PhaseCircle)) -
+          ctent (W j + ((b^j*s:ℝ):PhaseCircle))) by
+      rw [add_assoc, ← AddCircle.coe_add, show b^j*s + b^j*(t-s) = b^j*t by ring]; ring,
+      abs_mul, abs_of_pos (zpow_pos l0 j)]
+    apply mul_le_mul_of_nonneg_left _ (zpow_pos l0 j).le
+    refine (abs_ctent_sub_le _ _).trans ?_
+    refine (QuotientAddGroup.norm_mk_le_norm).trans (le_of_eq ?_)
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (zpow_pos b0 j)]
+  have neg : ∀ n : ℕ, |e (-(n+1:ℤ))| ≤ 2 * |t - s| * q ^ (n+1) := by
+    intro n
+    have h1' := one (V + w) (-(n+1:ℤ))
+    have h2' := one V (-(n+1:ℤ))
+    have pw : lam ^ (-(n+1:ℤ)) * b ^ (-(n+1:ℤ)) = q ^ (n+1) := by
+      rw [← mul_zpow, mul_comm lam b, zpow_neg, show ((n:ℤ)+1) = ((n+1 : ℕ) : ℤ) by push_cast; ring,
+        zpow_natCast, inv_pow]
+    calc |e (-(n+1:ℤ))| ≤ |term (V + w) (-(n+1:ℤ)) t - term (V + w) (-(n+1:ℤ)) s| +
+          |term V (-(n+1:ℤ)) t - term V (-(n+1:ℤ)) s| := by
+          simp only [e]
+          rw [show term (V + w) (-(n+1:ℤ)) t - term V (-(n+1:ℤ)) t - (term (V + w) (-(n+1:ℤ)) s -
+            term V (-(n+1:ℤ)) s) = (term (V + w) (-(n+1:ℤ)) t - term (V + w) (-(n+1:ℤ)) s) -
+            (term V (-(n+1:ℤ)) t - term V (-(n+1:ℤ)) s) by ring]
+          exact abs_sub _ _
+      _ ≤ 2 * (lam ^ (-(n+1:ℤ)) * (b ^ (-(n+1:ℤ)) * |t - s|)) := by linarith
+      _ = 2 * |t - s| * q ^ (n+1) := by rw [← pw]; ring
+  have G : Summable (fun n : ℕ => 2 * |t - s| * q ^ (n+1)) :=
+    ((summable_geometric_of_lt_one q0.le q1).mul_left (2 * |t - s| * q)).congr fun n => by ring
+  have Dnat : Summable (fun n : ℕ => e n) := se.comp_injective Nat.cast_injective
+  have Dneg : Summable (fun n : ℕ => e (-(n+1:ℤ))) :=
+    se.comp_injective (i := fun n : ℕ => -((n:ℤ)+1)) (by intro i j h; dsimp at h; omega)
+  rw [diff, tsum_of_nat_of_neg_add_one Dnat Dneg]
+  simp only [zero, tsum_zero, zero_add]
+  calc |∑' n : ℕ, e (-(n+1:ℤ))| ≤ ∑' n : ℕ, 2 * |t - s| * q ^ (n+1) := by
+        rw [← Real.norm_eq_abs]
+        refine (norm_tsum_le_tsum_norm Dneg.norm).trans (Dneg.norm.tsum_le_tsum (fun n => ?_) G)
+        rw [Real.norm_eq_abs]; exact neg n
+    _ = 2 * q / (1 - q) * |t - s| := by
+        rw [show (fun n : ℕ => 2 * |t - s| * q ^ (n+1)) = fun n => (2 * |t - s| * q) * q ^ n by
+          funext n; ring, tsum_mul_left, tsum_geometric_of_lt_one q0.le q1]
+        field_simp; ring
+
+end Heights
+
 end Prof
 end Takagi
