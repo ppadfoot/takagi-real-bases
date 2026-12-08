@@ -2,7 +2,7 @@ import Takagi.ScalarGridEntropy
 import Takagi.SliceGain
 import Mathlib.Probability.Kernel.WithDensity
 
-/-! Lemma B.1 of the preprint, entropy part. Grid entropies on the line are
+/-! Lemma D.1 of the preprint, entropy part. Grid entropies on the line are
 written as finite sums over the cells meeting a bounded support. Gibbs'
 inequality bounds the cross information of a component of a mixture below by
 its own information, and Jensen's inequality bounds the entropy below by minus
@@ -706,7 +706,7 @@ theorem moment_mono (ω : Measure E) [IsProbabilityMeasure ω] {p p' ρ Cω : �
     exact Real.rpow_le_one (norm_nonneg _) (norm_charFun_le_one _) hp
   · exact Real.rpow_le_rpow_of_exponent_ge' (norm_nonneg _) (norm_charFun_le_one _) hp hpp
 
-/-- **Lemma B.1 (gain over the vertical slices).** Let `μ ⊗ γ` be a compactly
+/-- **Lemma D.1 (gain over the vertical slices).** Let `μ ⊗ γ` be a compactly
 supported probability on `E × ℝ` whose horizontal law has lower local dimension at
 least `h > 0` on a set of positive measure and whose slices have lower local
 dimension at least `t`. For a direction law with the Fourier moment bound of

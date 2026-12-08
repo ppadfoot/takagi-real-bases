@@ -7,7 +7,7 @@ For a mixture of ergodic dyadic CP-distributions on the cube of dimension
 `a+1` whose slices have dimension at least `t`, a direction law on `ℝ^a`
 with Fourier moments in every direction, a projected upper bound `t` and a
 mean entropy of one bit force `t = 1`. The projections are
-`(u,y) ↦ y + ⟪θ,u⟫`, normalized to orthogonal projections. Lemma B.1 of the
+`(u,y) ↦ y + ⟪θ,u⟫`, normalized to orthogonal projections. Lemma D.1 of the
 preprint is used in the form `slice_gain_entropy`, already proved for any
 Euclidean horizontal space. No projection theorem is used. -/
 
@@ -470,7 +470,7 @@ theorem h_cp_typical_bounds {P : Measure (HPair a)} (cp : DyadicCP P) (erg : Erg
   rw [← h_disintegration, ae_map_iff measurable_cubeHV.aemeasurable mS']
   exact hV
 
-/-- Lemma B.1 at a typical component measure: a positive horizontal dimension
+/-- Lemma D.1 at a typical component measure: a positive horizontal dimension
 gives a gain over the slice dimension in almost every direction. -/
 theorem h_slice_projection_gain (η : HLaw a) {t v h0 : ℝ} (ht0 : 0 < t) (ht1 : t < 1) (hv : t ≤ v)
     (hh : 0 < h0)

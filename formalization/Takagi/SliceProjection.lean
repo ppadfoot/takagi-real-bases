@@ -373,7 +373,7 @@ def FourierMoments (ω : Measure ℝ) : Prop :=
   ∀ ρ : ℝ, 0 < ρ → ρ < 1 → ∃ p Cω : ℝ, 1 < p ∧ 1 ≤ Cω ∧ ∀ e : ℝ, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →
     ∫ ξ, ‖charFun ω (ξ • e)‖ ^ p ∂gaussianReal 0 w ≤ Cω * (w:ℝ) ^ (-(1 - ρ) / 2)
 
-/-- Lemma B.1 at a typical component measure: a positive horizontal dimension
+/-- Lemma D.1 at a typical component measure: a positive horizontal dimension
 gives a gain over the slice dimension in almost every direction. -/
 theorem slice_projection_gain (η : PlanarLaw) {t v h0 : ℝ} (ht0 : 0 < t) (ht1 : t < 1) (hv : t ≤ v) (hh : 0 < h0)
     (good : ∀ᵐ z ∂(horizKernel η ⊗ₘ Kernel.sectR sliceKernel η), SliceGood v (η, z.1) z.2)

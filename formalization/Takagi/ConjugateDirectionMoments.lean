@@ -6,7 +6,7 @@ import Takagi.DirectionMoments
 The fair ternary probability on the Cantor set of continuity points of the
 past-slope function, built from a real contracting conjugate, is the law of
 a geometric digit series with separated leading digits. Its slope image
-therefore has Fourier moments (Lemma B.2), and it sits in the essential
+therefore has Fourier moments (Lemma D.2), and it sits in the essential
 support of the physical slope coefficient. -/
 
 noncomputable section

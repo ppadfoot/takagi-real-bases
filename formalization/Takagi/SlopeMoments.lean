@@ -2,7 +2,7 @@ import Takagi.SliceGain
 import Mathlib.MeasureTheory.Group.Convolution
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
-/-! Lemma B.2 of the preprint (moments of the slope law), uniform scalar case.
+/-! Lemma D.2 of the preprint (moments of the slope law), uniform scalar case.
 Small balls for sums of independent copies of a law organized by a tree
 whose nodes have comparable diameter and spread at every level. The estimates use
 characteristic functions and Gaussian smoothing; conditioning on the tree levels
@@ -1196,7 +1196,7 @@ theorem frostman (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r
           rw [Real.div_rpow hs.le (by positivity), Real.rpow_neg (by positivity), div_eq_inv_mul]
 
 
-/-- **Lemma B.2, uniform scalar case, in the form used by Lemma B.1.** -/
+/-- **Lemma D.2, uniform scalar case, in the form used by Lemma D.1.** -/
 theorem moment_bound (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0) (hr0 : 0 < r) (hr1 : r < 1) {ρ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
     ∃ p Cω : ℝ, 1 < p ∧ 1 ≤ Cω ∧ ∀ e : ℝ, ‖e‖ = 1 → ∀ w : ℝ≥0, 1 ≤ (w:ℝ) →

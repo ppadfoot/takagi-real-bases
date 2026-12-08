@@ -2,7 +2,7 @@ import Takagi.SlopeMoments
 
 /-! # Spread trees with variable scales
 
-Lemma B.2 for trees whose levels have scales `σ k` with ratios between two
+Lemma D.2 for trees whose levels have scales `σ k` with ratios between two
 fixed constants. The constants of the small-ball and moment bounds depend
 only on the ratio bounds and the size of the root scale, so they are uniform
 over families of trees, e.g. over all one-dimensional projections of a
@@ -674,7 +674,7 @@ theorem scaleTree_frostman {K : ℕ} {D a p0 r₁ r₂ c₀ : ℝ} (hD : 0 < D) 
       _ ≤ s * c₀ := mul_le_mul_of_nonneg_right this.le hc₀.le
       _ ≤ s * σ 0 := mul_le_mul_of_nonneg_left r0 hs.le
 
-/-- **Lemma B.2 with variable scales, uniform over trees with given ratios.** -/
+/-- **Lemma D.2 with variable scales, uniform over trees with given ratios.** -/
 theorem scaleTree_moment_bound {K : ℕ} {D a p0 r₁ r₂ c₀ : ℝ} (hD : 0 < D) (ha : 0 < a) (hp0 : 0 < p0)
     (hr₁ : 0 < r₁) (hr₁₂ : r₁ ≤ r₂) (hr₂ : r₂ < 1) (hc₀ : 0 < c₀) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
     ∃ p Cω : ℝ, 1 < p ∧ 1 ≤ Cω ∧ ∀ {σ : ℕ → ℝ} (T : ScaleTree K D a p0 σ), ScaleRatios σ r₁ r₂ c₀ →

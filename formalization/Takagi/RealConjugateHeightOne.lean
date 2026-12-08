@@ -11,8 +11,8 @@ the base exceeds one, the conjugate contracts, the auxiliary coordinate is
 fast (b·λ·|c| < 1), every conjugate translation is a physical phase, and no
 positive power of the conjugate is rational. This file states that argument
 for an arbitrary pair with these properties. The projection step uses the
-slice gain (Lemma B.1) and the Fourier moments of the conjugate direction law
-(Lemma B.2); no external theorem is assumed. -/
+slice gain (Lemma D.1) and the Fourier moments of the conjugate direction law
+(Lemma D.2); no external theorem is assumed. -/
 noncomputable section
 namespace Takagi
 open Set Filter MeasureTheory ProbabilityTheory Metric

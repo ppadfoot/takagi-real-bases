@@ -2,7 +2,7 @@ import Mathlib.Probability.Distributions.Gaussian
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.MeasureTheory.Integral.Prod
 
-/-! Lemma B.1 of the preprint (gain over the vertical slices), Fourier part.
+/-! Lemma D.1 of the preprint (gain over the vertical slices), Fourier part.
 For a measure on `E × ℝ` written as a horizontal law times vertical slice laws,
 the Gaussian energy of its projections `(u,y) ↦ y + ⟪θ,u⟫`, averaged over a
 direction law with a Fourier moment bound, decays faster than the slice energies.
@@ -223,7 +223,7 @@ theorem measurable_averagedPhase (κ : Kernel E ℝ) [IsFiniteKernel κ] (ω : M
     (measurable_charFun (μ := ω)).comp (Continuous.measurable (by fun_prop))
   exact m0.mul (m1.mul (Complex.continuous_conj.measurable.comp m2))
 
-/-- **Fourier core of Lemma B.1.** The direction average of the Gaussian energy
+/-- **Fourier core of Lemma D.1.** The direction average of the Gaussian energy
 of the projections is bounded by the product of the direction factor, the slice
 factor and the horizontal Riesz energy. -/
 theorem averaged_gaussEnergy_le (σ : Measure E) [IsFiniteMeasure σ] (κ : Kernel E ℝ)
@@ -665,7 +665,7 @@ theorem riesz_energy (σ : Measure E) [IsFiniteMeasure σ] {D a h : ℝ} (hD : 0
           rw [zero_add]; exact (ENNReal.ofReal_le_ofReal hr.le).trans (by simp)
 
 
-/-! ### Lemma B.1, collision form -/
+/-! ### Lemma D.1, collision form -/
 
 /-- Collision mass of a finite measure on `ℝ` at scale `δ`. -/
 def collision (ν : Measure ℝ) (δ : ℝ) : ℝ := (ν.prod ν).real {w | |w.1 - w.2| < δ}
@@ -691,7 +691,7 @@ theorem gaussEnergy_le_mass_sq (v : ℝ≥0) (ν : Measure ℝ) [IsFiniteMeasure
           (ae_of_all _ fun ξ => pow_le_pow_left₀ (norm_nonneg _) (norm_charFun_le ξ) 2)
     _ = _ := by simp
 
-/-- **Lemma B.1, energy form.** With power bounds on balls for the horizontal law
+/-- **Lemma D.1, energy form.** With power bounds on balls for the horizontal law
 and for the slices, the direction-averaged Gaussian energy of the projections
 decays with exponent `t'/q + (1-ρ)/p`. -/
 theorem slice_gain_energy (σ : Measure E) [IsFiniteMeasure σ] (κ : Kernel E ℝ)
@@ -731,7 +731,7 @@ theorem four_pow_rpow (l : ℕ) (c : ℝ) : ((4:ℝ) ^ l) ^ (-c / 2) = ((2:ℝ) 
     Real.rpow_natCast, show (4:ℝ) = 2 ^ (2:ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
   congr 2; ring
 
-/-- **Lemma B.1, collision form.** For almost every direction the collision mass
+/-- **Lemma D.1, collision form.** For almost every direction the collision mass
 of the projection at the dyadic scales eventually decays with any exponent
 below `t'/q + (1-ρ)/p`. -/
 theorem slice_gain_collision (σ : Measure E) [IsFiniteMeasure σ] (κ : Kernel E ℝ)

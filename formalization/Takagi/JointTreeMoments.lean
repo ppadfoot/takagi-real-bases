@@ -60,7 +60,7 @@ theorem measurable_jointDirection (nz : c ≠ 0) (hc : ‖c‖ < 1) (hq : 0 < q)
   · exact Complex.continuous_re.measurable.comp (measurable_const.add (measurable_const.mul cx.measurable))
   · exact (Complex.continuous_im.measurable.comp (measurable_const.add (measurable_const.mul cx.measurable))).neg
 
-/-- **Lemma B.2 for the joint direction law, at every ratio of contractions.** -/
+/-- **Lemma D.2 for the joint direction law, at every ratio of contractions.** -/
 theorem jointDirection_vecMoments (nz : c ≠ 0) (hc : ‖c‖ < 1) (hq : 0 < q) (h1 : q < 1)
     (U : ℕ → ℝ) (a m : ℂ) (b H : ℝ) (hm : m ≠ 0) (hH : 0 < H) :
     VecFourierMoments (fourLaw.map (D.jointDirection U a m b H)) := by
