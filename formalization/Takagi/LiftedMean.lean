@@ -304,7 +304,7 @@ theorem condDistrib_ae_mem {Ω S X : Type*} [MeasurableSpace Ω] [MeasurableSpac
 logarithm of the number of cells meeting the box of the record. -/
 theorem lifted_coarse_information {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
     (η : ProbabilityMeasure PhaseSpace) :
-    ∃ C : ℝ, ∀ N J : ℕ,
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ N J : ℕ,
       let P := (intervalSourceLaw (η : Measure PhaseSpace)).prod (gridShiftLaw 4)
       let I := prefixCellInformation P (liftedRecord b N) 0 (liftedPoint b lam c) J
       (∫ p, I p ∂P) ≤ Real.log (((2:ℝ)^J * (b⁻¹)^N + 2) * ((2:ℝ)^J * C + 2)^3) := by
@@ -312,7 +312,7 @@ theorem lifted_coarse_information {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻�
   obtain ⟨Rb, Rbp, bnd⟩ := liftedSample_coord_bound hb hs h1 hc
   have bp := zero_lt_one.trans hb
   have lp := (inv_pos.mpr bp).trans hs
-  refine ⟨2 * Rb + 2 + 2 * RF, ?_⟩
+  refine ⟨2 * Rb + 2 + 2 * RF, by positivity, ?_⟩
   intro N J P I
   set C := 2 * Rb + 2 + 2 * RF
   have Cp : 0 ≤ C := by positivity
@@ -524,5 +524,147 @@ theorem lifted_fine_rate {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam)
   have hex : ∃ x, ¬ok n x := ⟨g, bad⟩
   have hbad : ¬ok n (pick n) := by simpa only [pick, dif_pos hex] using hex.choose_spec
   exact hbad good
+
+set_option maxHeartbeats 1600000 in
+/-- **A CP limit of the lifted windows with mean entropy at least one bit.** -/
+theorem lifted_cp_entropy_ge_one_bit {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
+    let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
+    let len (n : ℕ) := n*n-1
+    let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 4)
+    let M := (windowDepthLaw len).prod P
+    let s (p : LiftedSource) := parentObservation b 0 p.1
+    let o (p : LiftedSource) : Fin 4 → ℝ := fun i => unitRep (p.2 i)
+    let u (p : LiftedSource) := liftedSample b lam c p.1
+    let ws (n : ℕ) (p : LiftedSource) := prefixGraphState b (N n) p.1
+    let mark (p : LiftedSource) : LiftedMark := ((s p, o p), u p)
+    let z := mark ∘ Prod.snd
+    let Y n := sampledWindowPair P len s o u (ws n) n
+    ∃ (k : ℕ → ℕ) (Q : Kernel _ (HPair 3)),
+      StrictMono k ∧ IsMarkovKernel Q ∧ MarkedSampleLimit M z Y k Q ∧
+      (∀ᵐ q ∂M.map z, DyadicCP (Q q) ∧ ∀ᵐ p ∂Q q, p.2 ∉ rationalCubeFaces 4 ∧ p.1.val (rationalCubeFaces 4)=0) ∧
+      Real.log 2 ≤ ∫ p, dyadicEntropy 1 p.2.1 ∂(M.map z ⊗ₘ Q) := by
+  classical
+  intro N len P₀ P M s o u ws mark z Y
+  have bp := zero_lt_one.trans hb
+  have grow : Tendsto len atTop atTop := by
+    apply (tendsto_sub_atTop_nat 1).comp
+    apply tendsto_atTop_mono _ tendsto_id; intro n
+    rcases Nat.eq_zero_or_pos n with e|h
+    · simp [e]
+    · simpa using Nat.mul_le_mul_left n (show 1≤n from h)
+  have mw (n : ℕ) : Measurable (fun p : LiftedSource => prefixGraphState b (N n) p.1) :=
+    (((measurable_parentObservation b (N n)).prodMk ((prefixInputOrigin_wholePast b (N n)).mono
+      (wholePast_le b (N n)) le_rfl))).comp measurable_fst
+  have good : MeasurableSet {p : ℝ × ℝ | 0≤p.1 ∧ p.1<p.2 ∧ p.2≤1} :=
+    (measurableSet_le measurable_const measurable_fst).inter
+      ((measurableSet_lt measurable_fst measurable_snd).inter (measurableSet_le measurable_snd measurable_const))
+  letI : StandardBorelSpace PositiveInterval := good.standardBorel
+  letI : StandardBorelSpace ParentObservation :=
+    @StandardBorelSpace.prod (PhaseSpace × ℝ) _ PositiveInterval _
+      (@StandardBorelSpace.prod PhaseSpace _ ℝ _ inferInstance inferInstance) inferInstance
+  obtain ⟨k,Q,mk,mQ,lim,prop,conv⟩ := conditional_cp_endpoint_entropy P₀
+    (measurable_parentObservation b 0) (measurable_liftedSample hb hs h1 hc) len grow mw
+  refine ⟨k,Q,mk,mQ,lim,prop,?_⟩
+  let I (n j : ℕ) := prefixCellInformation P (liftedRecord b (N n)) 0 (liftedPoint b lam c) j
+  let E (n : ℕ) := ((len n+1:ℕ):ℝ)⁻¹ * ∫ p, I n (n+(len n+1)) p - I n n p ∂P
+  change Tendsto (E ∘ k) atTop (𝓝 (∫ p, dyadicEntropy 1 p.2.1 ∂(M.map z ⊗ₘ Q))) at conv
+  have l2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  obtain ⟨C, C0, coarse⟩ := lifted_coarse_information (c := c) hb hs h1 hc η
+  set C' := Real.log (b + 2) + 3 * Real.log (C + 2)
+  have coarse' (n : ℕ) : ∫ p, I n n p ∂P ≤ (n:ℝ) * (3 * Real.log 2) + C' := by
+    refine (coarse (N n) n).trans ?_
+    have z2 : (0:ℝ) < 2^n := by positivity
+    have w0 : (2:ℝ)^n * (b⁻¹)^(N n) ≤ b := by
+      have := (matched_grid_meshes hb hs n).1
+      have e : (2:ℝ)^n * (b⁻¹)^(N n) = (((2:ℝ)⁻¹)^n * b^(N n))⁻¹ := by
+        simp [inv_pow, mul_comm]
+      rw [e]; exact this
+    have hβ : 0 < (b⁻¹)^(N n) := pow_pos (inv_pos.2 bp) _
+    have f1 : (2:ℝ)^n * (b⁻¹)^(N n) + 2 ≤ b + 2 := by linarith
+    have one : (1:ℝ) ≤ 2^n := one_le_pow₀ (by norm_num)
+    have f2 : (2:ℝ)^n * C + 2 ≤ (2:ℝ)^n * (C + 2) := by nlinarith
+    have pos1 : 0 < (2:ℝ)^n * (b⁻¹)^(N n) + 2 := by positivity
+    have pos2 : 0 < (2:ℝ)^n * C + 2 := by positivity
+    have mono : ((2:ℝ)^n * (b⁻¹)^(N n) + 2) * ((2:ℝ)^n * C + 2)^3 ≤ (b + 2) * ((2:ℝ)^n * (C + 2))^3 :=
+      mul_le_mul f1 (pow_le_pow_left₀ pos2.le f2 3) (by positivity) (by linarith)
+    refine (Real.log_le_log (by positivity) mono).trans_eq ?_
+    rw [Real.log_mul (by linarith) (by positivity), Real.log_pow, Real.log_mul (by positivity) (by positivity),
+      Real.log_pow]
+    simp only [C']; push_cast; ring
+  have fineR := lifted_fine_rate hb hs η stat erg
+  have C'0 : 0 ≤ C' := by
+    have : 0 ≤ Real.log (b+2) := Real.log_nonneg (by linarith)
+    have : 0 ≤ Real.log (C+2) := Real.log_nonneg (by linarith)
+    simp only [C']; linarith
+  have lower (q : ℝ) (q0 : 0 < q) (hq : q < Real.log 2) : ∀ᶠ n in atTop, q ≤ E n := by
+    set δ := (Real.log 2 - q) / (2 * Real.log 2)
+    have δp : 0 < δ := div_pos (by linarith) (by positivity)
+    have δh : δ ≤ 1/2 := by
+      simp only [δ]; rw [div_le_iff₀ (by positivity)]; linarith
+    have err : Tendsto (fun n : ℕ => (3 * Real.log 2 + C') / (n:ℝ)) atTop (𝓝 0) :=
+      (tendsto_natCast_atTop_atTop (R := ℝ)).const_div_atTop _
+    filter_upwards [fineR δ δp, err.eventually_lt_const (show (0:ℝ) < (Real.log 2 - q)/2 by linarith),
+      eventually_ge_atTop 1] with n hn he hn1
+    have npos : (0:ℝ) < n := by exact_mod_cast hn1
+    have nn : len n + 1 = n * n := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero
+      (Nat.one_le_iff_ne_zero.mp hn1) (Nat.one_le_iff_ne_zero.mp hn1)))
+    obtain ⟨iF, iG, fine⟩ := lifted_fine_information (c := c) hb hs h1 hc η stat (N n) (n + n*n)
+    obtain ⟨iC, -, -⟩ := lifted_fine_information (c := c) hb hs h1 hc η stat (N n) n
+    -- the grid average of the fine horizontal entropies
+    set r := ((2:ℝ)⁻¹)^(n+n*n) / (b⁻¹)^(N n)
+    have rle : r ≤ ((2:ℝ)⁻¹)^(n*n) := by
+      have e : r = ((2:ℝ)⁻¹)^(n*n) * (((2:ℝ)⁻¹)^n * b^(N n)) := by
+        simp only [r, pow_add, inv_pow, div_eq_mul_inv, inv_inv]; ring
+      rw [e]; exact mul_le_of_le_one_right (by positivity) (matched_grid_meshes hb hs n).2.2
+    have rp : 0 < r := div_pos (pow_pos (by norm_num) _) (pow_pos (inv_pos.2 bp) _)
+    have logr : (n:ℝ)^2 * Real.log 2 ≤ -Real.log r := by
+      have := Real.log_le_log rp rle
+      rw [Real.log_pow, Real.log_inv] at this
+      push_cast at this; nlinarith
+    set G := fun p : LiftedSource => scalarGridEntropy (parentKernel (parentObservation b (N n) p.1))
+      ((gridOrigin4 p 0 - prefixInputOrigin b (N n) p.1) / (b⁻¹)^(N n)) r
+    have avg : (1 - δ) * (-Real.log r) ≤ ∫ p, G p ∂P := by
+      rw [integral_prod_symm G iG]
+      calc (1 - δ) * (-Real.log r) = ∫ _g, (1 - δ) * (-Real.log r) ∂(gridShiftLaw 4) := by simp
+        _ ≤ ∫ g, ∫ x, G (x, g) ∂P₀ ∂(gridShiftLaw 4) :=
+          integral_mono (integrable_const _) iG.integral_prod_right (fun g => hn g)
+    -- assemble
+    change q ≤ ((len n+1:ℕ):ℝ)⁻¹ * ∫ p, I n (n+(len n+1)) p - I n n p ∂P
+    have sub : ∫ p, I n (n + n*n) p - I n n p ∂P = ∫ p, I n (n + n*n) p ∂P - ∫ p, I n n p ∂P :=
+      integral_sub iF iC
+    rw [nn, sub]
+    push_cast
+    have fineB : (n:ℝ)^2 * ((1 - δ) * Real.log 2) ≤ ∫ p, I n (n + n*n) p ∂P := by
+      have h1' : (1 - δ) * ((n:ℝ)^2 * Real.log 2) ≤ (1 - δ) * (-Real.log r) :=
+        mul_le_mul_of_nonneg_left logr (by linarith)
+      have := (h1'.trans avg).trans fine
+      linarith
+    have cB := coarse' n
+    have n2 : (0:ℝ) < (n:ℝ) * n := by positivity
+    rw [← div_eq_inv_mul, le_div_iff₀ n2]
+    have key : (1 - δ) * Real.log 2 = (Real.log 2 + q) / 2 := by
+      simp only [δ]; field_simp; ring
+    have he' : (3 * Real.log 2) * n + C' < ((Real.log 2 - q)/2) * ((n:ℝ) * n) := by
+      have h2 := (div_lt_iff₀ npos).1 he
+      have h3 : C' ≤ C' * n := le_mul_of_one_le_right C'0 (by exact_mod_cast hn1)
+      have h5 := mul_lt_mul_of_pos_right h2 npos
+      calc 3 * Real.log 2 * n + C' ≤ 3 * Real.log 2 * n + C' * n := by linarith
+        _ = (3 * Real.log 2 + C') * n := by ring
+        _ < (Real.log 2 - q) / 2 * n * n := h5
+        _ = _ := by ring
+    have fineB' : (n:ℝ) * n * ((Real.log 2 + q) / 2) ≤ ∫ p, I n (n + n*n) p ∂P := by
+      rw [← key]; nlinarith
+    have e1 : (n:ℝ) * n * ((Real.log 2 + q) / 2) - (Real.log 2 - q) / 2 * ((n:ℝ) * n) = q * ((n:ℝ) * n) := by ring
+    have e2 : (n:ℝ) * (3 * Real.log 2) = 3 * Real.log 2 * n := by ring
+    refine le_trans ?_ (sub_le_sub fineB' cB)
+    rw [e2]
+    linarith
+  apply le_of_not_gt
+  intro lt
+  obtain ⟨q,hq₁,hq₂⟩ := exists_between (max_lt lt l2)
+  exact (not_le_of_gt ((le_max_left _ _).trans_lt hq₁))
+    (ge_of_tendsto conv (mk.tendsto_atTop.eventually (lower q ((le_max_right _ _).trans_lt hq₁) hq₂)))
 
 end Takagi
