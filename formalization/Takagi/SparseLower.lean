@@ -1,0 +1,374 @@
+import Takagi.SparseCantor
+
+/-! # The lower bound for sparse graphs: vertical distribution
+
+Inside a good interval of level `k` the partial sum through level `k` is
+increasing with slope at least `(c/2)(bλ)^{n_k}`; inside each kept child the
+next term is affine. Counting the children whose vertical range meets a window
+gives, after descending until the window is larger than the next amplitude,
+the estimate `μ{|Q - y| ≤ r} ≤ μ(C) A^{t+1} r / λ^{n_k}` on a cylinder `C` of
+level `k` (Barański-type telescoping over consecutive levels). -/
+
+noncomputable section
+namespace Takagi
+open Set Filter MeasureTheory
+open scoped Topology ENNReal NNReal
+
+namespace SparseLowerHyp
+variable {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} {n : ℕ → ℕ} {p0 ℓ c : ℝ}
+  (H : SparseLowerHyp q K M b lam n p0 ℓ c) (w : ℕ → ℝ)
+include H
+
+/-- Steepness of the partial sum through level `k` on a level-`k` good interval. -/
+theorem head_steep {k : ℕ} (hk1 : 1 ≤ k) (hk : BigGap K b lam n ℓ c (k - 1)) {m : ℤ} {x x' : ℝ}
+    (hx : x ∈ Icc (goodLeft b n w p0 k m) (goodLeft b n w p0 k m + ℓ / b ^ n k))
+    (hx' : x' ∈ Icc (goodLeft b n w p0 k m) (goodLeft b n w p0 k m + ℓ / b ^ n k)) (hxx : x ≤ x') :
+    c / 2 * (b * lam) ^ n k * (x' - x) ≤
+      sparseHead q b lam n w (k+1) x' - sparseHead q b lam n w (k+1) x := by
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  simp only [Nat.add_sub_cancel] at hk
+  have t1 := H.term_on_good w hx
+  have t2 := H.term_on_good w hx'
+  have hd : sparseHead q b lam n w (k' + 1 + 1) x' - sparseHead q b lam n w (k' + 1 + 1) x =
+      (sparseHead q b lam n w (k' + 1) x' - sparseHead q b lam n w (k' + 1) x) +
+        c * (b * lam) ^ n (k' + 1) * (x' - x) := by
+    simp only [sparseHead, Finset.sum_range_succ _ (k' + 1)]
+    rw [t1, t2, mul_pow]; ring
+  rw [hd]
+  have big : K * (b * lam) ^ (n k' + 1) / (b * lam - 1) ≤ c / 2 * (b * lam) ^ n (k' + 1) := by
+    have g := hk.2.1
+    have ρ1 := H.ρ1
+    have : K * (b * lam) ^ (n k' + 1) / (b * lam - 1) =
+        2 * K * (b * lam) / (c * (b * lam - 1)) * (c / 2 * (b * lam) ^ n k') := by
+      have : c ≠ 0 := H.c_pos.ne'
+      have : b * lam - 1 ≠ 0 := by linarith
+      field_simp; ring
+    rw [this, H.rpow_gap k']
+    have : 0 ≤ c / 2 * (b * lam) ^ n k' := by have := H.c_pos; positivity
+    nlinarith
+  have d0 : 0 ≤ x' - x := by linarith
+  have : (sparseHead q b lam n w (k' + 1) x' - sparseHead q b lam n w (k' + 1) x) ≥
+      -(K * (b * lam) ^ (n k' + 1) / (b * lam - 1) * (x' - x)) := by
+    have := neg_abs_le (sparseHead q b lam n w (k' + 1) x' - sparseHead q b lam n w (k' + 1) x)
+    have h2 := sparse_head_lip H.lip H.b0 H.l0 H.ρ1 H.mono (w := w) k' x' x
+    rw [abs_of_nonneg d0] at h2
+    linarith
+  nlinarith
+
+/-- The series near a level-`k` good interval: head, affine term, tail. -/
+theorem series_decomp (k : ℕ) (x : ℝ) :
+    sparseSeries q b lam n w x = sparseHead q b lam n w k x + lam ^ n k * q (w k + b ^ n k * x) +
+      sparseTail q b lam n w (k+1) x := by
+  rw [sparse_split H.bdd H.l0.le H.h1 H.mono (k+1) x]
+  simp only [sparseHead, Finset.sum_range_succ]
+
+end SparseLowerHyp
+
+/-- The constant of the vertical estimate. -/
+def lowerConst (K : ℝ≥0) (M b lam ℓ c : ℝ) : ℝ :=
+  8 * (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * (b * lam) * ℓ / (b * lam - 1)) / (c * ℓ) + 4 / ℓ
+
+/-- The arithmetic of one step of the vertical estimate. -/
+theorem step_ineq {K : ℝ≥0} {M lam ℓ c ρ : ℝ} (hM : 0 ≤ M) (hl : lam < 1) (hℓ : 0 < ℓ) (hc : 0 < c)
+    (hρ : 1 < ρ) {Bk Bk1 lk lk1 lk2 ρk N r : ℝ} (hBk : 0 < Bk) (hBk1 : 0 < Bk1) (hlk : 0 < lk)
+    (hlk1 : 0 < lk1) (hlk2 : 0 ≤ lk2) (hr : 0 < r) (hρk : ρk = Bk * lk) (hN : ℓ * Bk1 / (4 * Bk) ≤ N)
+    (h21 : lk2 ≤ lk1) (hρB : ρk / Bk1 ≤ lk1) (hBB : Bk / Bk1 ≤ lk1 / lk) :
+    ((2 * r + c * ℓ * lk1 + 2 * (M * lk2 / (1 - lam)) + 2 * (K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1))) /
+        (c / 2 * ρk / Bk1) + 1) / N ≤
+      (8 * (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * ρ * ℓ / (ρ - 1)) / (c * ℓ) + 4 / ℓ) * max r lk1 / lk := by
+  set u := max r lk1
+  have hu : 0 < u := lt_max_of_lt_left hr
+  have ru : r ≤ u := le_max_left _ _
+  have lu : lk1 ≤ u := le_max_right _ _
+  have l1 : 0 < 1 - lam := by linarith
+  have ρ0 : 0 < ρ - 1 := by linarith
+  have ρk0 : 0 < ρk := by rw [hρk]; positivity
+  have N0 : 0 < N := lt_of_lt_of_le (by positivity) hN
+  set CW := 2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * ρ * ℓ / (ρ - 1) with hCW
+  -- the window is at most `C_W u`
+  have hW : 2 * r + c * ℓ * lk1 + 2 * (M * lk2 / (1 - lam)) + 2 * (K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1)) ≤ CW * u := by
+    have e1 : M * lk2 / (1 - lam) ≤ M / (1 - lam) * u := by
+      rw [show M / (1 - lam) * u = M * u / (1 - lam) by ring]
+      apply div_le_div_of_nonneg_right _ l1.le
+      exact mul_le_mul_of_nonneg_left (h21.trans lu) hM
+    have e2 : K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1) ≤ K * ρ * ℓ / (ρ - 1) * u := by
+      have : K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1) = K * ρ * ℓ / (ρ - 1) * (ρk / Bk1) := by
+        field_simp; ring
+      rw [this]
+      exact mul_le_mul_of_nonneg_left (hρB.trans lu) (by positivity)
+    have e3 : c * ℓ * lk1 ≤ c * ℓ * u := mul_le_mul_of_nonneg_left lu (by positivity)
+    rw [hCW]
+    have : (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * ρ * ℓ / (ρ - 1)) * u =
+        2 * u + c * ℓ * u + 2 * (M / (1 - lam) * u) + 2 * (K * ρ * ℓ / (ρ - 1) * u) := by ring
+    rw [this]
+    linarith
+  have Wnn : 0 ≤ 2 * r + c * ℓ * lk1 + 2 * (M * lk2 / (1 - lam)) + 2 * (K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1)) := by
+    positivity
+  set W := 2 * r + c * ℓ * lk1 + 2 * (M * lk2 / (1 - lam)) + 2 * (K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1))
+  have invN : 1 / N ≤ 4 * Bk / (ℓ * Bk1) := by
+    rw [div_le_div_iff₀ N0 (by positivity)]
+    rw [div_le_iff₀ (by positivity)] at hN
+    linarith
+  have part1 : W / (c / 2 * ρk / Bk1) / N ≤ 8 * CW / (c * ℓ) * u / lk := by
+    have : W / (c / 2 * ρk / Bk1) / N = W * (2 * Bk1 / (c * ρk)) * (1 / N) := by
+      field_simp
+    rw [this]
+    calc W * (2 * Bk1 / (c * ρk)) * (1 / N) ≤ (CW * u) * (2 * Bk1 / (c * ρk)) * (4 * Bk / (ℓ * Bk1)) := by
+          apply mul_le_mul (mul_le_mul_of_nonneg_right hW (by positivity)) invN (by positivity) (by positivity)
+      _ = 8 * CW / (c * ℓ) * u / lk := by
+          rw [hρk]; field_simp; ring
+  have part2 : 1 / N ≤ 4 / ℓ * u / lk := by
+    refine invN.trans ?_
+    have : 4 * Bk / (ℓ * Bk1) = 4 / ℓ * (Bk / Bk1) := by field_simp
+    rw [this]
+    calc 4 / ℓ * (Bk / Bk1) ≤ 4 / ℓ * (lk1 / lk) := mul_le_mul_of_nonneg_left hBB (by positivity)
+      _ ≤ 4 / ℓ * (u / lk) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right lu hlk.le) (by positivity)
+      _ = 4 / ℓ * u / lk := by ring
+  have split : (W / (c / 2 * ρk / Bk1) + 1) / N = W / (c / 2 * ρk / Bk1) / N + 1 / N := by
+    rw [add_div]
+  rw [split]
+  have : (8 * CW / (c * ℓ) + 4 / ℓ) * u / lk = 8 * CW / (c * ℓ) * u / lk + 4 / ℓ * u / lk := by ring
+  rw [this]
+  exact add_le_add part1 part2
+
+namespace SparseLowerHyp
+variable {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} {n : ℕ → ℕ} {p0 ℓ c : ℝ}
+  (H : SparseLowerHyp q K M b lam n p0 ℓ c) (w : ℕ → ℝ) {k0 : ℕ} (m0 : ℤ) (hk0 : 1 ≤ k0)
+  (hbig : ∀ k, k0 ≤ k + 1 → BigGap K b lam n ℓ c k)
+include H hk0 hbig
+
+omit H hk0 hbig in
+theorem point_in_child (ω' : Address b n ℓ k0) (j : ℕ) :
+    addrLeft b n w p0 ℓ k0 m0 ω' (j+1) = goodLeft b n w p0 (k0 + j + 1)
+      (firstChild b n w p0 (k0 + j) (addrLeft b n w p0 ℓ k0 m0 ω' j) + ((ω' j : ℕ) : ℤ)) := by
+  simp only [addrLeft, addrIdx]; rfl
+
+/-- **One step of the vertical estimate.** -/
+theorem one_step (j : ℕ) (ω : Address b n ℓ k0) (y r : ℝ) (hr : 0 < r) (φ : ℝ) (hφ : 0 ≤ φ)
+    (child : ∀ i : Fin (nChild b n ℓ (k0 + j)),
+      addrLaw b n ℓ k0 {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j i) (j+1) ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω'') - y| ≤ r} ≤
+          ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ)) :
+    addrLaw b n ℓ k0 {ω' | ω' ∈ PiNat.cylinder ω j ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω') - y| ≤ r} ≤
+      ENNReal.ofReal (cylMass b n ℓ k0 j *
+        (lowerConst K M b lam ℓ c * max r (lam ^ n (k0 + j + 1)) / lam ^ n (k0 + j)) * φ) := by
+  classical
+  have hbig' : ∀ j', BigGap K b lam n ℓ c (k0 + j') := fun j' => hbig _ (by omega)
+  set k := k0 + j with hkdef
+  set L := addrLeft b n w p0 ℓ k0 m0 ω j with hL
+  set first := firstChild b n w p0 k L
+  set l : ℕ → ℝ := fun i => goodLeft b n w p0 (k+1) (first + i)
+  set v : ℕ → ℝ := fun i => sparseHead q b lam n w (k+1) (l i)
+  set N := nChild b n ℓ k
+  set E := M * lam ^ n (k+2) / (1 - lam)
+  set Lip := K * (b * lam) ^ (n k + 1) / (b * lam - 1)
+  set Δ := Lip * (ℓ / b ^ n (k+1))
+  set a := y - lam ^ n (k+1) * (q p0 + c * ℓ) - r - E - Δ
+  set W := 2 * r + c * ℓ * lam ^ n (k+1) + 2 * E + 2 * Δ
+  set X := addrPoint b n w p0 ℓ k0 m0
+  have B1 := H.B0 (k+1)
+  have l0 := H.l0
+  have Lip0 : 0 ≤ Lip := div_nonneg (mul_nonneg K.2 (pow_pos (zero_lt_one.trans H.ρ1) _).le) (by linarith [H.ρ1])
+  have E0 : 0 ≤ E := div_nonneg (mul_nonneg H.M0 (pow_pos l0 _).le) (by linarith [H.h1])
+  have Δ0 : 0 ≤ Δ := mul_nonneg Lip0 (H.len_pos (k+1)).le
+  have W0 : 0 ≤ W := by have := H.c_pos; have := H.ℓ_pos; positivity
+  -- children lie in the parent interval
+  have inParent : ∀ i < N, l i ∈ Icc L (L + ℓ / b ^ n k) := by
+    intro i hi
+    have := H.child_fit w (hbig' j) L i hi
+    exact ⟨this.1, by linarith [this.2, H.len_pos (k+1)]⟩
+  -- the qualifying children
+  let qual := (Finset.range N).filter (fun i => v i ∈ Icc a (a + W))
+  let childSet : ℕ → Set (Address b n ℓ k0) := fun i =>
+    if h : i < N then {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j (⟨i, h⟩ : Fin N)) (j+1) ∧
+      |sparseSeries q b lam n w (X ω'') - y| ≤ r} else ∅
+  have cover : {ω' | ω' ∈ PiNat.cylinder ω j ∧ |sparseSeries q b lam n w (X ω') - y| ≤ r} ⊆
+      ⋃ i ∈ qual, childSet i := by
+    rintro ω' ⟨hcyl, hq⟩
+    have hi : ((ω' j : Fin N) : ℕ) < N := (ω' j).isLt
+    refine mem_iUnion₂.2 ⟨(ω' j : ℕ), ?_, ?_⟩
+    · refine Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_⟩
+      have agree : ∀ i < j, ω' i = ω i := fun i hi => hcyl i hi
+      have hLeft : addrLeft b n w p0 ℓ k0 m0 ω' j = L := addrLeft_eq_of_agree w m0 agree
+      have hl : addrLeft b n w p0 ℓ k0 m0 ω' (j+1) = l (ω' j) := by
+        rw [point_in_child w m0 ω' j, hLeft]
+      have mem := H.addrPoint_mem w m0 hbig' ω' (j+1)
+      rw [hl, show k0 + (j+1) = k + 1 by omega] at mem
+      -- the affine term
+      have taff := H.term_on_good w (k := k+1) (m := first + (ω' j : ℕ)) (x := X ω') mem
+      have tlo : q p0 ≤ q (w (k+1) + b ^ n (k+1) * X ω') := by
+        rw [taff]
+        have : goodLeft b n w p0 (k+1) (first + (ω' j : ℕ)) ≤ X ω' := mem.1
+        simp only [goodLeft] at this
+        rw [div_le_iff₀ B1] at this
+        have := H.c_pos
+        nlinarith
+      have thi : q (w (k+1) + b ^ n (k+1) * X ω') ≤ q p0 + c * ℓ := by
+        rw [taff]
+        have : X ω' ≤ goodLeft b n w p0 (k+1) (first + (ω' j : ℕ)) + ℓ / b ^ n (k+1) := mem.2
+        simp only [goodLeft] at this
+        rw [div_add_div_same, le_div_iff₀ B1] at this
+        have := H.c_pos
+        nlinarith
+      have decomp := H.series_decomp w (k+1) (X ω')
+      have tail := sparse_tail_abs H.bdd l0.le H.h1 H.mono (b := b) (w := w) (k+1+1) (X ω')
+      have lip := sparse_head_lip H.lip H.b0 l0 H.ρ1 H.mono (w := w) k (l (ω' j)) (X ω')
+      have dist : |l (ω' j) - X ω'| ≤ ℓ / b ^ n (k+1) := by
+        rw [abs_sub_comm, abs_of_nonneg (by linarith [mem.1])]; linarith [mem.2]
+      have lipb : |v (ω' j) - sparseHead q b lam n w (k+1) (X ω')| ≤ Δ :=
+        lip.trans (mul_le_mul_of_nonneg_left dist Lip0)
+      obtain ⟨tl1, tl2⟩ := abs_le.1 tail
+      obtain ⟨lb1, lb2⟩ := abs_le.1 lipb
+      obtain ⟨q1, q2⟩ := abs_le.1 hq
+      have lp := pow_pos l0 (n (k+1))
+      have m1 : lam ^ n (k+1) * q p0 ≤ lam ^ n (k+1) * q (w (k+1) + b ^ n (k+1) * X ω') :=
+        mul_le_mul_of_nonneg_left tlo lp.le
+      have m2 : lam ^ n (k+1) * q (w (k+1) + b ^ n (k+1) * X ω') ≤ lam ^ n (k+1) * (q p0 + c * ℓ) :=
+        mul_le_mul_of_nonneg_left thi lp.le
+      simp only [Nat.add_assoc] at tl1 tl2
+      constructor
+      · simp only [a]; nlinarith
+      · simp only [a, W]; nlinarith
+    · simp only [childSet, dif_pos hi]
+      refine ⟨fun i hi' => ?_, hq⟩
+      by_cases h : i = j
+      · subst h; simp
+      · rw [Function.update_of_ne h]; exact hcyl i (by omega)
+  -- measure of the union
+  have meas : addrLaw b n ℓ k0 {ω' | ω' ∈ PiNat.cylinder ω j ∧ |sparseSeries q b lam n w (X ω') - y| ≤ r} ≤
+      qual.card * ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ) := by
+    refine (measure_mono cover).trans ((measure_biUnion_finset_le qual childSet).trans ?_)
+    rw [← nsmul_eq_mul]
+    apply Finset.sum_le_card_nsmul
+    intro i hi
+    have hiN : i < N := Finset.mem_range.1 (Finset.mem_filter.1 hi).1
+    simp only [childSet, dif_pos hiN]
+    exact child ⟨i, hiN⟩
+  -- counting the qualifying children
+  set σ := c / 2 * (b * lam) ^ n k / b ^ n (k+1)
+  have σ0 : 0 < σ := by have := H.c_pos; have := pow_pos (zero_lt_one.trans H.ρ1) (n k); positivity
+  have spread : ∀ i i', i ≤ i' → i' < N → σ * (i' - i) ≤ v i' - v i := by
+    intro i i' hii hi'
+    have k1 : 1 ≤ k := by omega
+    have bg : BigGap K b lam n ℓ c (k - 1) := hbig _ (by omega)
+    have hx := inParent i (lt_of_le_of_lt hii hi')
+    have hx' := inParent i' hi'
+    have hlL : L = goodLeft b n w p0 k (addrIdx b n w p0 ℓ k0 m0 ω j) := rfl
+    rw [hlL] at hx hx'
+    have hl' : l i ≤ l i' := by
+      simp only [l]; rw [goodLeft_add, goodLeft_add]
+      have : (i:ℝ) ≤ i' := by exact_mod_cast hii
+      have := div_le_div_of_nonneg_right this B1.le
+      linarith
+    have st := H.head_steep w k1 bg hx hx' hl'
+    have dl : l i' - l i = ((i':ℝ) - i) / b ^ n (k+1) := by
+      simp only [l]; rw [goodLeft_add, goodLeft_add]; ring
+    rw [dl] at st
+    have : σ * ((i':ℝ) - i) = c / 2 * (b * lam) ^ n k * (((i':ℝ) - i) / b ^ n (k+1)) := by
+      simp only [σ]; ring
+    rw [this]; exact st
+  have cnt := card_window_le v σ0 spread a W W0
+  -- assemble
+  refine meas.trans ?_
+  have bounds := H.nChild_bounds (hbig' j)
+  have ineq := step_ineq (K := K) (M := M) (lam := lam) (ℓ := ℓ) (c := c) (ρ := b * lam) H.M0 H.h1 H.ℓ_pos
+    H.c_pos H.ρ1 (Bk := b ^ n k) (Bk1 := b ^ n (k+1)) (lk := lam ^ n k) (lk1 := lam ^ n (k+1))
+    (lk2 := lam ^ n (k+2)) (ρk := (b * lam) ^ n k) (N := N) (r := r) (H.B0 k) B1 (pow_pos l0 _)
+    (pow_pos l0 _) (pow_pos l0 _).le hr (mul_pow b lam (n k)) bounds.1
+    (pow_le_pow_of_le_one l0.le H.h1.le (H.mono.monotone (show k+1 ≤ k+2 by omega)))
+    (by
+      rw [div_le_iff₀ B1, ← mul_pow, mul_comm lam b]
+      exact pow_le_pow_right₀ H.ρ1.le (H.mono.monotone (show k ≤ k+1 by omega)))
+    (by
+      rw [div_le_div_iff₀ B1 (pow_pos l0 _), ← mul_pow, ← mul_pow, mul_comm lam b]
+      exact pow_le_pow_right₀ H.ρ1.le (H.mono.monotone (show k ≤ k+1 by omega)))
+  have Ntm : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  apply ENNReal.ofReal_le_ofReal
+  rw [cylMass_succ]
+  have cm := cylMass_pos b n ℓ k0 j
+  have key : (qual.card : ℝ) / N ≤ lowerConst K M b lam ℓ c * max r (lam ^ n (k0 + j + 1)) / lam ^ n (k0 + j) := by
+    refine (div_le_div_of_nonneg_right cnt (Nat.cast_nonneg _)).trans ?_
+    have eW : W / σ = (2 * r + c * ℓ * lam ^ n (k+1) + 2 * (M * lam ^ n (k+2) / (1 - lam)) +
+        2 * (K * ((b * lam) * (b * lam) ^ n k) / (b * lam - 1) * (ℓ / b ^ n (k+1)))) /
+          (c / 2 * (b * lam) ^ n k / b ^ n (k+1)) := by
+      simp only [W, E, Δ, Lip, σ]; rw [pow_succ]; ring_nf
+    rw [eW]
+    unfold lowerConst
+    convert ineq using 2
+  calc (qual.card : ℝ) * (cylMass b n ℓ k0 j / N * φ) = cylMass b n ℓ k0 j * ((qual.card : ℝ) / N) * φ := by
+        field_simp; ring
+    _ ≤ cylMass b n ℓ k0 j * (lowerConst K M b lam ℓ c * max r (lam ^ n (k0 + j + 1)) / lam ^ n (k0 + j)) * φ := by
+        gcongr
+
+omit hk0 hbig in
+theorem lowerConst_ge_one : 1 ≤ lowerConst K M b lam ℓ c := by
+  unfold lowerConst
+  have h1 : 0 ≤ 8 * (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * (b * lam) * ℓ / (b * lam - 1)) / (c * ℓ) := by
+    have := H.c_pos; have := H.ℓ_pos; have := H.M0; have := H.ρ1
+    have : 0 ≤ 2 * M / (1 - lam) := div_nonneg (by linarith) (by linarith [H.h1])
+    have : 0 ≤ 2 * K * (b * lam) * ℓ / (b * lam - 1) := div_nonneg (by positivity) (by linarith)
+    positivity
+  have h2 : 8 ≤ 4 / ℓ := by
+    rw [le_div_iff₀ H.ℓ_pos]; linarith [H.ℓ_le]
+  linarith
+
+omit H hk0 hbig in
+/-- The trivial bound on a child cylinder. -/
+theorem child_trivial (j : ℕ) (ω : Address b n ℓ k0) (y r : ℝ) (i : Fin (nChild b n ℓ (k0 + j))) :
+    addrLaw b n ℓ k0 {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j i) (j+1) ∧
+      |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω'') - y| ≤ r} ≤
+        ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * 1) := by
+  rw [mul_one, ← addrLaw_cylinder]
+  exact measure_mono fun _ h => h.1
+
+/-- **The vertical estimate.** -/
+theorem vertical (t : ℕ) : ∀ (j : ℕ) (ω : Address b n ℓ k0) (y r : ℝ), 0 < r →
+    lam ^ n (k0 + j + t + 1) ≤ r →
+    addrLaw b n ℓ k0 {ω' | ω' ∈ PiNat.cylinder ω j ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω') - y| ≤ r} ≤
+      ENNReal.ofReal (cylMass b n ℓ k0 j *
+        (lowerConst K M b lam ℓ c ^ (t+1) * (r / lam ^ n (k0 + j)))) := by
+  have A1 := H.lowerConst_ge_one
+  have l0 := H.l0
+  induction t with
+  | zero =>
+    intro j ω y r hr hl
+    have := H.one_step w m0 hk0 hbig j ω y r hr 1 zero_le_one (child_trivial w m0 j ω y r)
+    rw [max_eq_left (by simpa using hl)] at this
+    refine this.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
+    ring
+  | succ t ih =>
+    intro j ω y r hr hl
+    by_cases hcase : lam ^ n (k0 + j + 1) ≤ r
+    · have := H.one_step w m0 hk0 hbig j ω y r hr 1 zero_le_one (child_trivial w m0 j ω y r)
+      rw [max_eq_left hcase] at this
+      refine this.trans (ENNReal.ofReal_le_ofReal ?_)
+      have cm := cylMass_pos b n ℓ k0 j
+      have : lowerConst K M b lam ℓ c ≤ lowerConst K M b lam ℓ c ^ (t + 1 + 1) :=
+        le_self_pow₀ A1 (by omega)
+      have rl : 0 ≤ r / lam ^ n (k0 + j) := div_nonneg hr.le (pow_pos l0 _).le
+      calc cylMass b n ℓ k0 j * (lowerConst K M b lam ℓ c * r / lam ^ n (k0 + j)) * 1 =
+            cylMass b n ℓ k0 j * (lowerConst K M b lam ℓ c * (r / lam ^ n (k0 + j))) := by ring
+        _ ≤ _ := by gcongr
+    · push_neg at hcase
+      have child : ∀ i : Fin (nChild b n ℓ (k0 + j)),
+          addrLaw b n ℓ k0 {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j i) (j+1) ∧
+            |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω'') - y| ≤ r} ≤
+          ENNReal.ofReal (cylMass b n ℓ k0 (j+1) *
+            (lowerConst K M b lam ℓ c ^ (t+1) * (r / lam ^ n (k0 + (j+1))))) := by
+        intro i
+        refine ih (j+1) _ y r hr ?_
+        rw [show k0 + (j+1) + t + 1 = k0 + j + (t+1) + 1 by ring]; exact hl
+      have := H.one_step w m0 hk0 hbig j ω y r hr _ (by positivity) child
+      rw [max_eq_right hcase.le] at this
+      refine this.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
+      rw [show k0 + (j+1) = k0 + j + 1 by ring]
+      have : lam ^ n (k0 + j + 1) ≠ 0 := (pow_pos l0 _).ne'
+      field_simp
+      ring
+
+end SparseLowerHyp
+
+end Takagi
