@@ -62,7 +62,19 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
     `exceptional_rational` (u ≤ M₋, u ≤ M₊, v/(uL) root of a nonzero member of
     `jumpPolys`), `exceptional_pairs_effective`, `exceptional_pairs` (B4).
 * Part 3 (B2, periodic witness) — not started.
-* Part 4 (B3, spectrum / Barański) — not started.
+* Part 4 (B3, spectrum / Barański) — sparse-series theorem done:
+  * `SparseUpper.lean`: `sparseSeries`, head/tail bounds, split square cover,
+    `sparse_unit_null`, `sparse_dimH_le`, `sparse_dimH_le_of_ratio`, `sparse_dimH_le_one`.
+  * `SparseCantor.lean`: `SparseLowerHyp`, good intervals, `BigGap`, children,
+    the address space with the uniform product law, separation, continuity, counting.
+  * `SparseLower.lean`: steepness `head_steep`, `one_step`, `vertical` (multi-level
+    vertical distribution, Barański telescoping), `ball_mass`, `main_term_le`,
+    `ball_bound`.
+  * `SparseDimension.lean`: `const_absorb`, `mass_bound`, `sparse_dimH_ge`,
+    `sparse_dimH_eq` (ratio → R), `sparse_dimH_eq_one` (ratio → ∞).
+  * Remaining for B3: Lipschitz one-sided sum of a cancelling phase, the affine
+    piece of `q = ψ(·+a) - ψ`, decomposition of the modified phase, shear
+    invariance, the exponent sequences, assembly.
 * Part 5 (B1, general profiles) — not started. Note: the Theorem A development
   hard-codes the tent (`tent`, `tentSlope` in ~40 files); B1 requires
   generalising the kink-direction and conjugate-height layers to arbitrary
