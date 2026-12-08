@@ -153,3 +153,27 @@ theorem measurable_pieceIntercept {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻�
   exact ((h1'.sub h2').sub mwD).sub ((measurable_pieceSlope hb hs c).mul measurable_snd.snd)
 
 end Takagi
+
+namespace Takagi
+open MeasureTheory
+
+theorem measurable_pieceLabel_gen {X : Type*} [MeasurableSpace X] (b : ℝ) (c : ℂ)
+    {f : X → PhaseSpace} {g : X → ℂ} {h : X → ℝ} (mf : Measurable f) (mg : Measurable g) (mh : Measurable h) :
+    Measurable (fun x => pieceLabel b c (g x) (f x) (h x)) := by
+  have H := (measurable_pieceLabel b c).comp (mf.prodMk (mg.prodMk mh))
+  simpa only [Function.comp_def] using H
+
+theorem measurable_pieceSlope_gen {X : Type*} [MeasurableSpace X] {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (c : ℂ)
+    {f : X → PhaseSpace} {g : X → ℂ} {h : X → ℝ} (mf : Measurable f) (mg : Measurable g) (mh : Measurable h) :
+    Measurable (fun x => pieceSlope b lam c (g x) (f x) (h x)) := by
+  have H := (measurable_pieceSlope hb hs c).comp (mf.prodMk (mg.prodMk mh))
+  simpa only [Function.comp_def] using H
+
+theorem measurable_pieceIntercept_gen {X : Type*} [MeasurableSpace X] {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam)
+    (h1 : lam<1) (hc : ‖c‖<1)
+    {f : X → PhaseSpace} {g : X → ℂ} {h : X → ℝ} (mf : Measurable f) (mg : Measurable g) (mh : Measurable h) :
+    Measurable (fun x => pieceIntercept b lam c (g x) (f x) (h x)) := by
+  have H := (measurable_pieceIntercept hb hs h1 hc).comp (mf.prodMk (mg.prodMk mh))
+  simpa only [Function.comp_def] using H
+
+end Takagi
