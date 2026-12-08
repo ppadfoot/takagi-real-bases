@@ -89,4 +89,110 @@ theorem norm_cexp2_sub_one_le_rpow (y : ℝ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s 
       _ ≤ 2 * z ^ s := by
           have := Real.one_le_rpow h hs0; linarith
 
+/-- Coefficients of the increment series in `t`. -/
+def incCoef {n : ℕ} (a c : Fin n → ℝ) (b lam : ℝ) (θ : ℤ → ℝ) (u : ℝ) (p : ℤ × ℤ) : ℂ :=
+  ((lam ^ p.1 : ℝ) : ℂ) * coefA a c p.2 * cexp2 (p.2 * θ p.1) * (cexp2 (p.2 * b ^ p.1 * u) - 1)
+
+/-- Frequencies of the increment series. -/
+def incFreq (b : ℝ) (p : ℤ × ℤ) : ℝ := p.2 * b ^ p.1
+
+/-- The exponent `s` with `λ b^s > 1` and `s < 1`. -/
+theorem exists_spread_exponent {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) :
+    ∃ s : ℝ, 0 < s ∧ s < 1 ∧ 1 < lam * b ^ s := by
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.2 b0).trans hs
+  have lb := Real.log_pos hb
+  set α := Real.log lam⁻¹ / Real.log b
+  have α0 : 0 < α := div_pos (Real.log_pos ((one_lt_inv₀ l0).2 h1)) lb
+  have α1 : α < 1 := by
+    rw [div_lt_one lb]
+    exact Real.log_lt_log (inv_pos.2 l0) (by
+      have := (inv_lt_inv₀ l0 (inv_pos.2 b0)).2 hs; rwa [inv_inv] at this)
+  refine ⟨(1 + α)/2, by linarith, by linarith, ?_⟩
+  have : 0 < Real.log (lam * b ^ ((1 + α)/2)) := by
+    rw [Real.log_mul l0.ne' (Real.rpow_pos_of_pos b0 _).ne', Real.log_rpow b0]
+    have e : Real.log lam = -(α * Real.log b) := by
+      simp only [α, Real.log_inv]; field_simp
+    rw [e]; nlinarith
+  exact (Real.log_pos_iff (by positivity)).1 this
+
+theorem incCoef_summable {n : ℕ} (a c : Fin n → ℝ) {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1)
+    (θ : ℤ → ℝ) (u : ℝ) : Summable (fun p => ‖incCoef a c b lam θ u p‖) := by
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.2 b0).trans hs
+  obtain ⟨s, s0, s1, r1⟩ := exists_spread_exponent hb hs h1
+  set C := ∑ i, |c i|
+  set r := lam * b ^ s
+  let Mj (j : ℤ) : ℝ := if 0 ≤ j then lam ^ j else r ^ j
+  let Mk (k : ℤ) : ℝ := |(k:ℝ)| ^ (s - 2)
+  set K0 := 2 * C * (1 + π ^ s * |u| ^ s)
+  have C0 : 0 ≤ C := Finset.sum_nonneg fun i _ => abs_nonneg _
+  have sumj : Summable Mj := by
+    apply Summable.of_nat_of_neg
+    · refine (summable_geometric_of_lt_one l0.le h1).congr fun m => ?_
+      simp [Mj]
+    · refine (summable_geometric_of_lt_one (inv_nonneg.2 (by positivity)) (inv_lt_one_of_one_lt₀ r1)).congr
+        fun m => ?_
+      rcases Nat.eq_zero_or_pos m with h | h
+      · subst h; simp [Mj]
+      · have : ¬ (0 ≤ -(m:ℤ)) := by omega
+        simp only [Mj, if_neg this, zpow_neg, zpow_natCast, inv_pow]
+  have sumk : Summable Mk := Real.summable_abs_int_rpow (b := 2 - s) (by linarith) |>.congr fun k => by
+    simp only [Mk]; congr 1; ring
+  have prod : Summable (fun p : ℤ × ℤ => K0 * (Mj p.1 * Mk p.2)) :=
+    (sumj.mul_of_nonneg sumk (fun j => by simp only [Mj]; split_ifs <;> positivity)
+      (fun k => by simp only [Mk]; positivity)).mul_left K0
+  refine prod.of_nonneg_of_le (fun _ => norm_nonneg _) fun p => ?_
+  obtain ⟨j, k⟩ := p
+  by_cases hk : k = 0
+  · subst hk; simp only [incCoef, coefA_zero, mul_zero, zero_mul, norm_zero]
+    simp only [Mj, Mk]; split_ifs <;> positivity
+  have kabs : 1 ≤ |(k:ℝ)| := by
+    have : (1:ℝ) ≤ |(k:ℤ)| := by exact_mod_cast Int.one_le_abs hk
+    simpa using this
+  have Ak := norm_coefA_le a c k
+  have kk : |(k:ℝ)| ^ (-2:ℝ) ≤ |(k:ℝ)| ^ (s - 2) := Real.rpow_le_rpow_of_exponent_le kabs (by linarith)
+  have base : ‖incCoef a c b lam θ u (j, k)‖ = lam ^ j * ‖coefA a c k‖ * ‖cexp2 (k * b ^ j * u) - 1‖ := by
+    simp only [incCoef, norm_mul, norm_cexp2, mul_one, Complex.norm_real, Real.norm_of_nonneg (zpow_pos l0 j).le]
+  rw [base]
+  by_cases hj : 0 ≤ j
+  · have M : Mj j = lam ^ j := if_pos hj
+    simp only [M]
+    have e2 := norm_cexp2_sub_one_le_two (k * b ^ j * u)
+    calc lam ^ j * ‖coefA a c k‖ * ‖cexp2 (k * b ^ j * u) - 1‖ ≤ lam ^ j * (C * |(k:ℝ)| ^ (s - 2)) * 2 := by
+          apply mul_le_mul (mul_le_mul_of_nonneg_left (Ak.trans (mul_le_mul_of_nonneg_left kk C0))
+            (zpow_pos l0 j).le) e2 (norm_nonneg _) (by positivity)
+      _ ≤ K0 * (lam ^ j * Mk k) := by
+          simp only [K0, Mk]
+          have h3 : 0 ≤ C * (π ^ s * |u| ^ s) * (lam ^ j * |(k:ℝ)| ^ (s - 2)) := by positivity
+          have e : 2 * C * (1 + π ^ s * |u| ^ s) * (lam ^ j * |(k:ℝ)| ^ (s - 2)) =
+              lam ^ j * (C * |(k:ℝ)| ^ (s - 2)) * 2 + 2 * (C * (π ^ s * |u| ^ s) * (lam ^ j * |(k:ℝ)| ^ (s - 2))) := by
+            ring
+          linarith
+  · have M : Mj j = r ^ j := if_neg hj
+    simp only [M]
+    have e2 := norm_cexp2_sub_one_le_rpow (k * b ^ j * u) s0.le s1.le
+    have split : (π * |(k:ℝ) * b ^ j * u|) ^ s = π ^ s * |u| ^ s * (|(k:ℝ)| ^ s * (b ^ j) ^ s) := by
+      rw [abs_mul, abs_mul, abs_of_pos (zpow_pos b0 j), Real.mul_rpow Real.pi_pos.le (by positivity),
+        Real.mul_rpow (by positivity) (abs_nonneg _), Real.mul_rpow (abs_nonneg _) (zpow_pos b0 j).le]
+      ring
+    have zr : lam ^ j * (b ^ j) ^ s = r ^ j := by
+      simp only [r]
+      rw [mul_zpow, ← Real.rpow_intCast (b ^ s), ← Real.rpow_mul b0.le, ← Real.rpow_intCast b,
+        ← Real.rpow_mul b0.le, mul_comm s]
+    have kk2 : |(k:ℝ)| ^ (-2:ℝ) * |(k:ℝ)| ^ s = |(k:ℝ)| ^ (s - 2) := by
+      rw [← Real.rpow_add (by linarith)]; ring_nf
+    calc lam ^ j * ‖coefA a c k‖ * ‖cexp2 (k * b ^ j * u) - 1‖
+        ≤ lam ^ j * (C * |(k:ℝ)| ^ (-2:ℝ)) * (2 * (π * |(k:ℝ) * b ^ j * u|) ^ s) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left Ak (zpow_pos l0 j).le) e2 (norm_nonneg _) (by positivity)
+      _ = 2 * C * (π ^ s * |u| ^ s) * ((lam ^ j * (b ^ j) ^ s) * (|(k:ℝ)| ^ (-2:ℝ) * |(k:ℝ)| ^ s)) := by
+          rw [split]; ring
+      _ = 2 * C * (π ^ s * |u| ^ s) * (r ^ j * Mk k) := by rw [zr, kk2]
+      _ ≤ K0 * (r ^ j * Mk k) := by
+          simp only [K0]
+          have h3 : 0 ≤ 2 * C * (r ^ j * Mk k) := by simp only [Mk]; positivity
+          have e : 2 * C * (1 + π ^ s * |u| ^ s) * (r ^ j * Mk k) =
+              2 * C * (π ^ s * |u| ^ s) * (r ^ j * Mk k) + 2 * C * (r ^ j * Mk k) := by ring
+          linarith
+
 end Takagi
