@@ -253,4 +253,125 @@ theorem modPhase_series {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {b lam : ℝ} (h
   · rw [tsum_eq_sum (s := P) (fun m hm => by simp [h, hm])]
     apply Finset.sum_congr rfl; intro m hm; simp [h, hm]
 
+/-! ### Exponent sequences -/
+
+/-- Exponents with ratio tending to `R ≥ 1`. -/
+def seqR (N0 : ℕ) (R : ℝ) (k : ℕ) : ℕ := N0 + k * k + ⌊R ^ k⌋₊
+
+/-- Exponents with ratio tending to infinity. -/
+def seqInf (N0 : ℕ) (k : ℕ) : ℕ := N0 + 2 ^ (k * k)
+
+theorem seqR_strictMono (N0 : ℕ) {R : ℝ} (hR : 1 ≤ R) : StrictMono (seqR N0 R) := by
+  apply strictMono_nat_of_lt_succ
+  intro k
+  have : ⌊R ^ k⌋₊ ≤ ⌊R ^ (k+1)⌋₊ := Nat.floor_mono (pow_le_pow_right₀ hR (Nat.le_succ k))
+  simp only [seqR]; nlinarith
+
+theorem seqR_gaps (N0 : ℕ) {R : ℝ} (hR : 1 ≤ R) :
+    Tendsto (fun k => seqR N0 R (k+1) - seqR N0 R k) atTop atTop := by
+  apply tendsto_atTop_mono (f := fun k => k) _ tendsto_id
+  intro k
+  have : ⌊R ^ k⌋₊ ≤ ⌊R ^ (k+1)⌋₊ := Nat.floor_mono (pow_le_pow_right₀ hR (Nat.le_succ k))
+  simp only [seqR]
+  have : k * k + k ≤ (k+1) * (k+1) := by nlinarith
+  omega
+
+theorem seqR_ge (N0 : ℕ) (R : ℝ) (k : ℕ) : N0 ≤ seqR N0 R k := by simp [seqR]; omega
+
+theorem seqR_ratio_one (N0 : ℕ) :
+    Tendsto (fun k => (seqR N0 1 (k+1) : ℝ) / seqR N0 1 k) atTop (𝓝 1) := by
+  have e : ∀ k, (seqR N0 1 k : ℝ) = N0 + k * k + 1 := by
+    intro k; simp [seqR]
+  have key : Tendsto (fun k : ℕ => (2 * (k:ℝ) + 1) / (N0 + k * k + 1)) atTop (𝓝 0) := by
+    apply squeeze_zero (fun k => by positivity) (g := fun k : ℕ => 4 / ((k:ℝ) + 1))
+    · intro k
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have : (0:ℝ) ≤ k := Nat.cast_nonneg _
+      have : (0:ℝ) ≤ N0 := Nat.cast_nonneg _
+      nlinarith [sq_nonneg ((k:ℝ) - 1)]
+    · simpa using (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul 4
+  have : (fun k => (seqR N0 1 (k+1) : ℝ) / seqR N0 1 k) =
+      fun k : ℕ => 1 + (2 * (k:ℝ) + 1) / (N0 + k * k + 1) := by
+    funext k; rw [e, e]; push_cast; field_simp; ring
+  rw [this]; simpa using (tendsto_const_nhds (x := (1:ℝ))).add key
+
+theorem seqR_ratio (N0 : ℕ) {R : ℝ} (hR : 1 < R) :
+    Tendsto (fun k => (seqR N0 R (k+1) : ℝ) / seqR N0 R k) atTop (𝓝 R) := by
+  have R0 : 0 < R := zero_lt_one.trans hR
+  -- `seqR N0 R k / R^k → 1`
+  have norm : Tendsto (fun k : ℕ => (seqR N0 R k : ℝ) / R ^ k) atTop (𝓝 1) := by
+    have e : ∀ k : ℕ, (seqR N0 R k : ℝ) / R ^ k =
+        (N0:ℝ) / R ^ k + (k:ℝ) ^ 2 / R ^ k + (⌊R ^ k⌋₊ : ℝ) / R ^ k := by
+      intro k; simp only [seqR]; push_cast; rw [add_div, add_div]; ring
+    simp_rw [e]
+    have t1 : Tendsto (fun k : ℕ => (N0:ℝ) / R ^ k) atTop (𝓝 0) :=
+      (tendsto_pow_atTop_atTop_of_one_lt hR).const_div_atTop _
+    have t2 : Tendsto (fun k : ℕ => (k:ℝ) ^ 2 / R ^ k) atTop (𝓝 0) :=
+      tendsto_pow_const_div_const_pow_of_one_lt 2 hR
+    have t3 : Tendsto (fun k : ℕ => (⌊R ^ k⌋₊ : ℝ) / R ^ k) atTop (𝓝 1) :=
+      tendsto_nat_floor_div_atTop.comp (tendsto_pow_atTop_atTop_of_one_lt hR)
+    simpa using (t1.add t2).add t3
+  have pos : ∀ᶠ k : ℕ in atTop, (seqR N0 R k : ℝ) ≠ 0 := .of_forall fun k => by
+    have : 0 < seqR N0 R k := by
+      have : 1 ≤ ⌊R ^ k⌋₊ := Nat.le_floor (by push_cast; exact one_le_pow₀ hR.le)
+      simp only [seqR]; omega
+    exact_mod_cast this.ne'
+  have eq : ∀ k, (seqR N0 R (k+1) : ℝ) / seqR N0 R k =
+      ((seqR N0 R (k+1) : ℝ) / R ^ (k+1)) * R / ((seqR N0 R k : ℝ) / R ^ k) := by
+    intro k
+    have : (R:ℝ) ^ k ≠ 0 := (pow_pos R0 k).ne'
+    have hs : (seqR N0 R k : ℝ) ≠ 0 := by
+      have : 0 < seqR N0 R k := by
+        have : 1 ≤ ⌊R ^ k⌋₊ := Nat.le_floor (by push_cast; exact one_le_pow₀ hR.le)
+        simp only [seqR]; omega
+      exact_mod_cast this.ne'
+    rw [pow_succ]; field_simp; ring
+  simp_rw [eq]
+  have := ((norm.comp (tendsto_add_atTop_nat 1)).mul_const R).div norm one_ne_zero
+  simpa using this
+
+theorem seqInf_strictMono (N0 : ℕ) : StrictMono (seqInf N0) := by
+  apply strictMono_nat_of_lt_succ
+  intro k
+  simp only [seqInf]
+  have : 2 ^ (k * k) < 2 ^ ((k+1) * (k+1)) := Nat.pow_lt_pow_right (by norm_num) (by nlinarith)
+  omega
+
+theorem seqInf_gaps (N0 : ℕ) : Tendsto (fun k => seqInf N0 (k+1) - seqInf N0 k) atTop atTop := by
+  apply tendsto_atTop_mono (f := fun k => k) _ tendsto_id
+  intro k
+  simp only [seqInf]
+  have h1 : 2 ^ (k * k) * 2 ≤ 2 ^ ((k+1) * (k+1)) := by
+    rw [← pow_succ]; exact Nat.pow_le_pow_right (by norm_num) (by nlinarith)
+  have h2 : k < 2 ^ (k * k) := (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_right (by norm_num) (by nlinarith))
+  generalize 2 ^ (k * k) = A at h1 h2 ⊢
+  generalize 2 ^ ((k+1) * (k+1)) = B at h1 h2 ⊢
+  omega
+
+theorem seqInf_ge (N0 k : ℕ) : N0 ≤ seqInf N0 k := by simp [seqInf]
+
+theorem seqInf_ratio (N0 : ℕ) :
+    Tendsto (fun k => (seqInf N0 (k+1) : ℝ) / seqInf N0 k) atTop atTop := by
+  have low : ∀ k : ℕ, (2:ℝ) ^ (2 * k + 1) / (N0 + 1) ≤ (seqInf N0 (k+1) : ℝ) / seqInf N0 k := by
+    intro k
+    simp only [seqInf]; push_cast
+    have p0 : (0:ℝ) < 2 ^ (k * k) := by positivity
+    have pk : (1:ℝ) ≤ 2 ^ (k * k) := one_le_pow₀ (by norm_num)
+    have e : (2:ℝ) ^ ((k+1) * (k+1)) = 2 ^ (k * k) * 2 ^ (2 * k + 1) := by
+      rw [← pow_add]; congr 1; ring
+    rw [div_le_div_iff₀ (by positivity) (by positivity), e]
+    have : (N0:ℝ) + 2 ^ (k * k) ≤ (N0 + 1) * 2 ^ (k * k) := by
+      have : (0:ℝ) ≤ N0 := Nat.cast_nonneg _
+      nlinarith
+    have q0 : (0:ℝ) ≤ 2 ^ (2 * k + 1) := by positivity
+    have : (2:ℝ) ^ (2 * k + 1) * (N0 + 2 ^ (k * k)) ≤ 2 ^ (2 * k + 1) * ((N0 + 1) * 2 ^ (k * k)) :=
+      mul_le_mul_of_nonneg_left this q0
+    have h0 : (0:ℝ) ≤ N0 := Nat.cast_nonneg _
+    nlinarith
+  refine tendsto_atTop_mono low ?_
+  have : Tendsto (fun k : ℕ => (2:ℝ) ^ (2 * k + 1)) atTop atTop :=
+    (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 2)).comp
+      (tendsto_atTop_mono (fun k => show id k ≤ 2 * k + 1 by simp only [id]; omega) tendsto_id)
+  exact this.atTop_div_const (by positivity)
+
 end Takagi
