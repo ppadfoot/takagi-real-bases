@@ -123,6 +123,11 @@ theorem measurable_auxPoint {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam)
   · exact Complex.continuous_im.measurable.comp mD
   · exact measurable_snd.comp mg
 
+theorem measurable_auxPoint_right {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (N : ℕ) (r : AuxRecord) : Measurable (auxPoint b lam c N r) := by
+  have h := (measurable_auxPoint hb hs h1 hc N).comp (measurable_prodMk_left (x := r))
+  exact h
+
 /-- **The lifted point through the prefix.** -/
 theorem liftedPoint_eq_aux {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) (N : ℕ)
     (p : LiftedSource) :
@@ -190,5 +195,300 @@ theorem aux_condDistrib {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1
   have eq := condDistrib_ae_eq_of_measure_eq_compProd mR mv _ J'
   filter_upwards [ae_of_ae_map mR.aemeasurable eq] with p hp
   rw [← hp]; rfl
+
+/-- The conditional law as a kernel. -/
+def auxKernel {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) (N : ℕ) :
+    Kernel AuxRecord (Fin 4 → ℝ) :=
+  observableKernel (parentKernel.comap (fun r : AuxRecord => r.2.1.1) measurable_snd.fst.fst)
+    (fun q => auxPoint b lam c N q.1 q.2) (measurable_auxPoint hb hs h1 hc N)
+
+instance {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) (N : ℕ) :
+    IsMarkovKernel (auxKernel (c := c) hb hs h1 hc N) := by
+  unfold auxKernel; infer_instance
+
+theorem auxKernel_apply {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) (N : ℕ)
+    (r : AuxRecord) : auxKernel hb hs h1 hc N r = auxLaw b lam c N r := rfl
+
+/-- Realized information of a box at the vertical matching prefix. -/
+def liftedRectInfo {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) (k m l : ℕ)
+    (p : LiftedSource) : ℝ :=
+  -Real.log ((auxKernel hb hs h1 hc (heightPrefixDepth lam k) (auxRecord b lam c (heightPrefixDepth lam k) p)).real
+    (hRectLabel (a := 3) k m l ⁻¹' {hRectLabel k m l (liftedPoint b lam c p)}))
+
+theorem liftedRectInfo_nonneg {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (k m l : ℕ) (p : LiftedSource) : 0 ≤ liftedRectInfo hb hs h1 hc k m l p :=
+  neg_nonneg.2 (Real.log_nonpos measureReal_nonneg ((measureReal_mono (subset_univ _)).trans_eq measureReal_univ_eq_one))
+
+theorem measurable_liftedRectInfo {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (k m l : ℕ) : Measurable (liftedRectInfo hb hs h1 hc k m l) := by
+  set N := heightPrefixDepth lam k
+  have ml := measurable_hRectLabel (a := 3) k m l
+  have h : Measurable (fun w : AuxRecord × ((Fin 3 → ℤ) × ℤ) =>
+      auxKernel (c := c) hb hs h1 hc N w.1 (hRectLabel k m l ⁻¹' {w.2})) :=
+    measurable_from_prod_countable fun j => (auxKernel hb hs h1 hc N).measurable_coe (ml (measurableSet_singleton j))
+  exact (Real.measurable_log.comp (h.comp ((measurable_auxRecord b lam c N).prodMk
+    (ml.comp (measurable_liftedPoint hb hs h1 hc)))).ennreal_toReal).neg
+
+theorem label_box_mem {s lo w y : ℝ} (hs : 0 ≤ s) (h₁ : lo ≤ y) (h₂ : y ≤ lo + w) :
+    ⌊s*y⌋ ∈ Finset.Icc ⌊s*lo⌋ ⌊s*lo + s*w⌋ :=
+  floor_mem_Icc ⟨mul_le_mul_of_nonneg_left h₁ hs, by rw [← mul_add]; exact mul_le_mul_of_nonneg_left h₂ hs⟩
+
+/-- At the vertical matching prefix the lifted point meets boundedly many
+boxes of any fixed column width. -/
+theorem lifted_column_coarse_cost {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ, ∀ᶠ k in atTop, ∀ r : AuxRecord,
+      ∫⁻ z, ENNReal.ofReal (-Real.log ((auxKernel hb hs h1 hc (heightPrefixDepth lam k) r).real
+        (hRectLabel (a := 3) k m 0 ⁻¹' {hRectLabel k m 0 z}))) ∂(auxKernel hb hs h1 hc (heightPrefixDepth lam k) r)
+        ≤ ENNReal.ofReal C := by
+  obtain ⟨R, Rp, bound⟩ := torus_unit_bound hb hs h1
+  have bp := zero_lt_one.trans hb
+  have lp := (inv_pos.mpr bp).trans hs
+  set A := (lam:ℂ)*c
+  have hA := lam_c_lt_one hb hs h1 hc
+  set K := 1 / (1 - ‖A‖)
+  have Kp : 0 < K := one_div_pos.2 (by linarith)
+  refine ⟨27 * (2 * R / lam + 2), by positivity, ?_⟩
+  intro m
+  have li := (one_lt_inv₀ lp).2 h1
+  have l2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have ll : 0 < Real.log lam⁻¹ := Real.log_pos li
+  have depth : Tendsto (heightPrefixDepth lam) atTop atTop := by
+    unfold heightPrefixDepth
+    exact tendsto_nat_floor_atTop.comp
+      ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (div_pos l2 ll))
+  have wide : ∀ᶠ k in atTop, (2:ℝ) ^ (k + m) * (b⁻¹) ^ (heightPrefixDepth lam k) ≤ 1 := by
+    have lb : Real.log lam⁻¹ < Real.log b := by
+      apply Real.log_lt_log (inv_pos.mpr lp)
+      have := (inv_lt_inv₀ lp (inv_pos.mpr bp)).2 hs; simpa using this
+    set c' := Real.log 2 / Real.log lam⁻¹
+    have gap : 0 < c' * Real.log b - Real.log 2 := by
+      have : c' * Real.log b - Real.log 2 = Real.log 2 * (Real.log b / Real.log lam⁻¹ - 1) := by
+        simp only [c']; field_simp; ring
+      rw [this]; apply mul_pos l2; rw [sub_pos, one_lt_div ll]; exact lb
+    have lim : Tendsto (fun k : ℕ => (k:ℝ) * (c' * Real.log b - Real.log 2)) atTop atTop :=
+      tendsto_natCast_atTop_atTop.atTop_mul_const gap
+    filter_upwards [lim.eventually_ge_atTop (m * Real.log 2 + Real.log b)] with k hk
+    have fl : c' * k - 1 < (heightPrefixDepth lam k : ℝ) := by
+      have := Nat.lt_floor_add_one (c' * k); unfold heightPrefixDepth; linarith
+    have pos : 0 < (2:ℝ) ^ (k + m) * (b⁻¹) ^ (heightPrefixDepth lam k) := by positivity
+    apply (Real.log_le_log_iff pos one_pos).1
+    rw [Real.log_one, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_inv]
+    push_cast
+    nlinarith [Real.log_pos hb]
+  have hmesh (k : ℕ) : (2:ℝ) ^ k * lam ^ (heightPrefixDepth lam k) ≤ lam⁻¹ := by
+    have mesh := (matched_grid_meshes (b := lam⁻¹) (lam := 1) ((one_lt_inv₀ lp).2 h1) (by simpa using h1) k).1
+    have e : (((2:ℝ)⁻¹) ^ k * lam⁻¹ ^ (⌊(Real.log 2 / Real.log lam⁻¹) * k⌋₊))⁻¹ =
+        (2:ℝ) ^ k * lam ^ (heightPrefixDepth lam k) := by
+      simp only [heightPrefixDepth, inv_pow, mul_inv_rev, inv_inv]; ring
+    rw [← e]; exact mesh
+  have small : ∀ᶠ k in atTop, (2:ℝ)^(k+m) * (2 * (‖A‖^(heightPrefixDepth lam k) * K)) ≤ 1 := by
+    have cz : Tendsto (fun k => ‖c‖^(heightPrefixDepth lam k)) atTop (𝓝 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg c) hc).comp depth
+    have cst : 0 < (2:ℝ)^m * 2 * K * lam⁻¹ := by positivity
+    filter_upwards [cz.eventually_le_const (show (0:ℝ) < 1 / ((2:ℝ)^m * 2 * K * lam⁻¹) by positivity)] with k hk
+    have nA : ‖A‖ = lam * ‖c‖ := by
+      simp only [A, norm_mul, Complex.norm_real, Real.norm_of_nonneg lp.le]
+    have e : (2:ℝ)^(k+m) * (2 * (‖A‖^(heightPrefixDepth lam k) * K)) =
+        ((2:ℝ)^m * 2 * K) * ((2:ℝ)^k * lam^(heightPrefixDepth lam k)) * ‖c‖^(heightPrefixDepth lam k) := by
+      rw [nA, mul_pow, pow_add]; ring
+    rw [e]
+    have h2 := mul_le_mul_of_nonneg_left (hmesh k) (show (0:ℝ) ≤ (2:ℝ)^m * 2 * K by positivity)
+    calc ((2:ℝ)^m * 2 * K) * ((2:ℝ)^k * lam^(heightPrefixDepth lam k)) * ‖c‖^(heightPrefixDepth lam k)
+        ≤ ((2:ℝ)^m * 2 * K * lam⁻¹) * ‖c‖^(heightPrefixDepth lam k) :=
+          mul_le_mul_of_nonneg_right h2 (by positivity)
+      _ ≤ ((2:ℝ)^m * 2 * K * lam⁻¹) * (1 / ((2:ℝ)^m * 2 * K * lam⁻¹)) :=
+          mul_le_mul_of_nonneg_left hk cst.le
+      _ = 1 := by field_simp
+  filter_upwards [wide, small] with k hk hk2
+  intro r
+  set N := heightPrefixDepth lam k
+  set κ := auxKernel (c := c) hb hs h1 hc N r
+  set s := r.2.1.1
+  set V := r.2.1.1.1.1
+  set d := r.2.1.2
+  set g := r.1
+  set ρ := ‖A‖^N * K
+  have ρp : 0 ≤ ρ := by positivity
+  let lo : Fin 3 → ℝ := ![d - g 0, r.2.2.re - ρ - g 1, r.2.2.im - ρ - g 2]
+  let wd : Fin 3 → ℝ := ![(b⁻¹)^N, 2*ρ, 2*ρ]
+  let T (i : Fin 3) := Finset.Icc ⌊(2:ℝ)^(k+m) * lo i⌋ ⌊(2:ℝ)^(k+m) * lo i + (2:ℝ)^(k+m) * wd i⌋
+  set y0 := prefixHeightOrigin b lam N V d - g 3
+  let Tv := Finset.Icc ⌊(2:ℝ)^(k+0) * (y0 - lam^N * R)⌋
+    ⌊(2:ℝ)^(k+0) * (y0 - lam^N * R) + (2:ℝ)^(k+0) * (2 * lam^N * R)⌋
+  let Afin := Fintype.piFinset T ×ˢ Tv
+  have mA : MeasurableSet {z : Fin 4 → ℝ | hRectLabel (a := 3) k m 0 z ∈ Afin} :=
+    measurable_hRectLabel k m 0 (Afin.finite_toSet.measurableSet)
+  have supp : ∀ᵐ z ∂κ, hRectLabel (a := 3) k m 0 z ∈ Afin := by
+    change ∀ᵐ z ∂(parentKernel s).map (auxPoint b lam c N r), _
+    have mp : Measurable (auxPoint b lam c N r) := (measurable_auxPoint hb hs h1 hc N).comp measurable_prodMk_left
+    rw [ae_map_iff mp.aemeasurable mA]
+    filter_upwards [ae_parentKernel_unit s] with u hu
+    have hb' := abs_le.1 (bound V u hu)
+    have cc := norm_complexCoordinate_le hA b (futureLift V) u
+    have big : ‖A^N * complexCoordinate A b (futureLift V) u‖ ≤ ρ := by
+      rw [norm_mul, norm_pow]; exact mul_le_mul_of_nonneg_left cc (by positivity)
+    have re := (abs_le.1 ((Complex.abs_re_le_norm _).trans big))
+    have im := (abs_le.1 ((Complex.abs_im_le_norm _).trans big))
+    have p0 : auxPoint b lam c N r u 0 = d + (b⁻¹)^N * u - g 0 := rfl
+    have p1 : auxPoint b lam c N r u 1 = r.2.2.re + (A^N * complexCoordinate A b (futureLift V) u).re - g 1 := by
+      simp [auxPoint, auxD, A, V, g]
+    have p2 : auxPoint b lam c N r u 2 = r.2.2.im + (A^N * complexCoordinate A b (futureLift V) u).im - g 2 := by
+      simp [auxPoint, auxD, A, V, g]
+    have p3 : auxPoint b lam c N r u 3 = prefixHeightOrigin b lam N V d + lam^N * torusHeight b lam V u - g 3 := rfl
+    have z0 : 0 ≤ (b⁻¹)^N * u := mul_nonneg (by positivity) hu.1
+    have z1 : (b⁻¹)^N * u ≤ (b⁻¹)^N := mul_le_of_le_one_right (by positivity) hu.2
+    have t0 := mul_le_mul_of_nonneg_left hb'.1 (by positivity : (0:ℝ) ≤ lam ^ N)
+    have t1 := mul_le_mul_of_nonneg_left hb'.2 (by positivity : (0:ℝ) ≤ lam ^ N)
+    refine Finset.mem_product.2 ⟨Fintype.mem_piFinset.2 fun i => ?_, ?_⟩
+    · fin_cases i
+      · change ⌊(2:ℝ)^(k+m) * auxPoint b lam c N r u 0⌋ ∈ T 0
+        exact label_box_mem (by positivity) (by simp only [lo, p0, Matrix.cons_val_zero]; linarith)
+          (by simp only [lo, wd, p0, Matrix.cons_val_zero]; linarith)
+      · change ⌊(2:ℝ)^(k+m) * auxPoint b lam c N r u 1⌋ ∈ T 1
+        exact label_box_mem (by positivity)
+          (by simp only [lo, p1, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero]; linarith)
+          (by simp only [lo, wd, p1, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero]; linarith)
+      · change ⌊(2:ℝ)^(k+m) * auxPoint b lam c N r u 2⌋ ∈ T 2
+        exact label_box_mem (by positivity)
+          (by simp only [lo, p2, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Matrix.cons_val_zero,
+            Matrix.cons_val_one]; linarith)
+          (by simp only [lo, wd, p2, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Matrix.cons_val_zero,
+            Matrix.cons_val_one]; linarith)
+    · change ⌊(2:ℝ)^(k+0) * auxPoint b lam c N r u 3⌋ ∈ Tv
+      exact label_box_mem (by positivity) (by rw [p3]; simp only [y0]; linarith)
+        (by rw [p3]; simp only [y0]; linarith)
+  have card : (Afin.card : ℝ≥0∞) ≤ ENNReal.ofReal (27 * (2 * R / lam + 2)) := by
+    rw [← ENNReal.ofReal_natCast]
+    apply ENNReal.ofReal_le_ofReal
+    rw [Finset.card_product, Fintype.card_piFinset]; push_cast
+    have each (i : Fin 3) : ((T i).card : ℝ) ≤ 3 := by
+      have w0 : 0 ≤ wd i := by fin_cases i <;> simp [wd] <;> positivity
+      have hw : (2:ℝ)^(k+m) * wd i ≤ 1 := by
+        fin_cases i
+        · simpa [wd] using hk
+        · simp only [wd, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero]; exact hk2
+        · simp only [wd, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Matrix.cons_val_zero,
+            Matrix.cons_val_one]; exact hk2
+      have := card_Icc_floor_le (x := (2:ℝ)^(k+m) * lo i) (by positivity : (0:ℝ) ≤ (2:ℝ)^(k+m) * wd i)
+      linarith
+    have prod : ∏ i, ((T i).card : ℝ) ≤ 27 := by
+      calc ∏ i, ((T i).card : ℝ) ≤ ∏ _i : Fin 3, (3:ℝ) :=
+            Finset.prod_le_prod (fun i _ => Nat.cast_nonneg _) (fun i _ => each i)
+        _ = 27 := by norm_num
+    have cv := card_Icc_floor_le (x := (2:ℝ)^(k+0) * (y0 - lam^N * R))
+      (by positivity : (0:ℝ) ≤ (2:ℝ)^(k+0) * (2 * lam ^ N * R))
+    have e2 : (2:ℝ)^(k+0) * (2 * lam ^ N * R) ≤ 2 * R / lam := by
+      have : (2:ℝ)^(k+0) * (2 * lam ^ N * R) = 2 * R * ((2:ℝ) ^ k * lam ^ N) := by ring
+      rw [this, div_eq_mul_inv]; exact mul_le_mul_of_nonneg_left (hmesh k) (by positivity)
+    exact mul_le_mul prod (by linarith) (Nat.cast_nonneg _) (by norm_num)
+  exact (lintegral_label_info_le κ (measurable_hRectLabel k m 0) Afin supp).trans card
+
+/-- The realized column information at the matching prefix has bounded mean. -/
+theorem lifted_column_coarse_integral {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ, ∀ᶠ k in atTop,
+      ∫⁻ p, ENNReal.ofReal (liftedRectInfo (c := c) hb hs h1 hc k m 0 p)
+        ∂((intervalSourceLaw (η : Measure PhaseSpace)).prod (gridShiftLaw 4)) ≤ ENNReal.ofReal C := by
+  obtain ⟨C, C0, cost⟩ := lifted_column_coarse_cost (c := c) hb hs h1 hc
+  refine ⟨C, C0, fun m => ?_⟩
+  filter_upwards [cost m] with k hk
+  set N := heightPrefixDepth lam k
+  set P := (intervalSourceLaw (η : Measure PhaseSpace)).prod (gridShiftLaw 4)
+  let R (p : LiftedSource) := ((), auxRecord b lam c N p)
+  have mR : Measurable R := measurable_const.prodMk (measurable_auxRecord b lam c N)
+  have mv := measurable_liftedPoint (c := c) hb hs h1 hc
+  set lab := hRectLabel (a := 3) k m 0
+  have ml := measurable_hRectLabel (a := 3) k m 0
+  let F (z : (Unit × AuxRecord) × (Fin 4 → ℝ)) :=
+    ENNReal.ofReal (-Real.log ((auxKernel (c := c) hb hs h1 hc N z.1.2).real (lab ⁻¹' {lab z.2})))
+  have mF : Measurable F := by
+    have h : Measurable (fun w : (Unit × AuxRecord) × ((Fin 3 → ℤ) × ℤ) =>
+        auxKernel (c := c) hb hs h1 hc N w.1.2 (lab ⁻¹' {w.2})) :=
+      measurable_from_prod_countable fun j =>
+        ((auxKernel hb hs h1 hc N).measurable_coe (ml (measurableSet_singleton j))).comp measurable_snd
+    exact ENNReal.measurable_ofReal.comp (Real.measurable_log.comp
+      (h.comp (measurable_fst.prodMk (ml.comp measurable_snd))).ennreal_toReal).neg
+  change ∫⁻ p, F (R p, liftedPoint b lam c p) ∂P ≤ _
+  rw [lintegral_condDistrib_tower P mR mv mF]
+  calc ∫⁻ p, ∫⁻ z, F (R p, z) ∂(condDistrib (liftedPoint b lam c) R P (R p)) ∂P ≤ ∫⁻ _p, ENNReal.ofReal C ∂P := by
+        apply lintegral_mono_ae
+        filter_upwards [aux_condDistrib (c := c) hb hs h1 hc η stat N (fun _ => ()) measurable_const] with p hp
+        change ∫⁻ z, F (R p, z) ∂(condDistrib (liftedPoint b lam c) R P (R p)) ≤ _
+        rw [show condDistrib (liftedPoint b lam c) R P (R p) = auxLaw b lam c N (auxRecord b lam c N p) from hp]
+        exact hk _
+    _ = ENNReal.ofReal C := by simp
+
+set_option maxHeartbeats 1000000 in
+/-- The realized fine box carries at least the height ball information. -/
+theorem lifted_fine_row_ball {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) (k m l : ℕ) :
+    let P := (intervalSourceLaw (η : Measure PhaseSpace)).prod (gridShiftLaw 4)
+    let N := heightPrefixDepth lam k
+    ∀ᵐ p ∂P, -Real.log ((parentHeightKernel hb hs h1 (parentObservation b N p.1)).real
+        (ball (torusHeight b lam (timePhase b N p.1) (timeInput N p.1)) (((2:ℝ)⁻¹)^l))) ≤
+      liftedRectInfo (c := c) hb hs h1 hc k m l p := by
+  intro P N
+  let R (p : LiftedSource) := ((), auxRecord b lam c N p)
+  have mR : Measurable R := measurable_const.prodMk (measurable_auxRecord b lam c N)
+  have mv := measurable_liftedPoint (c := c) hb hs h1 hc
+  have ml := measurable_hRectLabel (a := 3) k m l
+  filter_upwards [aux_condDistrib (c := c) hb hs h1 hc η stat N (fun _ => ()) measurable_const,
+    ae_condDistrib_cell_pos P mR mv ml] with p law hit
+  set r := auxRecord b lam c N p
+  set κ := auxKernel (c := c) hb hs h1 hc N r
+  set D := hRectLabel (a := 3) k m l ⁻¹' {hRectLabel k m l (liftedPoint b lam c p)}
+  have hit' : κ D ≠ 0 := by
+    have e : condDistrib (liftedPoint b lam c) R P (R p) = auxLaw b lam c N r := law
+    rw [e] at hit; exact hit
+  let height := torusHeight b lam (timePhase b N p.1)
+  have mh : Measurable height := measurable_fixed_height hb hs h1 _
+  let F := auxPoint b lam c N r
+  have mF : Measurable F := measurable_auxPoint_right hb hs h1 hc N r
+  have md : MeasurableSet D := ml (measurableSet_singleton _)
+  have meq : κ D = parentKernel (parentObservation b N p.1) (F ⁻¹' D) := Measure.map_apply mF md
+  have vp : liftedPoint b lam c p = F (timeInput N p.1) := liftedPoint_eq_aux hb hs h1 hc N p
+  have incl : F ⁻¹' D ⊆ height ⁻¹' ball (height (timeInput N p.1)) (((2:ℝ)⁻¹)^l) := by
+    intro x hx
+    have e := congrArg Prod.snd (show hRectLabel (a := 3) k m l (F x) = hRectLabel k m l (liftedPoint b lam c p) from hx)
+    rw [vp] at e
+    change ⌊(2:ℝ)^(k+l) * F x (Fin.last 3)⌋ = ⌊(2:ℝ)^(k+l) * F (timeInput N p.1) (Fin.last 3)⌋ at e
+    have q (u : ℝ) : F u (Fin.last 3) = prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) +
+        lam^N * height u - gridOrigin4 p 3 := rfl
+    rw [q, q] at e
+    let B := (2:ℝ)^(k+l)
+    have gap {m n : ℝ} (h : ⌊m⌋=⌊n⌋) : |m-n|<1 := by
+      have a := Int.floor_le m; have aa := Int.lt_floor_add_one m
+      have b := Int.floor_le n; have bb := Int.lt_floor_add_one n
+      rw [h] at a aa
+      exact abs_lt.mpr ⟨by linarith,by linarith⟩
+    have g := gap e
+    have lp := (inv_pos.mpr (zero_lt_one.trans hb)).trans hs
+    have Bp : 0<B := by positivity
+    have alg : B*(prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) + lam^N * height x -
+        gridOrigin4 p 3) - B*(prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) +
+        lam^N * height (timeInput N p.1) - gridOrigin4 p 3) = (B*lam^N)*(height x-height (timeInput N p.1)) := by ring
+    change |B*_-B*_| < 1 at g
+    rw [alg,abs_mul,abs_of_pos (mul_pos Bp (pow_pos lp _))] at g
+    have tiny : |height x-height (timeInput N p.1)| < (B*lam^N)⁻¹ := by
+      rw [←one_div]; exact (lt_div_iff₀ (mul_pos Bp (pow_pos lp _))).2
+        (by linarith only [g,mul_comm (B*lam^N) |height x-height (timeInput N p.1)|])
+    have mag : (B*lam^N)⁻¹ ≤ ((2:ℝ)⁻¹)^l := by
+      have mesh := (matched_grid_meshes (b := lam⁻¹) (lam := 1) ((one_lt_inv₀ lp).2 h1) (by simpa using h1) k).2.2
+      have a : ((2:ℝ)⁻¹)^k/lam^N ≤ 1 := by
+        have e2 : ((2:ℝ)⁻¹)^k/lam^N = ((2:ℝ)⁻¹)^k * lam⁻¹^(⌊(Real.log 2/Real.log lam⁻¹)*k⌋₊) := by
+          simp only [N, heightPrefixDepth, inv_pow, div_eq_mul_inv]
+        rw [e2]; exact mesh
+      calc
+        _ = (((2:ℝ)⁻¹)^k/lam^N)*((2:ℝ)⁻¹)^l := by simp [B,pow_add,div_eq_mul_inv,inv_pow]; ring
+        _ ≤ _ := mul_le_of_le_one_left (by positivity) a
+    exact show dist (height x) (height (timeInput N p.1)) < _ from (Real.dist_eq _ _).symm ▸ tiny.trans_le mag
+  have bm : κ D ≤ parentHeightKernel hb hs h1 (parentObservation b N p.1)
+      (ball (height (timeInput N p.1)) (((2:ℝ)⁻¹)^l)) := by
+    rw [meq]
+    change _ ≤ (parentKernel (parentObservation b N p.1)).map height _
+    rw [Measure.map_apply mh measurableSet_ball]
+    exact measure_mono incl
+  exact neg_le_neg (Real.log_le_log (ENNReal.toReal_pos hit' (measure_ne_top _ _))
+    (ENNReal.toReal_mono (measure_ne_top _ _) bm))
 
 end Takagi
