@@ -108,3 +108,20 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
   * Phase D: `|P(0)| = 1` — contracting conjugate: generalize kink lattices to knot
     types with jumps `Δᵢ`, the unmatched-kink lemma with domination after `h` levels.
   * Phase E: assembly `theoremB`.
+  * Status:
+    * Tooling (outside the repo): `profcopy.py` copies a Takagi file into `Takagi/Prof`
+      keeping only the profile-dependent declarations that are needed (`declinfo.py`,
+      `needed.py` compute these), `pbuild.sh` builds and threads `[NoCancel b lam]`.
+    * Phase A done: `Prof/Basic` (classes `Profile`, `NoCancel`), the transfer chain
+      (`Prof/SharpTransfer`: `prescribed_phase_graph_dimension`,
+      `sharp_graph_of_stationary_height`), the generic height-one framework
+      (`Prof/SupportedPerturbation`: `height_one_of_supported_perturbations`) and
+      `Prof/ErgodicHeightTransfer`.
+    * `Prof/PL`: class `PLProfile` (knots, right slope, affine pieces), clearance of
+      knots for stationary laws, `pastPert_derivative`.
+    * Phase B done: `Prof/Transcendental` (`transcendental_ergodic_height_one`): sparse
+      grid resampling, separated binary slope codes.
+    * Next: unit case (port of the conjugate/kink files with a chosen knot type and
+      `pidx`, the piece index `Σᵢ ⌊x - κᵢ⌋` replacing `⌊2x⌋`), then the nonunit case
+      (variance dichotomy; density of `⋃ Gₙ` via characters; slope moments with rare
+      bad depths, paper Lemma `slope-moments`, scalar case).
