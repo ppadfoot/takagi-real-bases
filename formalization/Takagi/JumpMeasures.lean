@@ -41,6 +41,12 @@ theorem echar_nsmul (k : ℤ) (N : ℕ) (y : PhaseCircle) : echar k (N • y) = 
 theorem echar_neg_arg (k : ℤ) (y : PhaseCircle) : echar (-k) y = (starRingEnd ℂ) (echar k y) := by
   unfold echar; rw [fourier_neg]
 
+theorem echar_neg_pt (k : ℤ) (y : PhaseCircle) : echar k (-y) = echar (-k) y := by
+  induction y using QuotientAddGroup.induction_on with
+  | H x =>
+    rw [show (QuotientAddGroup.mk x : PhaseCircle) = (x : PhaseCircle) from rfl, ← AddCircle.coe_neg,
+      echar_coe, echar_coe]; push_cast; ring_nf
+
 /-! ### The `N`-fold covering -/
 
 /-- The `N` preimages of `y` under multiplication by `N`. -/
@@ -190,5 +196,189 @@ theorem isAtomic_liftN {N : ℕ} (hN : 0 < N) {η : PhaseCircle → ℝ} (h : Is
     field_simp
   refine this.congr fun p => ?_
   simp only [liftN, nsmul_preim hN, abs_div, Nat.abs_cast]
+
+theorem cexp2_eq_one_iff (t : ℝ) : cexp2 t = 1 ↔ ∃ n : ℤ, t = n := by
+  unfold cexp2
+  rw [Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    refine ⟨n, ?_⟩
+    have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, I_ne_zero]
+    have : (t : ℂ) = n := by
+      apply mul_left_cancel₀ hπ; rw [hn]; ring
+    exact_mod_cast this
+  · rintro ⟨n, rfl⟩; exact ⟨n, by push_cast; ring⟩
+
+theorem echar_one_eq_one_iff (z : PhaseCircle) : echar 1 z = 1 ↔ z = 0 := by
+  induction z using QuotientAddGroup.induction_on with
+  | H x =>
+    rw [show (QuotientAddGroup.mk x : PhaseCircle) = (x : PhaseCircle) from rfl, echar_coe, Int.cast_one,
+      one_mul, cexp2_eq_one_iff, AddCircle.coe_eq_zero_iff]
+    constructor
+    · rintro ⟨n, rfl⟩; exact ⟨n, by simp⟩
+    · rintro ⟨n, hn⟩; exact ⟨n, by rw [← hn]; simp⟩
+
+/-- Sums of roots of unity. -/
+theorem sum_cexp2_div {N : ℕ} (hN : 0 < N) (k : ℤ) :
+    ∑ l : Fin N, cexp2 (k * l / N) = if (N:ℤ) ∣ k then (N:ℂ) else 0 := by
+  have N0 : (N:ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+  set ζ := cexp2 (k / N)
+  have pw (l : ℕ) : cexp2 (k * l / N) = ζ ^ l := by
+    induction l with
+    | zero => simp [cexp2_zero]
+    | succ l ih => rw [pow_succ, ← ih, ← cexp2_add]; congr 1; push_cast; ring
+  rw [Fin.sum_univ_eq_sum_range (fun l => cexp2 (k * l / N))]
+  simp_rw [pw]
+  split_ifs with h
+  · obtain ⟨q, hq⟩ := h
+    have : ζ = 1 := (cexp2_eq_one_iff _).2 ⟨q, by rw [hq]; push_cast; field_simp⟩
+    simp [this]
+  · have ne : ζ ≠ 1 := by
+      intro e
+      obtain ⟨n, hn⟩ := (cexp2_eq_one_iff _).1 e
+      apply h; refine ⟨n, ?_⟩
+      have : (k:ℝ) = N * n := by field_simp at hn; linarith
+      exact_mod_cast this
+    have pN : ζ ^ N = 1 := by
+      rw [← pw N, show (k:ℝ) * N / N = k by field_simp]
+      exact (cexp2_eq_one_iff _).2 ⟨k, rfl⟩
+    rw [geom_sum_eq ne, pN, sub_self, zero_div]
+
+theorem fhat_pushN {N : ℕ} (hN : 0 < N) {η : PhaseCircle → ℝ} (h : IsAtomic η) (k : ℤ) :
+    fhat (pushN N η) k = fhat η (k * N) := by
+  unfold fhat pushN
+  rw [tsum_covering hN (fhat_summable h (k * N))]
+  apply tsum_congr; intro y
+  push_cast
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl; intro l _
+  rw [← nsmul_preim hN y l, echar_nsmul, nsmul_preim hN y l]
+  congr 2; ring
+
+theorem fhat_liftN {N : ℕ} (hN : 0 < N) {η : PhaseCircle → ℝ} (h : IsAtomic η) (k : ℤ) :
+    fhat (liftN N η) k = if (N:ℤ) ∣ k then fhat η (k / N) else 0 := by
+  have N0 : (N:ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+  unfold fhat
+  rw [tsum_covering hN (fhat_summable (isAtomic_liftN hN h) k)]
+  have inner (y : PhaseCircle) : ∑ l : Fin N, ((η (N • preim N y l) / N : ℝ) : ℂ) * echar (-k) (preim N y l) =
+      (η y : ℂ) * ((1 / N : ℂ) * cexp2 (-k * unitRep y / N) * ∑ l : Fin N, cexp2 (((-k:ℤ):ℝ) * l / N)) := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro l _
+    rw [nsmul_preim hN, preim, echar_coe, show (((-k:ℤ):ℝ)) * ((unitRep y + l) / N) =
+      -k * unitRep y / N + (((-k:ℤ):ℝ)) * l / N by push_cast; ring, cexp2_add]
+    push_cast; ring
+  rw [tsum_congr (fun y => (show ∑ l : Fin N, ((liftN N η (preim N y l) : ℝ) : ℂ) * echar (-k) (preim N y l) = _
+    from inner y))]
+  simp_rw [sum_cexp2_div hN, Int.dvd_neg]
+  split_ifs with hk
+  · obtain ⟨q, rfl⟩ := hk
+    have hq : (N:ℤ) * q / N = q := by rw [Int.mul_ediv_cancel_left _ (by exact_mod_cast hN.ne')]
+    rw [hq]
+    apply tsum_congr; intro y
+    have e : echar (-q) y = cexp2 (((-q:ℤ):ℝ) * unitRep y) := by
+      conv_lhs => rw [← (unitRep_spec y).2]
+      exact echar_coe _ _
+    rw [e]
+    have : (N:ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+    rw [show -(((N:ℤ) * q : ℤ) : ℝ) * unitRep y / N = ((-q : ℤ) : ℝ) * unitRep y by
+      push_cast; field_simp; ring]
+    field_simp
+  · simp
+
+theorem fhat_transl {η : PhaseCircle → ℝ} (h : IsAtomic η) (t : PhaseCircle) (k : ℤ) :
+    fhat (transl t η) k = echar k t * fhat η k := by
+  unfold fhat transl
+  rw [← tsum_mul_left]
+  have e := (Equiv.subRight t).tsum_eq (fun z => (η (z + t) : ℂ) * echar (-k) z)
+  rw [← e]
+  apply tsum_congr; intro z
+  simp only [Equiv.subRight_apply, sub_add_cancel]
+  rw [sub_eq_add_neg, echar_add, echar_neg_pt, neg_neg]
+  ring
+
+theorem fhat_zero_eq (η : PhaseCircle → ℝ) : fhat η 0 = ((∑' y, η y : ℝ) : ℂ) := by
+  unfold fhat
+  rw [Complex.ofReal_tsum]
+  apply tsum_congr; intro y
+  have : echar (-0) y = 1 := by unfold echar; simp
+  rw [this, mul_one]
+
+/-- **Fourier uniqueness for atomic measures.** -/
+theorem eq_zero_of_fhat {η : PhaseCircle → ℝ} (h : IsAtomic η) (hz : ∀ k, fhat η k = 0) : η = 0 := by
+  funext y0
+  let D (K : ℕ) (z : PhaseCircle) : ℂ := (1 / K : ℂ) * ∑ k ∈ Finset.range K, echar k z
+  have Dlim (z : PhaseCircle) : Tendsto (fun K => D K z) atTop (𝓝 (if z = 0 then 1 else 0)) := by
+    split_ifs with hz0
+    · subst hz0
+      apply tendsto_const_nhds.congr'
+      filter_upwards [eventually_gt_atTop 0] with K hK
+      simp only [D]
+      have : ∀ k : ℕ, echar k 0 = 1 := fun k => by unfold echar; simp
+      simp only [this, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+      have : (K:ℂ) ≠ 0 := by exact_mod_cast hK.ne'
+      field_simp
+    · set ζ := echar 1 z
+      have ne : ζ ≠ 1 := fun e => hz0 ((echar_one_eq_one_iff z).1 e)
+      have pw (k : ℕ) : echar k z = ζ ^ k := by
+        induction k with
+        | zero => unfold echar; simp
+        | succ k ih =>
+          rw [pow_succ, ← ih]
+          show fourier ((k+1 : ℕ) : ℤ) z = fourier (k : ℤ) z * fourier 1 z
+          push_cast; exact fourier_add
+      have bound (K : ℕ) : ‖∑ k ∈ Finset.range K, echar k z‖ ≤ 2 / ‖ζ - 1‖ := by
+        simp_rw [pw]; rw [geom_sum_eq ne, norm_div]
+        apply div_le_div_of_nonneg_right _ (norm_nonneg _)
+        refine (norm_sub_le _ _).trans ?_
+        rw [norm_pow, show ‖ζ‖ = 1 from norm_echar 1 z, one_pow, norm_one]; norm_num
+      have lim : Tendsto (fun K : ℕ => (1 / K : ℂ)) atTop (𝓝 0) := by
+        have := tendsto_one_div_atTop_nhds_zero_nat
+        have h2 := (Complex.continuous_ofReal.tendsto 0).comp this
+        refine (h2.congr fun K => ?_).trans (by simp)
+        simp
+      apply squeeze_zero_norm (a := fun K : ℕ => ‖(1 / K : ℂ)‖ * (2 / ‖ζ - 1‖)) (fun K => by
+        simp only [D]; rw [norm_mul]; exact mul_le_mul_of_nonneg_left (bound K) (norm_nonneg _))
+      simpa using (lim.norm.mul_const (2 / ‖ζ - 1‖))
+  have S : Tendsto (fun K => ∑' y, (η y : ℂ) * D K (y0 - y)) atTop
+      (𝓝 (∑' y, (η y : ℂ) * (if y0 - y = 0 then 1 else 0))) := by
+    refine tendsto_tsum_of_dominated_convergence (bound := fun y => |η y|) h
+      (fun y => (Dlim (y0 - y)).const_mul _) (Eventually.of_forall fun K y => ?_)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    apply mul_le_of_le_one_right (abs_nonneg _)
+    rcases Nat.eq_zero_or_pos K with hK | hK
+    · subst hK; simp [D]
+    simp only [D]
+    rw [norm_mul]
+    calc ‖(1 / K : ℂ)‖ * ‖∑ k ∈ Finset.range K, echar k (y0 - y)‖ ≤ (1 / K) * K := by
+          apply mul_le_mul _ _ (norm_nonneg _) (by positivity)
+          · simp
+          · refine (norm_sum_le _ _).trans ?_
+            simp [norm_echar]
+      _ = 1 := by field_simp
+  have val : ∑' y, (η y : ℂ) * (if y0 - y = 0 then 1 else 0) = η y0 := by
+    rw [tsum_eq_single y0]
+    · simp
+    · intro y hy; simp [sub_eq_zero, Ne.symm hy]
+  have zero : ∀ K, ∑' y, (η y : ℂ) * D K (y0 - y) = 0 := by
+    intro K
+    simp only [D]
+    have each (y : PhaseCircle) : (η y : ℂ) * ((1 / K : ℂ) * ∑ k ∈ Finset.range K, echar k (y0 - y)) =
+        (1 / K : ℂ) * ∑ k ∈ Finset.range K, echar k y0 * ((η y : ℂ) * echar (-k) y) := by
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl; intro k _
+      rw [sub_eq_add_neg, echar_add, echar_neg_pt]; ring
+    simp_rw [each]
+    rw [tsum_mul_left, Summable.tsum_finsetSum (s := Finset.range K)
+      (f := fun (k : ℕ) (y : PhaseCircle) => echar k y0 * ((η y : ℂ) * echar (-(k:ℤ)) y))
+      (fun k _ => (fhat_summable h (k:ℤ)).mul_left _)]
+    simp_rw [tsum_mul_left]
+    have : ∀ k ∈ Finset.range K, echar k y0 * ∑' y, (η y : ℂ) * echar (-(k:ℤ)) y = 0 := by
+      intro k _; rw [show (∑' y, (η y : ℂ) * echar (-(k:ℤ)) y) = fhat η k from rfl, hz, mul_zero]
+    rw [Finset.sum_eq_zero this, mul_zero]
+  rw [val] at S
+  simp_rw [zero] at S
+  have := tendsto_nhds_unique S tendsto_const_nhds
+  simp only [Pi.zero_apply]
+  exact_mod_cast this
 
 end Takagi
