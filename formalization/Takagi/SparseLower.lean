@@ -607,4 +607,226 @@ theorem main_term_le {α b x x' r : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hb : 1
       rw [mul_div_assoc', div_le_iff₀ l1, hpow]
       exact mul_le_mul_of_nonneg_left this (Real.rpow_pos_of_pos hr _).le
 
+/-! ### The ball bound in final form -/
+
+namespace SparseLowerHyp
+variable {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} {n : ℕ → ℕ} {p0 ℓ c : ℝ}
+  (H : SparseLowerHyp q K M b lam n p0 ℓ c) (w : ℕ → ℝ) {k0 : ℕ} (m0 : ℤ) (hk0 : 1 ≤ k0)
+  (hbig : ∀ k, k0 ≤ k + 1 → BigGap K b lam n ℓ c k)
+include H
+
+omit H in
+theorem cylMass_le' (hbig' : ∀ j, BigGap K b lam n ℓ c (k0 + j)) (H : SparseLowerHyp q K M b lam n p0 ℓ c)
+    (j : ℕ) : cylMass b n ℓ k0 j ≤ (4 / ℓ) ^ j * (b ^ n k0 / b ^ n (k0 + j)) := by
+  induction j with
+  | zero => simp [cylMass, div_self (H.B0 k0).ne']
+  | succ j ih =>
+    rw [cylMass_succ]
+    have bounds := (H.nChild_bounds (hbig' j)).1
+    have N0 : (0:ℝ) < nChild b n ℓ (k0 + j) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
+    have B := H.B0 (k0 + j)
+    have B1 := H.B0 (k0 + j + 1)
+    have ℓ0 := H.ℓ_pos
+    have inv : 1 / (nChild b n ℓ (k0 + j) : ℝ) ≤ 4 * b ^ n (k0 + j) / (ℓ * b ^ n (k0 + j + 1)) := by
+      rw [div_le_div_iff₀ N0 (by positivity)]
+      rw [div_le_iff₀ (by positivity)] at bounds
+      linarith
+    calc cylMass b n ℓ k0 j / nChild b n ℓ (k0 + j) = cylMass b n ℓ k0 j * (1 / (nChild b n ℓ (k0 + j) : ℝ)) := by ring
+      _ ≤ (4 / ℓ) ^ j * (b ^ n k0 / b ^ n (k0 + j)) * (4 * b ^ n (k0 + j) / (ℓ * b ^ n (k0 + j + 1))) :=
+          mul_le_mul ih inv (by positivity) (by have := H.B0 k0; positivity)
+      _ = (4 / ℓ) ^ (j+1) * (b ^ n k0 / b ^ n (k0 + (j+1))) := by
+          rw [show k0 + (j+1) = k0 + j + 1 by ring]; field_simp; ring
+
+end SparseLowerHyp
+
+/-- The window constant. -/
+def windowConst (K : ℝ≥0) (M b lam ℓ c : ℝ) : ℝ :=
+  2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * (b * lam) * ℓ / (b * lam - 1)
+
+/-- The counting constant of the ball bound. -/
+def ballConst (K : ℝ≥0) (M b lam ℓ c : ℝ) : ℝ := max (2 + 2 / ℓ) (4 * windowConst K M b lam ℓ c / c)
+
+theorem window_le {K : ℝ≥0} {M lam ℓ c ρ : ℝ} (hM : 0 ≤ M) (hl : lam < 1) (hℓ : 0 < ℓ) (hc : 0 < c)
+    (hρ : 1 < ρ) {Bk1 lk1 lk2 ρk r : ℝ} (hBk1 : 0 < Bk1) (hlk1 : 0 < lk1) (hr : 0 < r)
+    (h21 : lk2 ≤ lk1) (hρB : ρk / Bk1 ≤ lk1) :
+    2 * r + c * ℓ * lk1 + 2 * (M * lk2 / (1 - lam)) + 2 * (K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1)) ≤
+      (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * ρ * ℓ / (ρ - 1)) * max r lk1 := by
+  set u := max r lk1
+  have ru : r ≤ u := le_max_left _ _
+  have lu : lk1 ≤ u := le_max_right _ _
+  have l1 : 0 < 1 - lam := by linarith
+  have ρ0 : 0 < ρ - 1 := by linarith
+  have e1 : M * lk2 / (1 - lam) ≤ M / (1 - lam) * u := by
+    rw [show M / (1 - lam) * u = M * u / (1 - lam) by ring]
+    apply div_le_div_of_nonneg_right _ l1.le
+    exact mul_le_mul_of_nonneg_left (h21.trans lu) hM
+  have e2 : K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1) ≤ K * ρ * ℓ / (ρ - 1) * u := by
+    have : K * (ρ * ρk) / (ρ - 1) * (ℓ / Bk1) = K * ρ * ℓ / (ρ - 1) * (ρk / Bk1) := by
+      field_simp; ring
+    rw [this]
+    exact mul_le_mul_of_nonneg_left (hρB.trans lu) (by positivity)
+  have e3 : c * ℓ * lk1 ≤ c * ℓ * u := mul_le_mul_of_nonneg_left lu (by positivity)
+  have : (2 + c * ℓ + 2 * M / (1 - lam) + 2 * K * ρ * ℓ / (ρ - 1)) * u =
+      2 * u + c * ℓ * u + 2 * (M / (1 - lam) * u) + 2 * (K * ρ * ℓ / (ρ - 1) * u) := by ring
+  rw [this]
+  linarith
+
+theorem min_one_mul_le {A x : ℝ} (hA : 1 ≤ A) (hx : 0 ≤ x) : min 1 (A * x) ≤ A * min 1 x := by
+  rcases le_total x 1 with h | h
+  · rw [min_eq_right h]; exact min_le_right _ _
+  · rw [min_eq_left h, mul_one]; exact (min_le_left _ _).trans hA
+
+namespace SparseLowerHyp
+variable {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} {n : ℕ → ℕ} {p0 ℓ c : ℝ}
+  (H : SparseLowerHyp q K M b lam n p0 ℓ c) (w : ℕ → ℝ) {k0 : ℕ} (m0 : ℤ) (hk0 : 1 ≤ k0)
+  (hbig : ∀ k, k0 ≤ k + 1 → BigGap K b lam n ℓ c k)
+include H hk0 hbig
+
+/-- **The ball bound.** -/
+theorem ball_bound (j : ℕ) (ω : Address b n ℓ k0) (r : ℝ) (hr1 : ℓ / b ^ n (k0 + j + 1) ≤ r)
+    (hr2 : r < ℓ / b ^ n (k0 + j)) (t : ℕ) (ht : lam ^ n (k0 + j + t + 2) ≤ r) :
+    addrLaw b n ℓ k0 {ω' | |addrPoint b n w p0 ℓ k0 m0 ω' - addrPoint b n w p0 ℓ k0 m0 ω| ≤ r ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω') -
+          sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω)| ≤ r} ≤
+      ENNReal.ofReal ((4 / ℓ) ^ (j+1) * b ^ n k0 * ballConst K M b lam ℓ c *
+        lowerConst K M b lam ℓ c ^ (t+1) *
+          r ^ sparseDim (-(Real.log lam / Real.log b)) ((n (k0 + j + 1) : ℝ) / n (k0 + j))) := by
+  have hbig' : ∀ j', BigGap K b lam n ℓ c (k0 + j') := fun j' => hbig _ (by omega)
+  set k := k0 + j with hk
+  set A := lowerConst K M b lam ℓ c
+  have A1 : 1 ≤ A := H.lowerConst_ge_one
+  have l0 := H.l0
+  have b0 := H.b0
+  have B1 := H.B0 (k+1)
+  have Bk := H.B0 k
+  have ℓ0 := H.ℓ_pos
+  have hr : 0 < r := lt_of_lt_of_le (div_pos ℓ0 B1) hr1
+  have hr1' : r ≤ 1 := by
+    have : ℓ / b ^ n k ≤ ℓ := div_le_self ℓ0.le (one_le_pow₀ H.hb.le)
+    linarith [H.ℓ_le]
+  set X := addrPoint b n w p0 ℓ k0 m0
+  set y := sparseSeries q b lam n w (X ω)
+  set φ := min 1 (A ^ (t+1) * (r / lam ^ n (k+1)))
+  have φ0 : 0 ≤ φ := le_min zero_le_one (by positivity)
+  have child : ∀ i : Fin (nChild b n ℓ (k0 + j)),
+      addrLaw b n ℓ k0 {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j i) (j+1) ∧
+        |sparseSeries q b lam n w (X ω'') - y| ≤ r} ≤ ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ) := by
+    intro i
+    have h1 := child_trivial (q := q) (lam := lam) (p0 := p0) w m0 j ω y r i
+    have h2 := H.vertical w m0 hk0 hbig t (j+1) (Function.update ω j i) y r hr (by
+      rw [show k0 + (j+1) + t + 1 = k0 + j + t + 2 by ring]; exact ht)
+    rw [show k0 + (j+1) = k + 1 by omega] at h2
+    have cm := cylMass_pos b n ℓ k0 (j+1)
+    have e : ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ) =
+        min (ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * 1))
+          (ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * (A ^ (t+1) * (r / lam ^ n (k+1))))) := by
+      rw [← Monotone.map_min (fun _ _ h => ENNReal.ofReal_le_ofReal h), ← mul_min_of_nonneg _ _ cm.le]
+    rw [e]; exact le_min h1 h2
+  have bm := H.ball_mass w m0 hk0 hbig j ω r hr hr2 φ φ0 child
+  refine bm.trans (ENNReal.ofReal_le_ofReal ?_)
+  -- the real inequality
+  rw [← hk] at *
+  set α := -(Real.log lam / Real.log b)
+  obtain ⟨α0, α1⟩ := alpha_mem H.hb H.hs H.h1
+  have hlamr : lam = b ^ (-α) := lam_eq_rpow H.hb l0
+  have lamk1 : lam ^ n (k+1) = b ^ (-(α * n (k+1))) := by
+    rw [hlamr, ← Real.rpow_natCast, ← Real.rpow_mul b0.le]; ring_nf
+  have ρk : (b * lam) ^ n k = b ^ ((1 - α) * n k) := by
+    rw [hlamr, mul_pow, ← Real.rpow_natCast (b ^ (-α)), ← Real.rpow_mul b0.le, ← Real.rpow_natCast b,
+      ← Real.rpow_add b0]; ring_nf
+  have nk : (0:ℝ) < n k := by
+    have := strictMono_le_self H.mono k; have : 1 ≤ k := by omega
+    exact_mod_cast (show 0 < n k by omega)
+  have nkk : (n k : ℝ) ≤ n (k+1) := by exact_mod_cast H.mono.monotone (Nat.le_succ k)
+  have main := main_term_le α0 α1 H.hb nk nkk hr hr1'
+  rw [← lamk1, ← ρk] at main
+  -- counting bound
+  set Cw := windowConst K M b lam ℓ c
+  set W := 2 * r + c * ℓ * lam ^ n (k + 1) + 2 * (M * lam ^ n (k + 2) / (1 - lam)) +
+    2 * (K * (b * lam) ^ (n k + 1) / (b * lam - 1) * (ℓ / b ^ n (k + 1)))
+  set σ := c / 2 * (b * lam) ^ n k / b ^ n (k + 1)
+  have σ0 : 0 < σ := by have := H.c_pos; have := pow_pos (zero_lt_one.trans H.ρ1) (n k); positivity
+  have hWle : W ≤ Cw * max r (lam ^ n (k+1)) := by
+    have := window_le (K := K) H.M0 H.h1 ℓ0 H.c_pos H.ρ1 (Bk1 := b ^ n (k+1)) (lk1 := lam ^ n (k+1))
+      (lk2 := lam ^ n (k+2)) (ρk := (b * lam) ^ n k) (r := r) B1 (pow_pos l0 _) hr
+      (pow_le_pow_of_le_one l0.le H.h1.le (H.mono.monotone (show k+1 ≤ k+2 by omega)))
+      (by rw [div_le_iff₀ B1, ← mul_pow, mul_comm lam b]
+          exact pow_le_pow_right₀ H.ρ1.le (H.mono.monotone (show k ≤ k+1 by omega)))
+    simp only [W, Cw, windowConst]
+    rw [pow_succ']; exact this
+  have Wσ1 : 1 ≤ W / σ := by
+    rw [le_div_iff₀ σ0]
+    have g := (hbig' j).2.2
+    have : σ ≤ c * ℓ * lam ^ n (k+1) := by
+      simp only [σ]
+      rw [div_le_iff₀ B1]
+      have c0 := H.c_pos
+      have ρ0 := pow_pos (zero_lt_one.trans H.ρ1) (n k)
+      calc c / 2 * (b * lam) ^ n k = c * ℓ * (b * lam) ^ n k * (1 / (2 * ℓ)) := by field_simp; ring
+        _ ≤ c * ℓ * (b * lam) ^ n k * (b * lam) ^ (n (k+1) - n k) :=
+            mul_le_mul_of_nonneg_left g (by positivity)
+        _ = c * ℓ * ((b * lam) ^ n k * (b * lam) ^ (n (k+1) - n k)) := by ring
+        _ = c * ℓ * (b * lam) ^ n (k+1) := by rw [H.rpow_gap k]
+        _ = c * ℓ * lam ^ n (k+1) * b ^ n (k+1) := by rw [mul_pow]; ring
+    have : 0 ≤ 2 * r + 2 * (M * lam ^ n (k + 2) / (1 - lam)) +
+        2 * (K * (b * lam) ^ (n k + 1) / (b * lam - 1) * (ℓ / b ^ n (k + 1))) := by
+      have := H.M0; have := H.ρ1; have := H.h1
+      have : 0 ≤ M * lam ^ n (k + 2) / (1 - lam) := div_nonneg (by positivity) (by linarith)
+      have : 0 ≤ K * (b * lam) ^ (n k + 1) / (b * lam - 1) := div_nonneg (by positivity) (by linarith)
+      positivity
+    rw [one_mul]; simp only [W]; linarith
+  have hmin : min (2 * r * b ^ n (k + 1) + 2) (W / σ + 1) ≤
+      ballConst K M b lam ℓ c * b ^ n (k+1) * min r (max r (lam ^ n (k+1)) / (b * lam) ^ n k) := by
+    have hH : 2 * r * b ^ n (k + 1) + 2 ≤ (2 + 2 / ℓ) * r * b ^ n (k+1) := by
+      have : ℓ ≤ r * b ^ n (k+1) := by rwa [div_le_iff₀ B1] at hr1
+      have : 2 ≤ 2 / ℓ * (r * b ^ n (k+1)) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ ℓ0]; linarith
+      nlinarith
+    have hV : W / σ + 1 ≤ 4 * Cw / c * b ^ n (k+1) * (max r (lam ^ n (k+1)) / (b * lam) ^ n k) := by
+      have : W / σ + 1 ≤ 2 * (W / σ) := by linarith
+      refine this.trans ?_
+      have ρ0 := pow_pos (zero_lt_one.trans H.ρ1) (n k)
+      have c0 := H.c_pos
+      calc 2 * (W / σ) ≤ 2 * (Cw * max r (lam ^ n (k+1)) / σ) := by gcongr
+        _ = 4 * Cw / c * b ^ n (k+1) * (max r (lam ^ n (k+1)) / (b * lam) ^ n k) := by
+            simp only [σ]; field_simp; ring
+    have Cb1 : 2 + 2 / ℓ ≤ ballConst K M b lam ℓ c := le_max_left _ _
+    have Cb2 : 4 * Cw / c ≤ ballConst K M b lam ℓ c := le_max_right _ _
+    have mpos : 0 ≤ max r (lam ^ n (k+1)) / (b * lam) ^ n k :=
+      div_nonneg (le_max_of_le_left hr.le) (pow_pos (zero_lt_one.trans H.ρ1) _).le
+    rcases le_total r (max r (lam ^ n (k+1)) / (b * lam) ^ n k) with h | h
+    · rw [min_eq_left h]
+      refine (min_le_left _ _).trans (hH.trans ?_)
+      have := mul_le_mul_of_nonneg_right Cb1 (mul_nonneg hr.le B1.le)
+      linarith
+    · rw [min_eq_right h]
+      refine (min_le_right _ _).trans (hV.trans ?_)
+      have := mul_le_mul_of_nonneg_right Cb2 (mul_nonneg B1.le mpos)
+      linarith
+  have hφ : φ ≤ A ^ (t+1) * min 1 (r / lam ^ n (k+1)) :=
+    min_one_mul_le (one_le_pow₀ A1) (div_pos hr (pow_pos l0 _)).le
+  have hcyl := cylMass_le' hbig' H (j+1)
+  rw [show k0 + (j+1) = k + 1 by omega] at hcyl
+  have cm := cylMass_pos b n ℓ k0 (j+1)
+  have minpos : 0 ≤ min (2 * r * b ^ n (k + 1) + 2) (W / σ + 1) :=
+    le_min (by positivity) (by linarith)
+  have mt0 : 0 ≤ min r (max r (lam ^ n (k + 1)) / (b * lam) ^ n k) :=
+    le_min hr.le (div_nonneg (le_max_of_le_left hr.le) (pow_pos (zero_lt_one.trans H.ρ1) _).le)
+  have Cb0 : 0 ≤ ballConst K M b lam ℓ c := le_trans (by positivity) (le_max_left (2 + 2/ℓ) _)
+  have alg : ∀ (a B0 B1' C m A' m' : ℝ), B1' ≠ 0 →
+      a * (B0 / B1') * (C * B1' * m) * (A' * m') = a * B0 * C * A' * (m * m') := by
+    intro a B0 B1' C m A' m' h; field_simp; ring
+  have s1 : cylMass b n ℓ k0 (j+1) * min (2 * r * b ^ n (k + 1) + 2) (W / σ + 1) ≤
+      ((4 / ℓ) ^ (j+1) * (b ^ n k0 / b ^ n (k+1))) *
+        (ballConst K M b lam ℓ c * b ^ n (k+1) * min r (max r (lam ^ n (k+1)) / (b * lam) ^ n k)) :=
+    mul_le_mul hcyl hmin minpos (by positivity)
+  have s2 := mul_le_mul s1 hφ φ0 (by positivity)
+  rw [alg _ _ _ _ _ _ _ B1.ne'] at s2
+  refine s2.trans ?_
+  have pre : 0 ≤ (4 / ℓ) ^ (j+1) * b ^ n k0 * ballConst K M b lam ℓ c * A ^ (t+1) := by
+    have := H.B0 k0; positivity
+  exact mul_le_mul_of_nonneg_left main pre
+
+end SparseLowerHyp
+
 end Takagi
