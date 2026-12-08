@@ -828,5 +828,337 @@ theorem pastPert_lipschitz (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (V w 
 
 end Heights
 
+/-! ### The cancelling alternative -/
+
+section Cancel
+variable {K : ℕ} [NeZero K] (P : ℤ[X])
+
+theorem measurable_slopeMean {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
+    Measurable (fun T => lawMean (slopeLaw (K := K) P q T)) := by
+  have mF : Measurable (fun z : PhaseSpace × (ℕ → Fin K) => pastSlopeAt q (z.1 + digitPhase P z.2)) :=
+    (measurable_pastSlopeAt q0 q1).comp (measurable_fst.add ((measurable_digitPhase P).comp measurable_snd))
+  have e : (fun T => lawMean (slopeLaw (K := K) P q T)) =
+      fun T => ∫ u, pastSlopeAt q (T + digitPhase P u) ∂digitLaw K := by
+    funext T
+    unfold lawMean slopeLaw
+    rw [integral_map (f := fun x : ℝ => x) (measurable_slopeFun P q0 q1 T).aemeasurable
+      (Continuous.aestronglyMeasurable continuous_id)]
+    rfl
+  rw [e]
+  exact (mF.stronglyMeasurable.integral_prod_right' (ν := digitLaw K)).measurable
+
+theorem shiftedUnit_mem {b : ℝ} (hb : b ≠ 0) (prim : P.IsPrimitive) (irr : Irreducible (P.map (algebraMap ℤ ℚ)))
+    (root : aeval b P = 0) (p0 : P.coeff 0 ≠ 0) (h2 : 2 ≤ K) (p : ℕ × ℕ) :
+    shiftedUnit P h2 p ∈ orbitGroup b := by
+  apply relations_mem_orbitGroup hb prim irr root
+  intro m
+  have := relationPhase_relation P p0 (fun k _ => ((unitDigits h2 p.2 k : ℕ) : ℤ)) (m - p.1)
+  rw [← this]
+  apply Finset.sum_congr rfl; intro i _
+  simp only [shiftedUnit, backShift]
+  congr 2; ring
+
+theorem unitSum_mem {b : ℝ} (hb : b ≠ 0) (prim : P.IsPrimitive) (irr : Irreducible (P.map (algebraMap ℤ ℚ)))
+    (root : aeval b P = 0) (p0 : P.coeff 0 ≠ 0) (h2 : 2 ≤ K) (l : List (Bool × ℕ × ℕ)) :
+    unitSum P h2 l ∈ orbitGroup b := by
+  induction l with
+  | nil => exact (orbitGroup b).zero_mem
+  | cons x l ih =>
+    rw [unitSum_cons]
+    apply (orbitGroup b).add_mem _ ih
+    split_ifs
+    · exact shiftedUnit_mem P hb prim irr root p0 h2 x.2
+    · exact (orbitGroup b).neg_mem (shiftedUnit_mem P hb prim irr root p0 h2 x.2)
+
+variable {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1)
+
+include hb hs h1 in
+/-- Zero variance makes past slopes invariant under each digit phase. -/
+theorem slope_invariant_of_var_zero (p0 : P.coeff 0 ≠ 0) (hK : K = (P.coeff 0).natAbs)
+    (phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (hzero : ∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P (b*lam)⁻¹ T = 0) (a : ℕ → Fin K) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), pastSlopeAt (b*lam)⁻¹ (V + digitPhase P a) = pastSlopeAt (b*lam)⁻¹ V := by
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.mpr b0).trans hs
+  set q := (b * lam)⁻¹
+  have q0 : 0 < q := inv_pos.mpr (mul_pos b0 l0)
+  have q1 : q < 1 := (inv_lt_one₀ (mul_pos b0 l0)).2 ((inv_lt_iff_one_lt_mul₀' b0).1 hs)
+  set m := fun T => lawMean (slopeLaw (K := K) P q T)
+  have mm : Measurable m := measurable_slopeMean P q0.le q1
+  have hm : ∀ T (a : ℕ → Fin K), m (T + digitPhase P a) = m T := fun T a => by
+    simp only [m]; rw [slopeLaw_add P q0.le q1 p0 hK]
+  set E := {W : PhaseSpace | pastSlopeAt q W ≠ m W}
+  have mE : MeasurableSet E := (measurableSet_eq_fun (measurable_pastSlopeAt q0.le q1) mm).compl
+  have mT : Measurable (fun z : PhaseSpace × (ℕ → Fin K) => z.1 + digitPhase P z.2) :=
+    measurable_fst.add ((measurable_digitPhase P).comp measurable_snd)
+  have inner : ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ᵐ u ∂digitLaw K, V + digitPhase P u ∉ E := by
+    filter_upwards [hzero] with V hV
+    filter_upwards [slope_ae_const_of_var_zero P q0.le q1 hV] with u hu
+    simp only [E, mem_setOf_eq, not_not]
+    rw [hm V u]; exact hu
+  have prod0 : ((η : Measure PhaseSpace).prod (digitLaw K)) ((fun z => z.1 + digitPhase P z.2) ⁻¹' E) = 0 := by
+    rw [Measure.measure_prod_null (mT mE)]
+    filter_upwards [inner] with V hV
+    exact measure_zero_iff_ae_nmem.2 hV
+  have ηE : (η : Measure PhaseSpace) E = 0 := by
+    rw [Measure.prod_apply_symm (mT mE)] at prod0
+    have : ∀ u : ℕ → Fin K, (η : Measure PhaseSpace) ((fun V => (V, u)) ⁻¹'
+        ((fun z : PhaseSpace × (ℕ → Fin K) => z.1 + digitPhase P z.2) ⁻¹' E)) = (η : Measure PhaseSpace) E := by
+      intro u
+      exact (stat.2 ⟨digitPhase P u, phys u⟩).measure_preimage mE.nullMeasurableSet
+    simp only [this, lintegral_const, measure_univ, mul_one] at prod0
+    exact prod0
+  have e1 : ∀ᵐ V ∂(η : Measure PhaseSpace), V ∉ E := measure_zero_iff_ae_nmem.1 ηE
+  have e2 : ∀ᵐ V ∂(η : Measure PhaseSpace), V + digitPhase P a ∉ E :=
+    (stat.2 ⟨digitPhase P a, phys a⟩).quasiMeasurePreserving.ae e1
+  filter_upwards [e1, e2] with V h1' h2'
+  simp only [E, mem_setOf_eq, not_not] at h1' h2'
+  rw [h2', hm V a, ← h1']
+
+include hb hs h1 in
+/-- Zero variance makes the heights invariant under each digit phase. -/
+theorem height_invariant_of_var_zero (p0 : P.coeff 0 ≠ 0) (hK : K = (P.coeff 0).natAbs)
+    (phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (hzero : ∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P (b*lam)⁻¹ T = 0) (a : ℕ → Fin K) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ t, torusHeight b lam (V + digitPhase P a) t = torusHeight b lam V t := by
+  set w := digitPhase P a
+  have fut : ∀ n : ℕ, w n = 0 := fun n => rfl
+  set G := {V' : PhaseSpace | HasDerivAt (fun h => torusHeight b lam (V'+w) h - torusHeight b lam V' h)
+      (pastSlopeAt (b*lam)⁻¹ (V'+w) - pastSlopeAt (b*lam)⁻¹ V') 0 ∧
+      pastSlopeAt (b*lam)⁻¹ (V'+w) = pastSlopeAt (b*lam)⁻¹ V'}
+  have hG : ∀ᵐ V' ∂(η : Measure PhaseSpace), V' ∈ G :=
+    (pastPert_derivative hb hs h1 η stat (phys a) fut).and
+      (slope_invariant_of_var_zero P hb hs h1 p0 hK phys η stat hzero a)
+  set N := toMeasurable (η : Measure PhaseSpace) Gᶜ
+  have mN : MeasurableSet N := measurableSet_toMeasurable _ _
+  have hN : (η : Measure PhaseSpace) N = 0 := by rw [measure_toMeasurable]; exact hG
+  have cO : Continuous (translationOrbit b) :=
+    continuous_pi fun j => (AddCircle.continuous_mk' 1).comp (continuous_const.mul continuous_id)
+  have mS : Measurable (fun z : PhaseSpace × ℝ => z.1 + translationOrbit b z.2) :=
+    measurable_fst.add (cO.measurable.comp measurable_snd)
+  have orbitMem : ∀ y, translationOrbit b y ∈ orbitGroup b := fun y =>
+    (translationOrbit b).range.le_topologicalClosure ⟨y, rfl⟩
+  have prod0 : ((η : Measure PhaseSpace).prod volume) ((fun z : PhaseSpace × ℝ => z.1 + translationOrbit b z.2) ⁻¹' N) = 0 := by
+    rw [Measure.prod_apply_symm (mS mN)]
+    have : ∀ y : ℝ, (η : Measure PhaseSpace) ((fun V => (V, y)) ⁻¹'
+        ((fun z : PhaseSpace × ℝ => z.1 + translationOrbit b z.2) ⁻¹' N)) = 0 := by
+      intro y
+      change (η : Measure PhaseSpace) ((fun V => V + translationOrbit b y) ⁻¹' N) = 0
+      rw [(stat.2 ⟨translationOrbit b y, orbitMem y⟩).measure_preimage mN.nullMeasurableSet, hN]
+    simp [this]
+  have ae2 := Measure.ae_ae_of_ae_prod (measure_zero_iff_ae_nmem.1 prod0)
+  filter_upwards [ae2] with V hV
+  intro t
+  obtain ⟨C, lip⟩ := pastPert_lipschitz hb hs h1 V w fut
+  set D := fun s => torusHeight b lam (V + w) s - torusHeight b lam V s
+  set S := {y : ℝ | V + translationOrbit b y ∈ Nᶜ}
+  have mS' : MeasurableSet S := mN.compl.preimage (measurable_const.add cO.measurable)
+  have null : volume Sᶜ = 0 := by
+    have : Sᶜ = {y : ℝ | V + translationOrbit b y ∈ N} := by ext y; simp [S]
+    rw [this]; exact measure_zero_iff_ae_nmem.2 hV
+  have deriv : ∀ y ∈ S, HasDerivAt D 0 y := by
+    intro y hy
+    have hG' : V + translationOrbit b y ∈ G := by
+      by_contra h; exact hy (subset_toMeasurable _ _ h)
+    obtain ⟨hd, heq⟩ := hG'
+    rw [heq, sub_self] at hd
+    set g := fun h => torusHeight b lam (V + translationOrbit b y + w) h -
+      torusHeight b lam (V + translationOrbit b y) h
+    have eq : D = fun x => g (x - y) + D y := by
+      funext x
+      simp only [g, D]
+      rw [show V + translationOrbit b y + w = (V + w) + translationOrbit b y by abel,
+        torusHeight_cocycle hb hs h1, torusHeight_cocycle hb hs h1, add_sub_cancel]
+      ring
+    rw [eq]
+    have := (HasDerivAt.comp_sub_const y y (by rw [sub_self]; exact hd)).add_const (D y)
+    simpa using this
+  have := eq_of_lipschitz_deriv_zero lip mS' deriv null t 0
+  simp only [D, torusHeight_zero, sub_zero] at this
+  linarith
+
+include hb hs h1 in
+/-- Zero variance makes the heights invariant under every shifted unit digit phase. -/
+theorem height_invariant_shifted (p0 : P.coeff 0 ≠ 0) (hK : K = (P.coeff 0).natAbs) (h2 : 2 ≤ K)
+    (phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (hzero : ∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P (b*lam)⁻¹ T = 0) (p : ℕ × ℕ) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ t,
+      torusHeight b lam (V + shiftedUnit P h2 p) t = torusHeight b lam V t := by
+  have good := height_invariant_of_var_zero P hb hs h1 p0 hK phys η stat hzero (unitDigits h2 p.2)
+  have shifted := (stat.1.iterate p.1).quasiMeasurePreserving.ae good
+  filter_upwards [shifted] with V hV t
+  rw [torusHeight_shift_iter hb hs h1 p.1 (V + shiftedUnit P h2 p) t,
+    torusHeight_shift_iter hb hs h1 p.1 V t, phaseShift_iterate_add]
+  simp only [shiftedUnit]
+  rw [phaseShift_iterate_backShift, hV]
+
+include hb hs h1 in
+/-- Zero variance makes the heights invariant under all physical translations. -/
+theorem height_translation_invariant (prim : P.IsPrimitive) (irr : Irreducible (P.map (algebraMap ℤ ℚ)))
+    (root : aeval b P = 0) (hK2 : 2 ≤ (P.coeff 0).natAbs) (hK : K = (P.coeff 0).natAbs)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (hzero : ∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P (b*lam)⁻¹ T = 0) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ s t,
+      torusHeight b lam (V + translationOrbit b s) t = torusHeight b lam V t := by
+  have b0 := zero_lt_one.trans hb
+  have p0 : P.coeff 0 ≠ 0 := by intro h; simp [h] at hK2
+  have h2 : 2 ≤ K := hK ▸ hK2
+  have phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b := fun u =>
+    relations_mem_orbitGroup b0.ne' prim irr root (relationPhase_relation P p0 _)
+  set G0 := {V : PhaseSpace | ∀ p : ℕ × ℕ, ∀ t,
+    torusHeight b lam (V + shiftedUnit P h2 p) t = torusHeight b lam V t}
+  have hG0 : ∀ᵐ V ∂(η : Measure PhaseSpace), V ∈ G0 := by
+    simp only [G0, mem_setOf_eq]
+    rw [ae_all_iff]; intro p
+    exact height_invariant_shifted P hb hs h1 p0 hK h2 phys η stat hzero p
+  have hGood : ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ l : List (Bool × ℕ × ℕ), V + unitSum P h2 l ∈ G0 := by
+    rw [ae_all_iff]; intro l
+    exact (stat.2 ⟨unitSum P h2 l, unitSum_mem P b0.ne' prim irr root p0 h2 l⟩).quasiMeasurePreserving.ae hG0
+  filter_upwards [hGood] with V hV
+  -- invariance along all signed sums
+  have lists : ∀ l t, torusHeight b lam (V + unitSum P h2 l) t = torusHeight b lam V t := by
+    intro l
+    induction l with
+    | nil => intro t; simp [unitSum_nil]
+    | cons x l ih =>
+      intro t
+      rw [unitSum_cons]
+      split_ifs with hx
+      · rw [show V + (shiftedUnit P h2 x.2 + unitSum P h2 l) = (V + unitSum P h2 l) + shiftedUnit P h2 x.2 by abel,
+          hV l x.2 t, ih t]
+      · have W := hV ((false, x.2) :: l) x.2 t
+        rw [unitSum_cons] at W
+        simp only [Bool.false_eq_true, if_false] at W
+        rw [show V + (-shiftedUnit P h2 x.2 + unitSum P h2 l) + shiftedUnit P h2 x.2 =
+          V + unitSum P h2 l by abel, ih t] at W
+        exact W.symm
+  intro s t
+  have closed : IsClosed {g : PhaseSpace | torusHeight b lam (V + g) t = torusHeight b lam V t} :=
+    isClosed_eq ((continuous_torusHeight_phase hb hs h1 t).comp (continuous_const.add continuous_id))
+      continuous_const
+  have sub : range (unitSum P h2) ⊆ {g : PhaseSpace | torusHeight b lam (V + g) t = torusHeight b lam V t} := by
+    rintro _ ⟨l, rfl⟩; exact lists l t
+  exact closure_minimal sub closed (translation_mem_closure_unitSum b0.ne' prim irr root hK2 h2 s)
+
+include hb hs h1 in
+/-- A translation invariant phase has identically zero height. -/
+theorem height_zero_of_translation_invariant (V : PhaseSpace)
+    (inv : ∀ s t, torusHeight b lam (V + translationOrbit b s) t = torusHeight b lam V t) :
+    ∀ t, torusHeight b lam V t = 0 := by
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.mpr b0).trans hs
+  set F := torusHeight b lam V
+  have add : ∀ s t, F (s + t) = F s + F t := by
+    intro s t
+    have := torusHeight_cocycle hb hs h1 V s t
+    rw [inv] at this; simp only [F]; linarith
+  have nat : ∀ (N : ℕ) x, F (N * x) = N * F x := by
+    intro N x
+    induction N with
+    | zero => simp [F, torusHeight_zero]
+    | succ N ih => rw [Nat.cast_succ, add_mul, add_mul, one_mul, add, ih, one_mul]
+  obtain ⟨B, Bp, hB⟩ := abs_torusHeight_le hb hs h1
+  have scale : ∀ (n : ℕ) (x : ℝ), |x| ≤ b ^ n → |F x| ≤ (lam ^ n)⁻¹ * B := by
+    intro n x hx
+    have bn : 0 < b ^ n := pow_pos b0 n
+    have e := torusHeight_shift_iter hb hs h1 n (backShift n V) (x / b ^ n)
+    rw [phaseShift_iterate_backShift, mul_div_cancel₀ _ bn.ne'] at e
+    have hu : |x / b ^ n| ≤ 1 := by rw [abs_div, abs_of_pos bn, div_le_one bn]; exact hx
+    have := hB (backShift n V) _ hu
+    rw [e, abs_mul, abs_of_pos (pow_pos l0 n)] at this
+    rw [le_inv_mul_iff₀ (pow_pos l0 n)]
+    exact this
+  have small : ∀ x, |x| ≤ 1 → F x = 0 := by
+    intro x hx
+    set q := (b * lam)⁻¹
+    have q0 : 0 < q := inv_pos.mpr (mul_pos b0 l0)
+    have q1 : q < 1 := (inv_lt_one₀ (mul_pos b0 l0)).2 ((inv_lt_iff_one_lt_mul₀' b0).1 hs)
+    have bound : ∀ n : ℕ, |F x| ≤ 2 * B * q ^ n := by
+      intro n
+      have bn1 : 1 ≤ b ^ n := one_le_pow₀ hb.le
+      set N := ⌊b ^ n⌋₊
+      have N1 : 1 ≤ N := Nat.le_floor (by exact_mod_cast bn1)
+      have Nle : (N:ℝ) ≤ b ^ n := Nat.floor_le (by positivity)
+      have Nge : b ^ n ≤ 2 * N := by
+        have := Nat.lt_floor_add_one (b ^ n)
+        have : (1:ℝ) ≤ N := by exact_mod_cast N1
+        linarith
+      have hNx : |(N:ℝ) * x| ≤ b ^ n := by
+        rw [abs_mul, Nat.abs_cast]
+        calc (N:ℝ) * |x| ≤ N * 1 := mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg _)
+          _ ≤ b ^ n := by rw [mul_one]; exact Nle
+      have := scale n _ hNx
+      rw [nat, abs_mul, Nat.abs_cast] at this
+      have Np : (0:ℝ) < N := by exact_mod_cast N1
+      have q_eq : q ^ n = (lam ^ n)⁻¹ * (b ^ n)⁻¹ := by
+        simp only [q, inv_pow, mul_pow]; ring
+      rw [q_eq]
+      calc |F x| ≤ (lam ^ n)⁻¹ * B / N := by rw [le_div_iff₀ Np, mul_comm]; exact this
+        _ ≤ (lam ^ n)⁻¹ * B / (b ^ n / 2) := by
+          apply div_le_div_of_nonneg_left (by positivity) (by positivity); linarith
+        _ = 2 * B * ((lam ^ n)⁻¹ * (b ^ n)⁻¹) := by field_simp; ring
+    have lim : Tendsto (fun n : ℕ => 2 * B * q ^ n) atTop (𝓝 0) := by
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one q0.le q1).const_mul (2 * B)
+    have : |F x| ≤ 0 := ge_of_tendsto' lim bound
+    exact abs_nonpos_iff.1 this
+  intro t
+  set M := ⌈|t|⌉₊ + 1
+  have Mp : (0:ℝ) < M := by positivity
+  have ht : |t / M| ≤ 1 := by
+    rw [abs_div, Nat.abs_cast, div_le_one Mp]
+    have := Nat.le_ceil |t|; push_cast [M]; linarith
+  have := nat M (t / M)
+  rw [mul_div_cancel₀ _ Mp.ne', small _ ht, mul_zero] at this
+  exact this
+
+include hb hs h1 in
+/-- **The cancelling alternative is excluded.** Under `NoCancel`, the variance of the
+slope law cannot vanish almost surely. -/
+theorem not_var_zero [NoCancel b lam] (prim : P.IsPrimitive) (irr : Irreducible (P.map (algebraMap ℤ ℚ)))
+    (root : aeval b P = 0) (hK2 : 2 ≤ (P.coeff 0).natAbs) (hK : K = (P.coeff 0).natAbs)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (hzero : ∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P (b*lam)⁻¹ T = 0) : False := by
+  obtain ⟨V, hV⟩ := (height_translation_invariant P hb hs h1 prim irr root hK2 hK η stat hzero).exists
+  have zero := height_zero_of_translation_invariant hb hs h1 V hV
+  obtain ⟨t, ht⟩ := NoCancel.out (b := b) (lam := lam) (fun j => phaseLift (V j))
+  apply ht
+  rw [← torusHeight_eq_lift]
+  exact zero t
+
+end Cancel
+
+set_option maxHeartbeats 800000 in
+/-- **Height one at a base with `|P(0)| ≥ 2`** for piecewise affine profiles without
+cancelling phases. -/
+theorem nonunit_ergodic_height_one {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) [NoCancel b lam]
+    {P : ℤ[X]} (prim : P.IsPrimitive) (irr : Irreducible (P.map (algebraMap ℤ ℚ)))
+    (root : aeval b P = 0) (hK2 : 2 ≤ (P.coeff 0).natAbs)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
+    HeightOneForLaw b lam η ∧
+      ∀ᵐ V ∂(η : Measure PhaseSpace), localProjectionRate (unitHeightKernel hb hs h1 V) 1 := by
+  set K := (P.coeff 0).natAbs
+  haveI : NeZero K := ⟨by omega⟩
+  have b0 := zero_lt_one.trans hb
+  have l0 := (inv_pos.mpr b0).trans hs
+  set q := (b*lam)⁻¹
+  have q0 : 0 < q := inv_pos.mpr (mul_pos b0 l0)
+  have q1 : q < 1 := (inv_lt_one₀ (mul_pos b0 l0)).2 ((inv_lt_iff_one_lt_mul₀' b0).1 hs)
+  have p0 : P.coeff 0 ≠ 0 := by intro h; simp [K, h] at hK2
+  have phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b := fun u =>
+    relations_mem_orbitGroup b0.ne' prim irr root (relationPhase_relation P p0 _)
+  rcases slopeVar_dichotomy (K := K) P q0.le q1 q0 η stat erg with hpos | hzero
+  · let A (p : PhaseSpace × (ℕ → Fin K)) := pastSlopeAt q (p.1 + digitPhase P p.2) - pastSlopeAt q p.1
+    have mZ := measurable_pastSlopeAt q0.le q1
+    have mA : Measurable A :=
+      (mZ.comp (measurable_fst.add ((measurable_digitPhase P).comp measurable_snd))).sub (mZ.comp measurable_fst)
+    apply height_one_of_supported_perturbations hb hs h1 η stat erg (digitLaw K) (digitPhase P) phys mA
+    · exact Eventually.of_forall fun u => pastPert_derivative hb hs h1 η stat (phys u) (fun n => rfl)
+    · exact nonunit_dir_of_pos P q0 q1 p0 rfl phys η stat erg hpos
+  · exact (not_var_zero (K := K) P hb hs h1 prim irr root hK2 rfl η stat hzero).elim
+
 end Prof
 end Takagi
