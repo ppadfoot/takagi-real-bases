@@ -477,4 +477,52 @@ theorem lifted_coarse_information {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻�
         integral_mono_ae iE (integrable_const _) each
     _ = _ := by simp
 
+/-- **Uniform horizontal rate over the grid.** -/
+theorem lifted_fine_rate {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
+    let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
+    let r (n : ℕ) := ((2:ℝ)⁻¹)^(n+n*n) / (b⁻¹)^(N n)
+    let H (n : ℕ) (g : Fin 4 → PhaseCircle) := ∫ z, scalarGridEntropy (parentKernel (parentObservation b (N n) z))
+      ((unitRep (g 0) - prefixInputOrigin b (N n) z) / (b⁻¹)^(N n)) (r n) ∂intervalSourceLaw (η : Measure PhaseSpace)
+    ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ g, (1 - δ) * (-Real.log (r n)) ≤ H n g := by
+  classical
+  intro N r H δ hδ
+  have bp := zero_lt_one.trans hb
+  have rp (n : ℕ) : 0 < r n := div_pos (pow_pos (by norm_num) _) (pow_pos (inv_pos.2 bp) _)
+  have rform (n : ℕ) : r n = ((2:ℝ)⁻¹)^(n*n) * (((2:ℝ)⁻¹)^n * b^(N n)) := by
+    simp only [r, pow_add, inv_pow, div_eq_mul_inv, inv_inv]; ring
+  have r1 (n : ℕ) : r n ≤ 1 := by
+    rw [rform]
+    exact mul_le_one₀ (pow_le_one₀ (by norm_num) (by norm_num)) (by positivity)
+      (matched_grid_meshes hb hs n).2.2
+  have square : Tendsto (fun n : ℕ => n*n) atTop atTop := by
+    apply tendsto_atTop_mono _ tendsto_id; intro n
+    rcases Nat.eq_zero_or_pos n with e|h
+    · simp [e]
+    · simpa using Nat.mul_le_mul_left n (show 1≤n from h)
+  have tiny : Tendsto r atTop (𝓝 0) := by
+    apply squeeze_zero (fun n => (rp n).le) (fun n => (show r n ≤ ((2:ℝ)⁻¹)^(n*n) from by
+      rw [rform]; exact mul_le_of_le_one_right (by positivity) (matched_grid_meshes hb hs n).2.2))
+    exact (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤2⁻¹) (by norm_num)).comp square
+  let ok (n : ℕ) (g : Fin 4 → PhaseCircle) := (1 - δ) * (-Real.log (r n)) ≤ H n g
+  let pick (n : ℕ) : Fin 4 → PhaseCircle := if h : ∃ g, ¬ok n g then h.choose else fun _ => 0
+  let a (n : ℕ) (z : IntervalSource) := (unitRep (pick n 0) - prefixInputOrigin b (N n) z) / (b⁻¹)^(N n)
+  have ma (n : ℕ) : Measurable (a n) :=
+    (measurable_const.sub ((prefixInputOrigin_wholePast b (N n)).mono (wholePast_le b (N n)) le_rfl)).div_const _
+  have rate := terminal_input_entropy_rate hb η stat erg N a ma r (fun n => ⟨rp n, r1 n⟩) tiny
+  have lpos : ∀ᶠ n in atTop, 0 < -Real.log (r n) := by
+    filter_upwards [tiny.eventually (gt_mem_nhds (show (0:ℝ) < 1 by norm_num))] with n hn
+    exact neg_pos.2 (Real.log_neg (rp n) hn)
+  filter_upwards [rate.eventually (lt_mem_nhds (show 1 - δ < 1 by linarith)), lpos] with n hn hl
+  have good : ok n (pick n) := by
+    change (1 - δ) * (-Real.log (r n)) ≤ ∫ z, scalarGridEntropy (parentKernel (parentObservation b (N n) z))
+      (a n z) (r n) ∂intervalSourceLaw (η : Measure PhaseSpace)
+    have := (lt_div_iff₀ hl).1 hn
+    linarith
+  intro g
+  by_contra bad
+  have hex : ∃ x, ¬ok n x := ⟨g, bad⟩
+  have hbad : ¬ok n (pick n) := by simpa only [pick, dif_pos hex] using hex.choose_spec
+  exact hbad good
+
 end Takagi
