@@ -248,5 +248,192 @@ theorem spread_of_var (ν : Measure ℝ) [IsProbabilityMeasure ν] {B d : ℝ} (
     rw [div_le_iff₀ (by positivity)]
     nlinarith
 
+/-! ### The backward shift -/
+
+theorem backShift_phaseShift (W : PhaseSpace) : backShift 1 (phaseShift W) = W := by
+  funext j; change W (j - 1 + 1) = W j; congr 1; ring
+
+theorem phaseShift_backShift (W : PhaseSpace) : phaseShift (backShift 1 W) = W := by
+  funext j; change W (j + 1 - 1) = W j; congr 1; ring
+
+theorem measurable_backShift (k : ℕ) : Measurable (backShift k) :=
+  measurable_pi_lambda _ fun j => measurable_pi_apply (j - k)
+
+theorem backShift_iterate (k : ℕ) (W : PhaseSpace) : (backShift 1)^[k] W = backShift k W := by
+  induction k generalizing W with
+  | zero => funext j; simp [backShift]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply, ih]
+    funext j; simp only [backShift]; congr 1; push_cast; ring
+
+theorem phaseShift_iterate_backShift (k : ℕ) (W : PhaseSpace) : phaseShift^[k] (backShift k W) = W := by
+  induction k generalizing W with
+  | zero => funext j; simp [backShift]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply]
+    have : phaseShift (backShift (k+1) W) = backShift k W := by
+      funext j; change W (j + 1 - (k+1:ℕ)) = W (j - k); congr 1; push_cast; ring
+    rw [this, ih]
+
+theorem phaseShift_add (V W : PhaseSpace) : phaseShift (V + W) = phaseShift V + phaseShift W := rfl
+
+theorem phaseShift_iterate_add (k : ℕ) (V W : PhaseSpace) :
+    phaseShift^[k] (V + W) = phaseShift^[k] V + phaseShift^[k] W := by
+  induction k generalizing V W with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply,
+      Function.iterate_succ_apply, phaseShift_add, ih]
+
+/-- The backward shift as a measurable equivalence. -/
+def shiftEquiv : PhaseSpace ≃ᵐ PhaseSpace where
+  toFun := phaseShift
+  invFun := backShift 1
+  left_inv := backShift_phaseShift
+  right_inv := phaseShift_backShift
+  measurable_toFun := phaseShift.continuous.measurable
+  measurable_invFun := measurable_backShift 1
+
+theorem backShift_measurePreserving {b : ℝ} (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) :
+    MeasurePreserving (backShift 1) (η : Measure PhaseSpace) η :=
+  (MeasurePreserving.symm shiftEquiv (show MeasurePreserving shiftEquiv (η : Measure PhaseSpace) η from stat.1))
+
+theorem backShift_ergodic {b : ℝ} (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (erg : Ergodic phaseShift (η : Measure PhaseSpace)) : Ergodic (backShift 1) (η : Measure PhaseSpace) where
+  toMeasurePreserving := backShift_measurePreserving η stat
+  aeconst_set := fun s hs h => by
+    apply erg.aeconst_set hs
+    ext W
+    constructor
+    · intro hW
+      have : backShift 1 (phaseShift W) ∈ s := by rw [← h] at hW; exact hW
+      rwa [backShift_phaseShift] at this
+    · intro hW
+      show phaseShift W ∈ s
+      rw [← h]; show backShift 1 (phaseShift W) ∈ s
+      rwa [backShift_phaseShift]
+
+/-! ### The variance dichotomy -/
+
+section Dichotomy
+variable {K : ℕ} [NeZero K] (P : ℤ[X]) {q : ℝ}
+
+theorem slopeFun_bound (q0 : 0 ≤ q) (q1 : q < 1) (T : PhaseSpace) :
+    ∀ᵐ x ∂slopeLaw (K := K) P q T, |x| ≤ q / (1 - q) := by
+  unfold slopeLaw
+  rw [ae_map_iff (measurable_slopeFun P q0 q1 T).aemeasurable (measurableSet_le (by fun_prop) measurable_const)]
+  exact Eventually.of_forall fun u => abs_pastSlopeAt_le q0 q1 _
+
+theorem measurable_slopeVar (q0 : 0 ≤ q) (q1 : q < 1) : Measurable (slopeVar (K := K) P q) := by
+  have mF : Measurable (fun z : PhaseSpace × (ℕ → Fin K) => pastSlopeAt q (z.1 + digitPhase P z.2)) :=
+    (measurable_pastSlopeAt q0 q1).comp (measurable_fst.add ((measurable_digitPhase P).comp measurable_snd))
+  have mM : Measurable (fun T : PhaseSpace => ∫ u, pastSlopeAt q (T + digitPhase P u) ∂digitLaw K) :=
+    (mF.stronglyMeasurable.integral_prod_right' (ν := digitLaw K)).measurable
+  have mG : Measurable (fun z : PhaseSpace × (ℕ → Fin K) =>
+      (pastSlopeAt q (z.1 + digitPhase P z.2) - ∫ u, pastSlopeAt q (z.1 + digitPhase P u) ∂digitLaw K) ^ 2) :=
+    (mF.sub (mM.comp measurable_fst)).pow_const 2
+  have e : slopeVar (K := K) P q = fun T => ∫ u, (pastSlopeAt q (T + digitPhase P u) -
+      ∫ u, pastSlopeAt q (T + digitPhase P u) ∂digitLaw K) ^ 2 ∂digitLaw K := by
+    funext T
+    unfold slopeVar lawVar lawMean slopeLaw
+    have mg := measurable_slopeFun (K := K) P q0 q1 T
+    rw [integral_map mg.aemeasurable (Continuous.aestronglyMeasurable (by fun_prop)),
+      integral_map mg.aemeasurable (Continuous.aestronglyMeasurable (by fun_prop))]
+    rfl
+  rw [e]
+  exact (mG.stronglyMeasurable.integral_prod_right' (ν := digitLaw K)).measurable
+
+theorem slopeVar_nonneg (T : PhaseSpace) : 0 ≤ slopeVar (K := K) P q T :=
+  integral_nonneg fun x => sq_nonneg _
+
+/-- Zero variance means an almost surely constant past slope. -/
+theorem slope_ae_const_of_var_zero (q0 : 0 ≤ q) (q1 : q < 1) {T : PhaseSpace}
+    (h : slopeVar (K := K) P q T = 0) :
+    ∀ᵐ u ∂digitLaw K, slopeFun P q T u = lawMean (slopeLaw (K := K) P q T) := by
+  haveI := slopeLaw_prob (K := K) P q0 q1 T
+  have i := integrable_of_bdd (slopeFun_bound (K := K) P q0 q1 T)
+    (f := fun x => (x - lawMean (slopeLaw (K := K) P q T)) ^ 2) (by fun_prop)
+  have z := (integral_eq_zero_iff_of_nonneg (fun x => sq_nonneg _) i).1 h
+  have z' : ∀ᵐ x ∂slopeLaw (K := K) P q T, x = lawMean (slopeLaw (K := K) P q T) :=
+    z.mono fun x hx => by
+      have := pow_eq_zero_iff (n := 2) (two_ne_zero) |>.1 hx; linarith
+  unfold slopeLaw at z'
+  have mset : MeasurableSet {x : ℝ | x = lawMean (slopeLaw (K := K) P q T)} := measurableSet_singleton _
+  exact (ae_map_iff (measurable_slopeFun P q0 q1 T).aemeasurable mset).1 z'
+
+theorem slopeVar_eq_zero_of_ae_const (q0 : 0 ≤ q) (q1 : q < 1) {T : PhaseSpace} {c : ℝ}
+    (h : ∀ᵐ u ∂digitLaw K, slopeFun P q T u = c) : slopeVar (K := K) P q T = 0 := by
+  have e : slopeLaw (K := K) P q T = Measure.dirac c := by
+    unfold slopeLaw
+    rw [Measure.map_congr h, Measure.map_const, measure_univ, one_smul]
+  unfold slopeVar lawVar lawMean
+  rw [e]; simp
+
+theorem digitPhase_zero : digitPhase P (fun _ : ℕ => (0 : Fin K)) = 0 := by
+  funext j
+  rcases j with n | n
+  · rfl
+  · rw [digitPhase_eq_iPhase, iPhase_negSucc, iLift_eq_zero_of_prefix P (m := n+1) (fun k _ => by simp) (n+1) le_rfl]
+    simp
+
+/-- Zero variance propagates one step into the past. -/
+theorem slopeVar_backShift_zero (q0 : 0 ≤ q) (q1 : q < 1) (hq : 0 < q) {T : PhaseSpace}
+    (h : slopeVar (K := K) P q T = 0) : slopeVar (K := K) P q (backShift 1 T) = 0 := by
+  set p : Fin 1 → Fin K := fun _ => 0
+  have ext0 : extZero p = fun _ => (0 : Fin K) := by
+    funext j; simp only [extZero, p]; split_ifs <;> rfl
+  have st : stateAt P T 1 p = backShift 1 T := by
+    rw [stateAt, ext0, digitPhase_zero, add_zero]
+  set m := lawMean (slopeLaw (K := K) P q T)
+  set c := ∑ i ∈ Finset.range 1, q^(i+1) * slope (phaseLift ((T + digitPhase P (extZero p)) (Int.negSucc i)))
+  have hc := slope_ae_const_of_var_zero P q0 q1 h
+  have ms : Measurable (fun (u : ℕ → Fin K) (j : ℕ) => u (1 + j)) :=
+    measurable_pi_lambda _ fun j => measurable_pi_apply (1 + j)
+  have mset : MeasurableSet {u' : ℕ → Fin K | slopeFun P q (backShift 1 T) u' = (m - c) / q} :=
+    measurableSet_eq_fun (measurable_slopeFun P q0 q1 _) measurable_const
+  -- on the cylinder of the zero digit
+  have onCyl : ∀ᵐ u ∂(digitLaw K).restrict (digitCyl 1 p),
+      slopeFun P q (backShift 1 T) (fun j => u (1 + j)) = (m - c) / q := by
+    filter_upwards [ae_restrict_of_ae hc, ae_restrict_mem (measurableSet_digitCyl 1 p)] with u hu hmem
+    have := slope_on_cyl P q0 q1 T p hmem
+    rw [st, pow_one] at this
+    change slopeFun P q T u = m at hu
+    unfold slopeFun at hu
+    rw [hu] at this
+    field_simp; linarith
+  have onMap : ∀ᵐ u' ∂((digitLaw K).restrict (digitCyl 1 p)).map (fun (u : ℕ → Fin K) (j : ℕ) => u (1 + j)),
+      slopeFun P q (backShift 1 T) u' = (m - c) / q := by
+    rw [ae_map_iff ms.aemeasurable mset]; exact onCyl
+  have law := digitLaw_cyl_shift (K := K) 1 p
+  have onLaw : ∀ᵐ u' ∂digitLaw K, slopeFun P q (backShift 1 T) u' = (m - c) / q := by
+    rw [← law]
+    exact (Measure.ae_smul_measure_iff (by simp [NeZero.ne K])).2 onMap
+  exact slopeVar_eq_zero_of_ae_const P q0 q1 onLaw
+
+/-- **Variance dichotomy.** For an ergodic stationary law, the variance of the
+slope law is either almost surely positive or almost surely zero. -/
+theorem slopeVar_dichotomy (q0 : 0 ≤ q) (q1 : q < 1) (hq : 0 < q) {b : ℝ}
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
+    (∀ᵐ T ∂(η : Measure PhaseSpace), 0 < slopeVar (K := K) P q T) ∨
+      (∀ᵐ T ∂(η : Measure PhaseSpace), slopeVar (K := K) P q T = 0) := by
+  set A := {T : PhaseSpace | 0 < slopeVar (K := K) P q T}
+  have mA : MeasurableSet A := measurableSet_lt measurable_const (measurable_slopeVar (K := K) P q0 q1)
+  have pre : backShift 1 ⁻¹' A ⊆ A := by
+    intro T hT
+    simp only [A, mem_preimage, mem_setOf_eq] at hT ⊢
+    rcases (slopeVar_nonneg (K := K) P (q := q) T).lt_or_eq with h | h
+    · exact h
+    · rw [slopeVar_backShift_zero P q0 q1 hq h.symm] at hT; exact absurd hT (lt_irrefl 0)
+  rcases (backShift_ergodic η stat erg).ae_empty_or_univ_of_preimage_ae_le' mA.nullMeasurableSet
+    (Eventually.of_forall pre) (measure_ne_top _ _) with h | h
+  · right
+    have : ∀ᵐ T ∂(η : Measure PhaseSpace), T ∉ A := measure_zero_iff_ae_nmem.1 (ae_eq_empty.1 h)
+    exact this.mono fun T hT => le_antisymm (not_lt.1 hT) (slopeVar_nonneg (K := K) P T)
+  · left
+    have : ∀ᵐ T ∂(η : Measure PhaseSpace), T ∉ Aᶜ := measure_zero_iff_ae_nmem.1 (ae_eq_univ.1 h)
+    exact this.mono fun T hT => not_not.1 hT
+
+end Dichotomy
+
 end Prof
 end Takagi
