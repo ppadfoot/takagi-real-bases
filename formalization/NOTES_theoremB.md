@@ -40,4 +40,30 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
 
 ## Progress
 
-(nothing yet)
+* Part 1 (profile layer, B0) — done: `PolygonalProfile.lean` (`Polygonal`, `polyGraph`,
+  `one_le_polyGraph_dim`, `polyGraph_dim_le`), `ProfileJumps.lean` (Bernoulli
+  representation `Polygonal.bern_repr`).
+* Fourier test — done: `BohrMeans.lean`, `CancellationFourier.lean`
+  (`cancelling_frequency`, `cancelling_rational_power`).
+* Part 2 (§7 and B4) — done:
+  * `JumpMeasures.lean`: atomic measures on the circle, `Q_N`, `L_N`, Fourier
+    coefficients and uniqueness.
+  * `JumpEquation.lean`: the past series solves the jump equation under the
+    Fourier conditions (`jump_of_fourier`); bounded solutions are unique
+    (`eq_pastSeries`); mass zero.
+  * `JumpCancel.lean`: least rational power (`RatPowData`), frequency classes,
+    `cancelling_iff_fourierCond` (cancellation ⇔ Fourier conditions of the jump
+    equation, both directions, via fibrewise grouping of the increment series).
+  * `JumpSupport.lean`: finite support (`jump_support`, Lemma 7.2), atom weights
+    as polynomials in `r` (`weight_repr`), `exists_root` (the nonzero polynomial
+    is obtained by a purely algebraic coefficient argument — no analytic
+    continuation), sign argument (`exists_negative_coset`).
+  * `ExceptionalPairs.lean`: residue copy, reduction to rational pairs,
+    `exceptional_rational` (u ≤ M₋, u ≤ M₊, v/(uL) root of a nonzero member of
+    `jumpPolys`), `exceptional_pairs_effective`, `exceptional_pairs` (B4).
+* Part 3 (B2, periodic witness) — not started.
+* Part 4 (B3, spectrum / Barański) — not started.
+* Part 5 (B1, general profiles) — not started. Note: the Theorem A development
+  hard-codes the tent (`tent`, `tentSlope` in ~40 files); B1 requires
+  generalising the kink-direction and conjugate-height layers to arbitrary
+  slope step functions.
