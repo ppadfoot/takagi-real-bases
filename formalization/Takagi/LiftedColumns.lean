@@ -491,4 +491,210 @@ theorem lifted_fine_row_ball {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam
   exact neg_le_neg (Real.log_le_log (ENNReal.toReal_pos hit' (measure_ne_top _ _))
     (ENNReal.toReal_mono (measure_ne_top _ _) bm))
 
+theorem input_at_iterate_lifted (N : ℕ) (j : ℤ) (x : IntervalSource) :
+    timeInput j (intervalShift^[N] x) = timeInput (j+N) x := by
+  induction N generalizing j with
+  | zero => simp
+  | succ N ih =>
+    rw [Function.iterate_succ_apply']
+    change timeInput (j+1) (intervalShift^[N] x) = _
+    rw [ih]; congr 1; omega
+
+/-- At the vertical matching prefix, the deficit of the column-conditioned
+row information of the lifted point below the height dimension tends to zero
+in mean, uniformly in the column depth once the cell depth is large. -/
+theorem lifted_column_refined_deficit {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace)) :
+    let P₀ := intervalSourceLaw (μ : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 4)
+    let I := liftedRectInfo (c := c) hb hs h1 hc
+    ∃ t : ℝ, 0<t ∧ t≤1 ∧
+      (∀ᵐ z ∂P₀, Tendsto (fun r : ℝ => Real.log ((parentHeightKernel hb hs h1 (parentObservation b 0 z)).real
+        (ball (sampledHeight b lam z) r))/Real.log r) (𝓝[>] 0) (𝓝 t)) ∧
+      ∀ ε : ℝ, 0<ε → ∀ᶠ l : ℕ in atTop, ∀ m : ℕ, ∀ᶠ k : ℕ in atTop,
+        (∫ p, max 0 (t-(I k m l p-I k m 0 p)/((l:ℝ)*Real.log 2)) ∂P) ≤ ε := by
+  intro P₀ P I
+  obtain ⟨_,t,_,tp,t1,_,_,_,rate⟩ := ergodic_phase_height_entropy hb hs h1 μ hμ erg
+  refine ⟨t,tp,t1,rate,?_⟩
+  let r (l : ℕ) := ((2:ℝ)⁻¹)^l
+  let L (l : ℕ) := (l:ℝ)*Real.log 2
+  let nu := parentHeightKernel hb hs h1
+  let Z (l : ℕ) (z : IntervalSource) := clippedBallInfo (nu (parentObservation b 0 z)) (r l) (sampledHeight b lam z)/L l
+  let D (l : ℕ) (z : IntervalSource) := max 0 (t-Z l z)
+  have lnpos : 0<Real.log 2 := Real.log_pos (by norm_num)
+  have hL l : - Real.log (r l) = L l := by simp [r,L,Real.log_pow,Real.log_inv]
+  have lp l : 0<r l := pow_pos (by norm_num) _
+  have ru l : r l≤1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have tiny : Tendsto r atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.2
+    ⟨tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num),Eventually.of_forall lp⟩
+  have mz := (measurable_parentObservation b 0).prodMk (measurable_sampledHeight hb hs h1)
+  have mZ l : Measurable (Z l) := by
+    let K : Kernel (ParentObservation × ℝ) ℝ := nu.comap Prod.fst measurable_fst
+    have B : MeasurableSet {v : (ParentObservation × ℝ) × ℝ | dist v.2 v.1.2 < r l} :=
+      measurableSet_lt (measurable_snd.dist measurable_fst.snd) measurable_const
+    have mass : Measurable (fun p : ParentObservation × ℝ => nu p.1 (ball p.2 (r l))) :=
+      Kernel.measurable_kernel_prodMk_left (κ := K) B
+    exact (measurable_const.min (Real.measurable_log.comp (mass.comp mz).ennreal_toReal).neg).div_const _
+  have mD l : Measurable (D l) := measurable_const.max (measurable_const.sub (mZ l))
+  have Zpos l z : 0 ≤ Z l z := div_nonneg ((clippedBallInfo_bounds _ (lp l) (ru l) _).1)
+    (mul_nonneg (Nat.cast_nonneg _) lnpos.le)
+  have cap l z : ‖D l z‖≤1 := by
+    rw [Real.norm_eq_abs,abs_of_nonneg (le_max_left 0 _)]
+    exact max_le zero_le_one (by linarith [Zpos l z])
+  have dlim : ∀ᵐ z ∂P₀, Tendsto (fun l => D l z) atTop (𝓝 0) := by
+    filter_upwards [rate] with z hz
+    have q := (tendsto_const_nhds (x := (1:ℝ))).min (hz.comp tiny)
+    rw [min_eq_right t1] at q
+    have zl : Tendsto (fun l => Z l z) atTop (𝓝 t) := by
+      apply q.congr'
+      filter_upwards [eventually_gt_atTop (0:ℕ)] with l hl
+      have pos : 0<L l := mul_pos (by exact_mod_cast hl) lnpos
+      change min 1 (_/Real.log (r l)) = min (-Real.log (r l)) _/L l
+      rw [hL,←min_div_div_right pos.le,div_self pos.ne',←hL,neg_div_neg_eq]; rfl
+    simpa [D] using (tendsto_const_nhds (x := (0:ℝ))).max ((tendsto_const_nhds (x := t)).sub zl)
+  have ed := tendsto_integral_of_dominated_convergence (μ := P₀) (fun _ => (1:ℝ))
+    (fun l => (mD l).aestronglyMeasurable) (integrable_const _) (fun l => Eventually.of_forall (cap l)) dlim
+  simp only [integral_zero] at ed
+  obtain ⟨C,C0,cost⟩ := lifted_column_coarse_integral (c := c) hb hs h1 hc μ hμ
+  have large : Tendsto L atTop atTop := (tendsto_natCast_atTop_atTop (R := ℝ)).atTop_mul_const lnpos
+  have bound := ed.add (large.const_div_atTop C)
+  rw [zero_add] at bound
+  intro ε hp
+  filter_upwards [bound.eventually_lt_const hp,eventually_gt_atTop (0:ℕ)] with l good hl
+  intro m
+  filter_upwards [cost m] with k hk
+  let N := heightPrefixDepth lam k
+  let T (p : LiftedSource) := intervalShift^[N] p.1
+  have pr : MeasurePreserving T P P₀ :=
+    ((intervalShift_ergodic erg).toMeasurePreserving.iterate N).comp
+      ⟨measurable_fst,by simp [P,P₀,Measure.map_fst_prod]⟩
+  have Ly : 0<L l := mul_pos (by exact_mod_cast hl) lnpos
+  have iy (p : LiftedSource) : sampledHeight b lam (T p) =
+      torusHeight b lam (timePhase b N p.1) (timeInput N p.1) := by
+    have par := congrArg (fun s : ParentObservation => s.1.1) (parent_at_iterate b N 0 p.1)
+    change torusHeight b lam (timePhase b 0 (T p)) (timeInput 0 (T p)) = _
+    rw [show timePhase b 0 (T p)=timePhase b N p.1 by simpa [T] using par]
+    simp [T,input_at_iterate_lifted]
+  have low : ∀ᵐ p ∂P, Z l (T p) ≤ I k m l p /L l := by
+    filter_upwards [lifted_fine_row_ball (c := c) hb hs h1 hc μ hμ k m l] with p hf
+    apply div_le_div_of_nonneg_right _ Ly.le
+    change min _ _ ≤ _
+    apply (min_le_right _ _).trans
+    change -Real.log ((nu (parentObservation b 0 (T p))).real (ball (sampledHeight b lam (T p)) (r l))) ≤ _
+    rw [iy,show parentObservation b 0 (T p)=parentObservation b N p.1 by simpa [T] using parent_at_iterate b N 0 p.1]
+    exact hf
+  have mI (j : ℕ) : Measurable (I k m j) := measurable_liftedRectInfo hb hs h1 hc k m j
+  have nn (j : ℕ) (p : LiftedSource) : 0 ≤ I k m j p := liftedRectInfo_nonneg hb hs h1 hc k m j p
+  have iI0 : Integrable (I k m 0) P := by
+    refine ⟨(mI 0).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall (nn 0))]
+    exact hk.trans_lt ENNReal.ofReal_lt_top
+  have coarse : (∫ p, I k m 0 p ∂P) ≤ C := by
+    have := (ofReal_integral_eq_lintegral_ofReal iI0 (Eventually.of_forall (nn 0))).trans_le hk
+    exact (ENNReal.ofReal_le_ofReal_iff C0).1 this
+  have iD : Integrable (D l ∘ T) P := (pr.integrable_comp (mD l).aestronglyMeasurable).2
+    ((integrable_const (1:ℝ)).mono' (mD l).aestronglyMeasurable (Eventually.of_forall (cap l)))
+  have mlhs : Measurable (fun p => max 0 (t-(I k m l p-I k m 0 p)/L l)) :=
+    measurable_const.max (measurable_const.sub (((mI l).sub (mI 0)).div_const _))
+  have it : Integrable (fun p => max 0 (t-(I k m l p-I k m 0 p)/L l)) P := by
+    apply ((integrable_const t).add (iI0.div_const (L l))).mono' mlhs.aestronglyMeasurable
+    apply Eventually.of_forall; intro p
+    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
+    apply max_le (add_nonneg tp.le (div_nonneg (nn 0 p) Ly.le))
+    have := div_nonneg (nn l p) Ly.le
+    rw [sub_div]; change t - (I k m l p / L l - I k m 0 p / L l) ≤ t + I k m 0 p / L l; linarith
+  have cmp := integral_mono_ae it
+    (iD.add (iI0.div_const (L l))) (low.mono fun p h => show max 0 (t-(I k m l p-I k m 0 p)/L l) ≤
+      D l (T p)+I k m 0 p/L l from by
+      have one := div_nonneg (nn 0 p) Ly.le
+      apply max_le
+      · exact add_nonneg (le_max_left _ _) one
+      · rw [sub_div]; linarith only [h,le_max_right 0 (t-Z l (T p))])
+  change (∫ p, max 0 (t-(I k m l p-I k m 0 p)/L l) ∂P) ≤ _
+  refine cmp.trans ?_
+  have e : (∫ p, ((D l ∘ T) + fun p => I k m 0 p / L l) p ∂P) =
+      (∫ p, (D l ∘ T) p ∂P) + (∫ p, I k m 0 p ∂P) / L l := by
+    have h := integral_add iD (iI0.div_const (L l))
+    rw [integral_div] at h
+    exact h
+  rw [e]
+  have same : (∫ p, (D l ∘ T) p ∂P) = ∫ z, D l z ∂P₀ := by
+    rw [←pr.map_eq,integral_map pr.measurable.aemeasurable (mD l).aestronglyMeasurable]; rfl
+  rw [same]
+  exact ((add_le_add_left (div_le_div_of_nonneg_right coarse Ly.le) _).trans good.le)
+
+theorem wholePast_nat_mono_lifted {b : ℝ} (hb : b≠0) : Monotone (fun n : ℕ => wholePast b (n:ℤ)) :=
+  monotone_nat_of_le_succ (fun n => by simpa only [Nat.cast_succ] using wholePast_le_next hb (n:ℤ))
+
+theorem earlier_prefix_measurable_lifted {b : ℝ} (hb : 1<b) {n N : ℕ} (hn : n≤N) :
+    Measurable[wholePast b N] (fun z => (parentObservation b 0 z,prefixGraphState b n z)) :=
+  ((parentObservation_wholePast b 0).mono (wholePast_zero_le_prefix (zero_lt_one.trans hb).ne' N) le_rfl).prodMk
+    (((parentObservation_wholePast b n).prodMk (prefixInputOrigin_wholePast b n)).mono
+      (wholePast_nat_mono_lifted (zero_lt_one.trans hb).ne' hn) le_rfl)
+
+/-- Column deficit of the lifted windows at an earlier prefix, through the
+vertical matching prefix. -/
+theorem lifted_ordinary_column_deficit {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) {n k : ℕ} (m l : ℕ)
+    (hn : n≤heightPrefixDepth lam k) {L t : ℝ} (hL : 0<L) (ht : 0≤t) :
+    let P := (intervalSourceLaw (μ : Measure PhaseSpace)).prod (gridShiftLaw 4)
+    let Y := cellWindowPair P (liftedRecord b n) (fun _ => 0) (liftedPoint b lam c) k
+    let I := liftedRectInfo (c := c) hb hs h1 hc
+    (∫ p, max 0 (t-hColumnSliceInfo m l (Y p)/L) ∂P) ≤
+      (∫ p, max 0 (t-(I k m l p-I k m 0 p)/L) ∂P)+1/L := by
+  intro P Y I
+  let N := heightPrefixDepth lam k
+  let v := liftedPoint b lam c
+  have mv : Measurable v := measurable_liftedPoint hb hs h1 hc
+  let mark (z : IntervalSource) := (parentObservation b 0 z,prefixGraphState b n z)
+  have mm : Measurable[wholePast b N] mark := earlier_prefix_measurable_lifted hb hn
+  let B (p : LiftedSource) := (mark p.1, auxRecord b lam c N p)
+  let read (q : (ParentObservation × PrefixGraphState) × AuxRecord) :
+      (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState := ((q.1.1, q.2.1), q.1.2)
+  have mB : Measurable B := ((mm.mono (wholePast_le b N) le_rfl).comp measurable_fst).prodMk
+    (measurable_auxRecord b lam c N)
+  have mr : Measurable read := (measurable_fst.fst.prodMk measurable_snd.fst).prodMk measurable_fst.snd
+  have H := coarsen_hColumn P (measurable_liftedRecord b n) mB mv mr (fun _ => rfl) k m l hL ht
+  refine H.trans_eq (congrArg (· + 1/L) (integral_congr_ae ?_))
+  have ml (j : ℕ) := measurable_hRectLabel (a := 3) k m j
+  filter_upwards [window_hColumnSliceInfo P mB mv k m l, aux_condDistrib (c := c) hb hs h1 hc μ hμ N mark mm,
+    ae_condDistrib_cell_pos P mB mv (ml l), ae_condDistrib_cell_pos P mB mv (ml 0)] with p h a pf pc
+  have a' : condDistrib v B P (B p) = auxKernel hb hs h1 hc N (auxRecord b lam c N p) := a
+  change max 0 (t - hColumnSliceInfo m l (cellWindowPair P B (fun _ => 0) v k p) / L) = _
+  rw [h, a']
+  rw [a'] at pf pc
+  congr 2
+  congr 1
+  change -Real.log (_ / _) = -Real.log _ - -Real.log _
+  have p1 := ENNReal.toReal_pos pf (measure_ne_top _ _)
+  have p0 := ENNReal.toReal_pos pc (measure_ne_top _ _)
+  rw [measureReal_def, measureReal_def, Real.log_div p1.ne' p0.ne']
+  ring
+
+/-- Uniform column deficit for the lifted windows at every earlier prefix. -/
+theorem lifted_column_deficit {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (μ : ProbabilityMeasure PhaseSpace) (hμ : μ ∈ stationaryLaws b) (erg : Ergodic phaseShift (μ : Measure PhaseSpace)) :
+    let P₀ := intervalSourceLaw (μ : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 4)
+    ∃ t : ℝ, 0<t ∧ t≤1 ∧
+      (∀ᵐ z ∂P₀, Tendsto (fun r : ℝ => Real.log ((parentHeightKernel hb hs h1 (parentObservation b 0 z)).real
+        (Metric.ball (sampledHeight b lam z) r))/Real.log r) (𝓝[>] 0) (𝓝 t)) ∧
+      ∀ ε : ℝ, 0<ε → ∀ᶠ l : ℕ in atTop, ∀ m : ℕ, ∀ᶠ k : ℕ in atTop, ∀ n : ℕ, n≤heightPrefixDepth lam k →
+        let Y := cellWindowPair P (liftedRecord b n) (fun _ => 0) (liftedPoint b lam c) k
+        (∫ p, hColumnSliceDeficit t m l (Y p) ∂P)≤ε := by
+  intro P₀ P
+  obtain ⟨t,tp,t1,hr,refined⟩ := lifted_column_refined_deficit (c := c) hb hs h1 hc μ hμ erg
+  refine ⟨t,tp,t1,hr,?_⟩
+  intro ε hp
+  have lnpos : 0<Real.log 2 := Real.log_pos (by norm_num)
+  have grow := (tendsto_natCast_atTop_atTop (R := ℝ)).atTop_mul_const lnpos
+  filter_upwards [refined (ε/2) (half_pos hp),(grow.const_div_atTop 1).eventually_lt_const (half_pos hp),
+    eventually_gt_atTop (0:ℕ)] with l h small hl
+  intro m
+  filter_upwards [h m] with k hk
+  intro n hn Y
+  have bound := lifted_ordinary_column_deficit (c := c) hb hs h1 hc μ hμ m l hn
+    (mul_pos (show (0:ℝ)<(l:ℝ) by exact_mod_cast hl) lnpos) tp.le
+  exact bound.trans (by change 1/((l:ℝ)*Real.log 2)<ε/2 at small; linarith)
+
 end Takagi
