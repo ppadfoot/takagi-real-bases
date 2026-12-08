@@ -119,6 +119,157 @@ theorem slope_circle {x y : ℝ} (h : (x : PhaseCircle) = (y : PhaseCircle)) : s
   obtain ⟨k, hk⟩ := circle_lifts_int h
   rw [hk, slope_add_int]
 
+/-! ### The piece index -/
+
+/-- The piece index: the number of knot points up to `x`, normalized so that it
+jumps exactly at the knots. Two points lie in one piece iff their indices agree. -/
+def pidx (x : ℝ) : ℤ := ∑ i, ⌊x - PLProfile.knot i⌋
+
+theorem pidx_add_int (x : ℝ) (k : ℤ) : pidx (x + k) = pidx x + PLProfile.N * k := by
+  simp only [pidx]
+  rw [show (∑ i, ⌊x + k - PLProfile.knot i⌋) = ∑ i, (⌊x - PLProfile.knot i⌋ + k) by
+    apply Finset.sum_congr rfl; intro i _; rw [show x + k - PLProfile.knot i = (x - PLProfile.knot i) + k by ring,
+      Int.floor_add_intCast]]
+  rw [Finset.sum_add_distrib]; simp [mul_comm]
+
+theorem pidx_mono : Monotone pidx := fun x y h =>
+  Finset.sum_le_sum fun i _ => Int.floor_mono (by linarith)
+
+theorem measurable_pidx : Measurable pidx :=
+  Finset.measurable_sum _ fun i _ => Int.measurable_floor.comp (measurable_id.sub measurable_const)
+
+theorem samePiece_iff_pidx {x y : ℝ} : SamePiece x y ↔ pidx x = pidx y := by
+  wlog hxy : x ≤ y generalizing x y
+  · rw [samePiece_comm, this (le_of_not_le hxy), eq_comm]
+  have each : SamePiece x y ↔ ∀ i, ⌊x - PLProfile.knot i⌋ = ⌊y - PLProfile.knot i⌋ := by
+    simp only [SamePiece, min_eq_left hxy, max_eq_right hxy]
+    constructor
+    · intro h i
+      apply le_antisymm (Int.floor_mono (by linarith))
+      by_contra lt; push_neg at lt
+      -- the integer ⌊y - κ⌋ lies in (x - κ, y - κ]
+      apply h i ⌊y - PLProfile.knot i⌋
+      constructor
+      · have := Int.lt_floor_add_one (x - PLProfile.knot i)
+        have : ((⌊x - PLProfile.knot i⌋ + 1 : ℤ) : ℝ) ≤ ⌊y - PLProfile.knot i⌋ := by exact_mod_cast lt
+        push_cast at this; linarith
+      · linarith [Int.floor_le (y - PLProfile.knot i)]
+    · intro h i k hk
+      have a := h i
+      have l1 : k ≤ ⌊y - PLProfile.knot i⌋ := Int.le_floor.2 (by linarith [hk.2])
+      have l2 : ⌊x - PLProfile.knot i⌋ < k := Int.floor_lt.2 (by linarith [hk.1])
+      omega
+  rw [each]
+  constructor
+  · intro h; simp only [pidx]; exact Finset.sum_congr rfl fun i _ => h i
+  · intro h i
+    have le : ∀ j, ⌊x - PLProfile.knot j⌋ ≤ ⌊y - PLProfile.knot j⌋ := fun j => Int.floor_mono (by linarith)
+    by_contra ne
+    have lt : ∑ j, ⌊x - PLProfile.knot j⌋ < ∑ j, ⌊y - PLProfile.knot j⌋ :=
+      Finset.sum_lt_sum (fun j _ => le j) ⟨i, Finset.mem_univ _, lt_of_le_of_ne (le i) ne⟩
+    simp only [pidx] at h
+    omega
+
+theorem increment_of_pidx {x y : ℝ} (h : pidx y = pidx x) : tent y - tent x = slope x * (y - x) :=
+  increment_on_piece (samePiece_iff_pidx.2 h.symm)
+
+theorem slope_eq_of_samePiece {x y : ℝ} (h : SamePiece x y) : slope y = slope x := by
+  wlog hxy : x ≤ y generalizing x y
+  · exact (this (samePiece_comm.1 h) (le_of_not_le hxy)).symm
+  obtain ⟨ε, εp, hc⟩ := exists_clear_right y
+  have h2 : SamePiece x (y + ε) := by
+    intro i k hk
+    rw [min_eq_left (by linarith), max_eq_right (by linarith)] at hk
+    rcases le_or_lt (PLProfile.knot i + k) y with le | lt
+    · exact h i k (by rw [min_eq_left hxy, max_eq_right hxy]; exact ⟨hk.1, le⟩)
+    · exact hc i k ⟨lt, hk.2⟩
+  have e1 := increment_on_piece h
+  have e2 := increment_on_piece h2
+  have e3 := increment_on_piece (samePiece_of_clear hc le_rfl (by linarith)).2
+  have : (slope y - slope x) * ε = 0 := by linarith
+  rcases mul_eq_zero.1 this with h | h
+  · linarith
+  · linarith
+
+theorem slope_eq_of_pidx {x y : ℝ} (h : pidx x = pidx y) : slope x = slope y :=
+  (slope_eq_of_samePiece (samePiece_iff_pidx.2 h)).symm
+
+/-- Away from the knots the piece index is locally constant. -/
+theorem pidx_eventually_eq {x : ℝ} (hx : ∀ i (k : ℤ), x ≠ PLProfile.knot i + k) :
+    ∀ᶠ y in 𝓝 x, pidx y = pidx x := by
+  have each : ∀ i, ∀ᶠ y in 𝓝 x, ⌊y - PLProfile.knot i⌋ = ⌊x - PLProfile.knot i⌋ := by
+    intro i
+    have lo : (⌊x - PLProfile.knot i⌋ : ℝ) < x - PLProfile.knot i :=
+      lt_of_le_of_ne (Int.floor_le _) (fun e => hx i ⌊x - PLProfile.knot i⌋ (by linarith))
+    have hi := Int.lt_floor_add_one (x - PLProfile.knot i)
+    have c : ContinuousAt (fun y : ℝ => y - PLProfile.knot i) x := by fun_prop
+    filter_upwards [c (isOpen_Ioo.mem_nhds ⟨lo, hi⟩)] with y hy
+    exact Int.floor_eq_iff.2 ⟨hy.1.le, hy.2⟩
+  filter_upwards [(Filter.eventually_all.2 each)] with y hy
+  simp only [pidx]; exact Finset.sum_congr rfl fun i _ => hy i
+
+theorem slope_eventually_eq {x : ℝ} (hx : ∀ i (k : ℤ), x ≠ PLProfile.knot i + k) :
+    ∀ᶠ y in 𝓝 x, slope y = slope x := by
+  filter_upwards [pidx_eventually_eq hx] with y hy using slope_eq_of_pidx hy
+
+/-! ### A knot with a slope jump -/
+
+/-- To the left of every point there is a knot-free interval. -/
+theorem exists_clear_left (x : ℝ) : ∃ ε > 0, ∀ i (k : ℤ), PLProfile.knot i + k ∉ Ico (x-ε) x := by
+  classical
+  let S : Finset ℝ := (Finset.univ : Finset (Fin PLProfile.N)).image
+    (fun i => PLProfile.knot i + (⌈x - PLProfile.knot i⌉ - 1 : ℤ))
+  have neg : ∀ s ∈ S, s < x := by
+    intro s hs
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hs
+    have := Int.ceil_lt_add_one (x - PLProfile.knot i)
+    push_cast; linarith
+  by_cases ne : S.Nonempty
+  · refine ⟨(x - S.max' ne)/2, half_pos (sub_pos.2 (neg _ (S.max'_mem ne))), ?_⟩
+    intro i k hk
+    have mem : PLProfile.knot i + (⌈x - PLProfile.knot i⌉ - 1 : ℤ) ∈ S := Finset.mem_image_of_mem _ (Finset.mem_univ i)
+    have le := S.le_max' _ mem
+    have k1 : k ≤ ⌈x - PLProfile.knot i⌉ - 1 := by
+      have : (k:ℝ) < x - PLProfile.knot i := by linarith [hk.2]
+      have := Int.lt_ceil.2 this
+      omega
+    have : (k:ℝ) ≤ ((⌈x - PLProfile.knot i⌉ - 1 : ℤ) : ℝ) := by exact_mod_cast k1
+    linarith [hk.1, neg _ (S.max'_mem ne)]
+  · exact ⟨1, one_pos, fun i k _ => ne ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩⟩
+
+/-- The slope is constant on a left neighbourhood of every point. -/
+theorem slope_left_const (x : ℝ) : ∃ ε > 0, ∀ y, x - ε < y → y < x → slope y = slope (x - ε/2) := by
+  obtain ⟨ε, εp, hc⟩ := exists_clear_left x
+  refine ⟨ε, εp, fun y h0 h1 => slope_eq_of_samePiece ?_⟩
+  intro i k hk
+  apply hc i k
+  constructor
+  · exact le_of_lt (lt_of_le_of_lt (le_min (by linarith) h0.le) hk.1)
+  · exact lt_of_le_of_lt hk.2 (max_lt (by linarith) h1)
+
+/-- Some point carries a genuine jump of the slope. -/
+theorem exists_jump : ∃ κ ε sl sr : ℝ, 0 < ε ∧ sl ≠ sr ∧
+    (∀ y, κ - ε < y → y < κ → slope y = sl) ∧ (∀ y, κ ≤ y → y < κ + ε → slope y = sr) := by
+  by_contra no
+  push_neg at no
+  -- then the slope is locally constant, hence constant
+  have loc : IsLocallyConstant slope := by
+    rw [IsLocallyConstant.iff_eventually_eq]
+    intro x
+    obtain ⟨ε₁, p₁, h₁⟩ := slope_left_const x
+    obtain ⟨ε₂, p₂, h₂⟩ := slope_right_const x
+    have same : slope (x - ε₁/2) = slope x := by
+      by_contra ne
+      obtain ⟨y, a, b, c⟩ := no x (min ε₁ ε₂) (slope (x - ε₁/2)) (slope x) (lt_min p₁ p₂) ne
+        (fun y a b => h₁ y (by linarith [min_le_left ε₁ ε₂]) b)
+      exact c (h₂ y a (b.trans_le (by linarith [min_le_right ε₁ ε₂])))
+    filter_upwards [Ioo_mem_nhds (show x - ε₁ < x by linarith) (show x < x + ε₂ by linarith)] with y hy
+    rcases lt_or_ge y x with lt | ge
+    · rw [h₁ y hy.1 lt, same]
+    · exact h₂ y ge hy.2
+  obtain ⟨x, y, ne⟩ := PLProfile.slope_ne
+  exact ne (loc.apply_eq_of_isPreconnected isPreconnected_univ (mem_univ x) (mem_univ y))
+
 /-! ### Clearance of the knots -/
 
 /-- The cut points used for clearance: knots, knots shifted by one, `0` and `1`. -/
@@ -186,6 +337,40 @@ theorem stationary_past_samePiece {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure 
     exact inv_le_one_of_one_le₀ (one_le_pow₀ hb.le)
   calc |b^(Int.negSucc n)| * |t| ≤ 1 * |t| := mul_le_mul_of_nonneg_right e (abs_nonneg t)
     _ < 1 := by rw [one_mul]; exact ht.trans_le (min_le_right _ _)
+
+/-- A common clearance for a sequence of circle coordinates with uniform
+marginals, in the form of piece indices. -/
+theorem stationary_scaled_avoids_knots {b q : ℝ} (hb : b ≠ 0) (hq : 0 ≤ q) (h1 : q < 1)
+    (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ)
+    (index : ℕ → ℤ) (speedAt : ℕ → ℝ) (bound : ∀ n : ℕ, |speedAt n| ≤ q^n) :
+    ∀ᵐ V ∂(μ : Measure PhaseSpace), ∃ d : ℝ, 0<d ∧ ∀ t, |t|<d → ∀ n : ℕ,
+      pidx (phaseLift (V (index n))+speedAt n*t) = pidx (phaseLift (V (index n))) := by
+  let u (n : ℕ) (_ : Fin PLProfile.N ⊕ Fin PLProfile.N ⊕ Fin 2) (V : PhaseSpace) := phaseLift (V (index n))
+  let a (_ : ℕ) (c : Fin PLProfile.N ⊕ Fin PLProfile.N ⊕ Fin 2) := cutPoint c
+  let v (n : ℕ) (_ : Fin PLProfile.N ⊕ Fin PLProfile.N ⊕ Fin 2) (_ : PhaseSpace) := speedAt n
+  have pres (n : ℕ) := measurePreserving_phaseLift.comp (stationary_phase_coordinate_uniform hb μ inv (index n))
+  have speed (n : ℕ) c (V : PhaseSpace) : |v n c V| ≤ 1*q^n := by simpa [v] using bound n
+  have data := past_affine_cuts_stable (μ : Measure PhaseSpace) u a (fun n _ => (pres n).measurable)
+    (fun n _ => (pres n).map_eq.le.trans Measure.restrict_le_self) hq h1 zero_lt_one v speed
+  filter_upwards [data] with V g
+  obtain ⟨d, pos, H⟩ := g
+  refine ⟨min d 1, lt_min pos one_pos, fun t ht n => ?_⟩
+  have sp := samePiece_of_cuts (phaseLift_spec (V (index n))).1 (w := phaseLift (V (index n)) + speedAt n * t) ?_
+    (fun c => H t (ht.trans_le (min_le_left _ _)) n c)
+  · exact (samePiece_iff_pidx.1 sp).symm
+  rw [add_sub_cancel_left, abs_mul]
+  calc |speedAt n| * |t| ≤ 1 * |t| := mul_le_mul_of_nonneg_right ((bound n).trans (pow_le_one₀ hq h1.le)) (abs_nonneg t)
+    _ < 1 := by rw [one_mul]; exact ht.trans_le (min_le_right _ _)
+
+/-- At almost every phase, all past coordinates stay in their pieces near the origin. -/
+theorem stationary_past_avoids_knots {b : ℝ} (hb : 1<b) (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ) :
+    ∀ᵐ V ∂(μ : Measure PhaseSpace), ∃ d : ℝ, 0<d ∧ ∀ t, |t|<d → ∀ n : ℕ,
+      pidx (phaseLift (V (Int.negSucc n))+b^(Int.negSucc n)*t) = pidx (phaseLift (V (Int.negSucc n))) := by
+  filter_upwards [stationary_past_samePiece hb μ inv] with V hV
+  obtain ⟨d, dp, H⟩ := hV
+  exact ⟨d, dp, fun t ht n => (samePiece_iff_pidx.1 (H t ht n)).symm⟩
 
 /-! ### Past slopes -/
 
