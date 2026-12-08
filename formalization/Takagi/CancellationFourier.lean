@@ -195,4 +195,69 @@ theorem incCoef_summable {n : ℕ} (a c : Fin n → ℝ) {b lam : ℝ} (hb : 1 <
               2 * C * (π ^ s * |u| ^ s) * (r ^ j * Mk k) + 2 * C * (r ^ j * Mk k) := by ring
           linarith
 
+/-- **The increment as a trigonometric series in `t`.** -/
+theorem increment_series {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {n : ℕ} {a c : Fin n → ℝ} {m : ℝ}
+    (repr : ∀ x, ψ x = m + ∑ i, c i * bernB (x - a i))
+    {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (θ : ℤ → ℝ) (u t : ℝ) :
+    ((height ψ b lam θ (t + u) - height ψ b lam θ t : ℝ) : ℂ) =
+      ∑' p, incCoef a c b lam θ u p * cexp2 (incFreq b p * t) := by
+  obtain ⟨K, lip⟩ := hψ.lipschitz
+  obtain ⟨M, bdd⟩ := hψ.bounded
+  have s1 := summable_increment lip bdd hb hs h1 θ (t+u)
+  have s0 := summable_increment lip bdd hb hs h1 θ t
+  have diff : height ψ b lam θ (t + u) - height ψ b lam θ t =
+      ∑' j : ℤ, lam^j * (ψ (θ j + b^j*(t+u)) - ψ (θ j + b^j*t)) := by
+    unfold height; rw [← s1.tsum_sub s0]; apply tsum_congr; intro j; simp only [incrementTerm]; ring
+  have term (j : ℤ) : HasSum (fun k : ℤ => incCoef a c b lam θ u (j, k) * cexp2 (incFreq b (j, k) * t))
+      (((lam^j * (ψ (θ j + b^j*(t+u)) - ψ (θ j + b^j*t))) : ℝ) : ℂ) := by
+    have h1' := profile_hasSum repr (θ j + b^j*(t+u))
+    have h0' := profile_hasSum repr (θ j + b^j*t)
+    have hd := (h1'.sub h0').mul_left ((lam^j : ℝ) : ℂ)
+    convert hd using 1
+    · funext k
+      simp only [incCoef, incFreq]
+      rw [show (k:ℝ) * (θ j + b ^ j * (t + u)) = k * θ j + (k * b ^ j * t + k * b ^ j * u) by ring,
+        show (k:ℝ) * (θ j + b ^ j * t) = k * θ j + k * b ^ j * t by ring,
+        cexp2_add, cexp2_add, cexp2_add, show (k:ℝ) * b ^ j * t = (k * b ^ j) * t by ring]
+      ring
+    · push_cast; ring
+  have summ : Summable (fun p => incCoef a c b lam θ u p * cexp2 (incFreq b p * t)) :=
+    Summable.of_norm ((incCoef_summable a c hb hs h1 θ u).congr fun p => by
+      rw [norm_mul, norm_cexp2, mul_one])
+  rw [diff, Complex.ofReal_tsum, summ.tsum_prod' (fun j => (term j).summable)]
+  exact tsum_congr fun j => (term j).tsum_eq.symm
+
+/-- **Fourier test.** A cancelling phase has vanishing coefficient sums at
+every nonzero frequency. -/
+theorem cancelling_frequency {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {n : ℕ} {a c : Fin n → ℝ} {m : ℝ}
+    (repr : ∀ x, ψ x = m + ∑ i, c i * bernB (x - a i))
+    {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) {θ : ℤ → ℝ}
+    (cancel : Cancelling ψ b lam θ) {D : ℝ} (hD : D ≠ 0) :
+    ∑' p : ℤ × ℤ, (if incFreq b p = D then ((lam ^ p.1 : ℝ) : ℂ) * coefA a c p.2 * cexp2 (p.2 * θ p.1)
+      else 0) = 0 := by
+  set u : ℝ := 1 / (2 * D)
+  have hw := incCoef_summable a c hb hs h1 θ u
+  have lim := bohr_mean_series (incCoef a c b lam θ u) (incFreq b) hw D
+  have zero : ∀ t, ∑' p, incCoef a c b lam θ u p * cexp2 (incFreq b p * t) = 0 := by
+    intro t
+    rw [← increment_series hψ repr hb hs h1 θ u t, cancel, cancel, sub_zero, Complex.ofReal_zero]
+  simp_rw [zero, zero_mul, intervalIntegral.integral_zero, mul_zero] at lim
+  have val := tendsto_nhds_unique lim tendsto_const_nhds
+  have rel : (∑' p, if incFreq b p = D then incCoef a c b lam θ u p else 0) =
+      (∑' p : ℤ × ℤ, (if incFreq b p = D then ((lam ^ p.1 : ℝ) : ℂ) * coefA a c p.2 * cexp2 (p.2 * θ p.1)
+        else 0)) * (-2) := by
+    rw [← tsum_mul_right]
+    apply tsum_congr; intro p
+    split_ifs with h
+    · simp only [incCoef]
+      have : (p.2 : ℝ) * b ^ p.1 * u = 1/2 := by
+        simp only [incFreq] at h; rw [h, show u = 1/(2*D) from rfl]; field_simp; ring
+      rw [this, cexp2_half]; ring
+    · simp
+  rw [rel] at val
+  have := mul_eq_zero.1 val
+  rcases this with h | h
+  · exact h
+  · norm_num at h
+
 end Takagi
