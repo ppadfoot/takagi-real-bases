@@ -305,4 +305,110 @@ theorem agree_of_close {ω ω' : Address b n ℓ k0} {j : ℕ}
 
 end SparseLowerHyp
 
+/-! ### Measure and continuity -/
+
+section measure
+variable (b : ℝ) (n : ℕ → ℕ) (w : ℕ → ℝ) (p0 ℓ : ℝ) (k0 : ℕ)
+
+/-- Mass of a cylinder of depth `j`. -/
+def cylMass (j : ℕ) : ℝ := ∏ i ∈ Finset.range j, 1 / (nChild b n ℓ (k0 + i) : ℝ)
+
+theorem cylMass_pos (j : ℕ) : 0 < cylMass b n ℓ k0 j :=
+  Finset.prod_pos fun i _ => one_div_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _))
+
+theorem cylMass_succ (j : ℕ) : cylMass b n ℓ k0 (j+1) = cylMass b n ℓ k0 j / nChild b n ℓ (k0 + j) := by
+  rw [cylMass, Finset.prod_range_succ, ← cylMass]; ring
+
+theorem addrLaw_cylinder (ω : Address b n ℓ k0) (j : ℕ) :
+    addrLaw b n ℓ k0 (PiNat.cylinder ω j) = ENNReal.ofReal (cylMass b n ℓ k0 j) := by
+  rw [PiNat.cylinder_eq_pi, addrLaw, Measure.infinitePi_pi _ (fun _ _ => measurableSet_singleton _)]
+  rw [cylMass, ENNReal.ofReal_prod_of_nonneg (fun i _ => by positivity)]
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), PMF.uniformOfFintype_apply,
+    Fintype.card_fin, one_div, ENNReal.ofReal_inv_of_pos (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)),
+    ENNReal.ofReal_natCast]
+
+theorem continuous_addrIdx (m0 : ℤ) (j : ℕ) : Continuous (addrIdx b n w p0 ℓ k0 m0 · j) := by
+  induction j with
+  | zero => exact continuous_const
+  | succ j ih =>
+    have h1 : Continuous fun ω : Address b n ℓ k0 =>
+        firstChild b n w p0 (k0 + j) (goodLeft b n w p0 (k0 + j) (addrIdx b n w p0 ℓ k0 m0 ω j)) :=
+      (continuous_of_discreteTopology
+        (f := fun m : ℤ => firstChild b n w p0 (k0 + j) (goodLeft b n w p0 (k0 + j) m))).comp ih
+    have h2 : Continuous fun ω : Address b n ℓ k0 => (((ω j : Fin _) : ℕ) : ℤ) :=
+      (continuous_of_discreteTopology (f := fun i : Fin (nChild b n ℓ (k0 + j)) => ((i : ℕ) : ℤ))).comp
+        (continuous_apply j)
+    exact h1.add h2
+
+theorem continuous_addrLeft (m0 : ℤ) (j : ℕ) : Continuous (addrLeft b n w p0 ℓ k0 m0 · j) :=
+  continuous_of_discreteTopology.comp (continuous_addrIdx b n w p0 ℓ k0 m0 j)
+
+end measure
+
+namespace SparseLowerHyp
+variable {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} {n : ℕ → ℕ} {p0 ℓ c : ℝ}
+  (H : SparseLowerHyp q K M b lam n p0 ℓ c) (w : ℕ → ℝ) {k0 : ℕ} (m0 : ℤ)
+  (hbig : ∀ j, BigGap K b lam n ℓ c (k0 + j))
+include H hbig
+
+theorem continuous_addrPoint : Continuous (addrPoint b n w p0 ℓ k0 m0) := by
+  have unif : TendstoUniformly (fun j ω => addrLeft b n w p0 ℓ k0 m0 ω j) (addrPoint b n w p0 ℓ k0 m0) atTop := by
+    rw [Metric.tendstoUniformly_iff]
+    intro ε hε
+    have T : Tendsto (fun j => ℓ / b ^ n (k0 + j)) atTop (𝓝 0) := by
+      have : Tendsto (fun j => b ^ n (k0 + j)) atTop atTop :=
+        (tendsto_pow_atTop_atTop_of_one_lt H.hb).comp
+          (H.mono.tendsto_atTop.comp (tendsto_atTop_atTop_of_monotone (fun _ _ h => by omega)
+            (fun j => ⟨j, by omega⟩)))
+      exact this.const_div_atTop ℓ
+    filter_upwards [T.eventually (gt_mem_nhds hε)] with j hj ω
+    have := H.addrPoint_mem w m0 hbig ω j
+    rw [Real.dist_eq, abs_of_nonneg (by linarith [this.1])]
+    linarith [this.2]
+  exact unif.continuous (.of_forall fun j => continuous_addrLeft b n w p0 ℓ k0 m0 j)
+
+end SparseLowerHyp
+
+theorem continuous_sparseSeries {q : ℝ → ℝ} {K : ℝ≥0} {M b lam : ℝ} (lip : LipschitzWith K q)
+    (hM : ∀ t, |q t| ≤ M) (hl : 0 ≤ lam) (h1 : lam < 1) {n : ℕ → ℕ} (hn : StrictMono n) (w : ℕ → ℝ) :
+    Continuous (sparseSeries q b lam n w) := by
+  have M0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  refine continuous_tsum (u := fun k => M * lam ^ k) (fun k => ?_)
+    ((summable_geometric_of_lt_one hl h1).mul_left M) (fun k x => ?_)
+  · exact continuous_const.mul (lip.continuous.comp (continuous_const.add (continuous_const.mul continuous_id)))
+  · rw [Real.norm_eq_abs]
+    refine (sparse_term_abs hM hl k x).trans (mul_le_mul_of_nonneg_left ?_ M0)
+    exact pow_le_pow_of_le_one hl h1.le (strictMono_le_self hn k)
+
+/-! ### Counting monotone points in a window -/
+
+theorem card_window_le {N : ℕ} (v : ℕ → ℝ) {σ : ℝ} (hσ : 0 < σ)
+    (spread : ∀ i i', i ≤ i' → i' < N → σ * (i' - i) ≤ v i' - v i) (a W : ℝ) (hW : 0 ≤ W) :
+    (((Finset.range N).filter (fun i => v i ∈ Icc a (a + W))).card : ℝ) ≤ W / σ + 1 := by
+  classical
+  set S := (Finset.range N).filter (fun i => v i ∈ Icc a (a + W))
+  rcases S.eq_empty_or_nonempty with h | h
+  · rw [h, Finset.card_empty, Nat.cast_zero]; have := div_nonneg hW hσ.le; linarith
+  set i0 := S.min' h
+  have hi0 := Finset.mem_filter.1 (S.min'_mem h)
+  have sub : S ⊆ Finset.Icc i0 (i0 + ⌊W / σ⌋₊) := by
+    intro i hi
+    have hi' := Finset.mem_filter.1 hi
+    have le : i0 ≤ i := S.min'_le i hi
+    rw [Finset.mem_Icc]
+    refine ⟨le, ?_⟩
+    have sp := spread i0 i le (Finset.mem_range.1 hi'.1)
+    have : σ * ((i:ℝ) - i0) ≤ W := by linarith [hi'.2.1, hi'.2.2, hi0.2.1, hi0.2.2]
+    have : ((i - i0 : ℕ) : ℝ) ≤ W / σ := by
+      rw [Nat.cast_sub le, le_div_iff₀ hσ]; linarith
+    have := Nat.le_floor this
+    omega
+  have := Finset.card_le_card sub
+  rw [Nat.card_Icc] at this
+  have fl := Nat.floor_le (div_nonneg hW hσ.le)
+  have : (S.card : ℝ) ≤ ⌊W / σ⌋₊ + 1 := by exact_mod_cast (by omega : S.card ≤ ⌊W / σ⌋₊ + 1)
+  linarith
+
 end Takagi
