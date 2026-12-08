@@ -43,3 +43,28 @@ C5 piece labels: label = encode(future crossing code (parent-relative,
 D  assembly as in `height_one_of_supported_perturbations`, using
    `h_marked_supported_slope_bound`, `complex_joint_direction_law` at the centre
    phase, realized slices from C4, mean from C3, `h_height_one_at_supported_mark`.
+
+## Progress (later)
+Done additionally: PieceCodes (eventually-constant codes, labels), ParentPastCells
+(past half-cells fixed on the surviving interval), ParentPieces (affine piece identity),
+ClassAverage (class averages; affine invariance of local dimension), LiftedExternal
+(external rate after labels on any grid), LiftedSample ((X,ReD,ImD,Y)), LiftedPieces
+(labels, measurability), CodeFiniteness (labels positive a.s.), LiftedEvent
+(`lifted_event_bound`: event bounds for each w and event B, given a CP limit),
+FullCenterSlope / DirectionAtMarks (`full_direction_law`, `mark_direction_eq_full`).
+
+Remaining:
+C2 CP limit for liftedSample (conditional_cp_endpoint_entropy, d=4, record
+   ((parentObservation b 0, grid4), prefixGraphState b (N n))).
+C3 mean ≥ log 2: fine end I_lift ≥ I_x (x-cell; a.e. via positive cell mass);
+   ∫ I_x = ∫ scalarGridEntropy(parentKernel s_N)(offset)(2^{-J} b^N) (independent_record_joint
+   with out = d + b^{-N}X_N − A_0, finite_conditional_information); rate via
+   terminal_input_entropy_rate with worst-case offsets (moving trick). Coarse end:
+   given the record the lifted point lies in a box (prefix_input_pullback,
+   prefix_height_pullback, |D| ≤ C_D) meeting ≤ K·2^{3n} cells; entropy ≤ log card.
+C4 (x,D)-column deficit: port ColumnWindows / ColumnHeightWindows / ColumnLimit to 4D
+   (rectLabel4, lifted prefix graph law: D_{V_0}(d+b^{-N}u) = const + (λc)^N D_{V_N}(u)
+   for u in the surviving interval — from surviving_past_halfcells).
+D  assembly: lifted_event_bound + h_marked_supported_slope_bound + full_direction_law
+   (centre phase measure preserving) + mark_direction_eq_full + endgame
+   h_height_one_at_supported_mark.
