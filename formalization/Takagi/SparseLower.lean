@@ -531,4 +531,80 @@ theorem ball_mass (j : ℕ) (ω : Address b n ℓ k0) (r : ℝ) (hr : 0 < r) (hr
 
 end SparseLowerHyp
 
+/-! ### The exponent of the main term -/
+
+theorem rpow_le_of_le_rpow {r t e : ℝ} (hr : 0 < r) (hrt : r ≤ t) (he : 0 ≤ e) : r ^ e ≤ t ^ e :=
+  Real.rpow_le_rpow hr.le hrt he
+
+/-- The main term is at most `r^d` with `d` the sparse dimension of `x' / x`. -/
+theorem main_term_le {α b x x' r : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hb : 1 < b) (hx : 0 < x) (hxx : x ≤ x')
+    (hr : 0 < r) (hr1 : r ≤ 1) :
+    min r (max r (b ^ (-(α * x'))) / b ^ ((1 - α) * x)) * min 1 (r / b ^ (-(α * x'))) ≤
+      r ^ sparseDim α (x' / x) := by
+  have b0 : 0 < b := zero_lt_one.trans hb
+  set lamA := b ^ (-(α * x'))
+  set ρk := b ^ ((1 - α) * x)
+  have l1 : 0 < lamA := Real.rpow_pos_of_pos b0 _
+  have ρ0 : 0 < ρk := Real.rpow_pos_of_pos b0 _
+  have ρ1 : 1 ≤ ρk := Real.one_le_rpow hb.le (by nlinarith)
+  set D := (1 - α) * x + α * x' with hDdef
+  have D0 : 0 < D := by
+    have : 0 < (1 - α) * x := mul_pos (by linarith) hx
+    have : 0 < α * x' := mul_pos hα0 (by linarith)
+    linarith
+  have hd : sparseDim α (x' / x) = 1 + (1 - α) * x / D := by
+    unfold sparseDim; congr 1; simp only [D]; field_simp
+  have d1 : sparseDim α (x' / x) - 1 = (1 - α) * x / D := by rw [hd]; ring
+  have d2 : 2 - sparseDim α (x' / x) = α * x' / D := by rw [hd]; simp only [D]; field_simp; ring
+  have e1 : 0 ≤ sparseDim α (x' / x) - 1 := by rw [d1]; exact div_nonneg (by nlinarith) D0.le
+  have e2 : 0 ≤ 2 - sparseDim α (x' / x) := by rw [d2]; exact div_nonneg (by nlinarith) D0.le
+  -- `r / ρk ≤ r^d` whenever `r ≥ b^{-D}`
+  have keyA : b ^ (-D) ≤ r → r / ρk ≤ r ^ sparseDim α (x' / x) := by
+    intro hrD
+    have : (r⁻¹) ^ (sparseDim α (x' / x) - 1) ≤ ρk := by
+      have h1 : r⁻¹ ≤ b ^ D := by
+        rw [inv_le_comm₀ hr (Real.rpow_pos_of_pos b0 _), ← Real.rpow_neg b0.le]; exact hrD
+      calc (r⁻¹) ^ (sparseDim α (x' / x) - 1) ≤ (b ^ D) ^ (sparseDim α (x' / x) - 1) :=
+            Real.rpow_le_rpow (inv_pos.2 hr).le h1 e1
+        _ = ρk := by
+            rw [← Real.rpow_mul b0.le, d1]; simp only [ρk]; congr 1; field_simp
+    have hpow : r ^ sparseDim α (x' / x) = r * r ^ (sparseDim α (x' / x) - 1) := by
+      rw [← Real.rpow_one_add' hr.le (by linarith)]; congr 1; ring
+    rw [hpow, div_le_iff₀ ρ0]
+    have : r ^ (sparseDim α (x' / x) - 1) * (r⁻¹) ^ (sparseDim α (x' / x) - 1) = 1 := by
+      rw [← Real.mul_rpow hr.le (inv_pos.2 hr).le, mul_inv_cancel₀ hr.ne', Real.one_rpow]
+    have pr : 0 < r ^ (sparseDim α (x' / x) - 1) := Real.rpow_pos_of_pos hr _
+    calc r = r * (r ^ (sparseDim α (x' / x) - 1) * (r⁻¹) ^ (sparseDim α (x' / x) - 1)) := by rw [this, mul_one]
+      _ ≤ r * (r ^ (sparseDim α (x' / x) - 1) * ρk) := by gcongr
+      _ = _ := by ring
+  have bD : b ^ (-D) = lamA / ρk := by
+    simp only [lamA, ρk, D]; rw [← Real.rpow_sub b0]; congr 1; ring
+  have lamD : b ^ (-D) ≤ lamA := by rw [bD]; exact div_le_self l1.le ρ1
+  by_cases hA : lamA ≤ r
+  · rw [max_eq_left hA]
+    have m1 : min r (r / ρk) ≤ r / ρk := min_le_right _ _
+    have m2 : min 1 (r / lamA) ≤ 1 := min_le_left _ _
+    calc min r (r / ρk) * min 1 (r / lamA) ≤ r / ρk * 1 :=
+          mul_le_mul m1 m2 (le_min zero_le_one (div_pos hr l1).le) (div_pos hr ρ0).le
+      _ ≤ _ := by rw [mul_one]; exact keyA (lamD.trans hA)
+  · push_neg at hA
+    rw [max_eq_right hA.le, min_eq_right (div_le_one_of_le₀ hA.le l1.le)]
+    by_cases hB : lamA / ρk ≤ r
+    · rw [min_eq_right hB]
+      calc lamA / ρk * (r / lamA) = r / ρk := by field_simp; ring
+        _ ≤ _ := keyA (bD ▸ hB)
+    · push_neg at hB
+      rw [min_eq_left hB.le]
+      have : r ^ (2 - sparseDim α (x' / x)) ≤ lamA := by
+        have h1 : r ≤ b ^ (-D) := by rw [bD]; exact hB.le
+        calc r ^ (2 - sparseDim α (x' / x)) ≤ (b ^ (-D)) ^ (2 - sparseDim α (x' / x)) :=
+              Real.rpow_le_rpow hr.le h1 e2
+          _ = lamA := by
+              rw [← Real.rpow_mul b0.le, d2]; simp only [lamA]; congr 1; field_simp; ring
+      have hpow : r * r = r ^ sparseDim α (x' / x) * r ^ (2 - sparseDim α (x' / x)) := by
+        rw [← Real.rpow_add hr, show sparseDim α (x' / x) + (2 - sparseDim α (x' / x)) = 1 + 1 by ring,
+          Real.rpow_add hr, Real.rpow_one]
+      rw [mul_div_assoc', div_le_iff₀ l1, hpow]
+      exact mul_le_mul_of_nonneg_left this (Real.rpow_pos_of_pos hr _).le
+
 end Takagi
