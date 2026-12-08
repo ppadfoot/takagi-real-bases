@@ -374,4 +374,150 @@ theorem seqInf_ratio (N0 : ℕ) :
       (tendsto_atTop_mono (fun k => show id k ≤ 2 * k + 1 by simp only [id]; omega) tendsto_id)
   exact this.atTop_div_const (by positivity)
 
+/-! ### Assembly -/
+
+theorem exists_lipschitz_finset_sum (s : Finset ℕ) (f : ℕ → ℝ → ℝ)
+    (hf : ∀ m, ∃ C : ℝ≥0, LipschitzWith C (f m)) :
+    ∃ C : ℝ≥0, LipschitzWith C (fun x => ∑ m ∈ s, f m x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨0, by simpa using LipschitzWith.const (0:ℝ)⟩
+  | @insert m s hm ih =>
+    obtain ⟨C, hC⟩ := ih
+    obtain ⟨C', hC'⟩ := hf m
+    refine ⟨C' + C, ?_⟩
+    have := hC'.add hC
+    simpa [Finset.sum_insert hm] using this
+
+theorem lipschitz_difference_term {ψ : ℝ → ℝ} {K : ℝ≥0} (lip : LipschitzWith K ψ) {b lam : ℝ}
+    (hb : 0 < b) (hl : 0 < lam) (u v : ℝ) (m : ℕ) :
+    ∃ C : ℝ≥0, LipschitzWith C (fun x => lam ^ m * (ψ (u + b ^ m * x) - ψ (v + b ^ m * x))) := by
+  refine ⟨⟨2 * K * lam ^ m * b ^ m, by have := K.2; positivity⟩, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+  simp only [NNReal.coe_mk, Real.dist_eq]
+  have h1 := lip.dist_le_mul (u + b ^ m * x) (u + b ^ m * y)
+  have h2 := lip.dist_le_mul (v + b ^ m * x) (v + b ^ m * y)
+  rw [Real.dist_eq, Real.dist_eq, show u + b ^ m * x - (u + b ^ m * y) = b ^ m * (x - y) by ring,
+    abs_mul, abs_of_pos (pow_pos hb m)] at h1
+  rw [Real.dist_eq, Real.dist_eq, show v + b ^ m * x - (v + b ^ m * y) = b ^ m * (x - y) by ring,
+    abs_mul, abs_of_pos (pow_pos hb m)] at h2
+  rw [← mul_sub, abs_mul, abs_of_pos (pow_pos hl m)]
+  have : |ψ (u + b ^ m * x) - ψ (v + b ^ m * x) - (ψ (u + b ^ m * y) - ψ (v + b ^ m * y))| ≤
+      |ψ (u + b ^ m * x) - ψ (u + b ^ m * y)| + |ψ (v + b ^ m * x) - ψ (v + b ^ m * y)| := by
+    rw [show ψ (u + b ^ m * x) - ψ (v + b ^ m * x) - (ψ (u + b ^ m * y) - ψ (v + b ^ m * y)) =
+      (ψ (u + b ^ m * x) - ψ (u + b ^ m * y)) - (ψ (v + b ^ m * x) - ψ (v + b ^ m * y)) by ring]
+    exact abs_sub _ _
+  calc lam ^ m * |ψ (u + b ^ m * x) - ψ (v + b ^ m * x) - (ψ (u + b ^ m * y) - ψ (v + b ^ m * y))|
+      ≤ lam ^ m * (K * (b ^ m * |x - y|) + K * (b ^ m * |x - y|)) :=
+        mul_le_mul_of_nonneg_left (this.trans (add_le_add h1 h2)) (pow_pos hl m).le
+    _ = 2 * K * lam ^ m * b ^ m * |x - y| := by ring
+
+/-- The sparse hypotheses for the increment `q = ψ(· + a) - ψ`. -/
+theorem increment_sparseHyp {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {K : ℝ≥0} (lip : LipschitzWith K ψ)
+    {M : ℝ} (bdd : ∀ x, ‖ψ x‖ ≤ M) {a p0 ℓ c : ℝ} (hℓ : 0 < ℓ) (hℓ2 : ℓ ≤ 1/2) (hc : 0 < c)
+    (aff : ∀ t ∈ Icc p0 (p0 + ℓ), ψ (t + a) - ψ t = (ψ (p0 + a) - ψ p0) + c * (t - p0))
+    {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) {n : ℕ → ℕ} (hn : StrictMono n)
+    (gaps : Tendsto (fun k => n (k+1) - n k) atTop atTop) :
+    SparseLowerHyp (fun t => ψ (t + a) - ψ t) (2 * K) (2 * M) b lam n p0 ℓ c where
+  per := fun t => by simp only; rw [show t + 1 + a = (t + a) + 1 by ring, hψ.periodic, hψ.periodic]
+  lip := by
+    refine LipschitzWith.of_dist_le_mul fun x y => ?_
+    simp only [Real.dist_eq]
+    have h1 := lip.dist_le_mul (x + a) (y + a)
+    have h2 := lip.dist_le_mul x y
+    rw [Real.dist_eq, Real.dist_eq, show x + a - (y + a) = x - y by ring] at h1
+    rw [Real.dist_eq, Real.dist_eq] at h2
+    have : |ψ (x + a) - ψ x - (ψ (y + a) - ψ y)| ≤ |ψ (x + a) - ψ (y + a)| + |ψ x - ψ y| := by
+      rw [show ψ (x + a) - ψ x - (ψ (y + a) - ψ y) = (ψ (x + a) - ψ (y + a)) - (ψ x - ψ y) by ring]
+      exact abs_sub _ _
+    push_cast; linarith
+  bdd := fun t => by
+    have := norm_sub_le (ψ (t + a)) (ψ t)
+    rw [Real.norm_eq_abs] at this
+    linarith [bdd (t + a), bdd t]
+  hb := hb
+  hs := hs
+  h1 := h1
+  mono := hn
+  gaps := gaps
+  ℓ_pos := hℓ
+  ℓ_le := hℓ2
+  c_pos := hc
+  affine := aff
+
+/-- **Phase spectrum in the exceptional case.** If a cancelling phase exists, every
+`d ∈ [1, D]` is the Hausdorff dimension of the graph on every nondegenerate interval for
+some one-sided phase with any prescribed finitely many coordinates. -/
+theorem phase_spectrum_of_exceptional {ψ : ℝ → ℝ} (hψ : Polygonal ψ) (nonconst : ∃ x y, ψ x ≠ ψ y)
+    {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) (ex : Exceptional ψ b lam)
+    {d : ℝ} (hd1 : 1 ≤ d) (hdD : d ≤ 2 + Real.log lam / Real.log b) (P : Finset ℕ) (θ0 : ℕ → ℝ) :
+    ∃ θ : ℕ → ℝ, (∀ m ∈ P, θ m = θ0 m) ∧ ∀ J : Set ℝ, J.OrdConnected → (interior J).Nonempty →
+      dimH (polyGraph ψ b lam θ J) = ENNReal.ofReal d := by
+  classical
+  obtain ⟨V, cancel⟩ := ex
+  obtain ⟨C1, lipV⟩ := cancelling_onesided_lipschitz hψ hb hs h1 cancel
+  obtain ⟨a, p0, ℓ, c, hℓ, hℓ2, hc, aff⟩ := hψ.exists_affine_increment nonconst
+  obtain ⟨K, lip⟩ := hψ.lipschitz
+  obtain ⟨M, bdd⟩ := hψ.bounded
+  have b0 : 0 < b := zero_lt_one.trans hb
+  have l0 : 0 < lam := (inv_pos.2 b0).trans hs
+  set N0 := P.sup id + 1
+  set α := -(Real.log lam / Real.log b)
+  obtain ⟨α0, α1⟩ := alpha_mem hb hs h1
+  -- the exponent sequence and its dimension
+  obtain ⟨n, hn, gaps, hN0, hdim⟩ : ∃ n : ℕ → ℕ, StrictMono n ∧
+      Tendsto (fun k => n (k+1) - n k) atTop atTop ∧ (∀ k, N0 ≤ n k) ∧
+      ∀ (H : SparseLowerHyp (fun t => ψ (t + a) - ψ t) (2 * K) (2 * M) b lam n p0 ℓ c) (w : ℕ → ℝ)
+        (J : Set ℝ), J.OrdConnected → (interior J).Nonempty →
+        dimH ((fun x : ℝ => (⟨x, sparseSeries (fun t => ψ (t + a) - ψ t) b lam n w x⟩ : ℂ)) '' J) =
+          ENNReal.ofReal d := by
+    rcases eq_or_lt_of_le hd1 with h | h
+    · subst h
+      refine ⟨seqInf N0, seqInf_strictMono N0, seqInf_gaps N0, seqInf_ge N0, fun H w J _ hi => ?_⟩
+      rw [ENNReal.ofReal_one]
+      exact H.sparse_dimH_eq_one w (seqInf_ratio N0) hi
+    · set R := ((1 - α) / (d - 1) - (1 - α)) / α
+      have hD : d ≤ 2 - α := by simp only [α]; linarith
+      have hR : 1 ≤ R := by
+        simp only [R]
+        rw [le_div_iff₀ α0, le_sub_iff_add_le, le_div_iff₀ (by linarith)]
+        nlinarith
+      have hdR : sparseDim α R = d := by
+        unfold sparseDim
+        have a1 : (1 - α) ≠ 0 := (by linarith : (0:ℝ) < 1 - α).ne'
+        have d1 : d - 1 ≠ 0 := (by linarith : (0:ℝ) < d - 1).ne'
+        have : 1 - α + α * R = (1 - α) / (d - 1) := by simp only [R]; field_simp; ring
+        rw [this]; field_simp
+      rcases eq_or_lt_of_le hR with hR1 | hR1
+      · refine ⟨seqR N0 1, seqR_strictMono N0 le_rfl, seqR_gaps N0 le_rfl, seqR_ge N0 1, fun H w J hJ hi => ?_⟩
+        rw [H.sparse_dimH_eq w le_rfl (seqR_ratio_one N0) hJ hi, hR1, hdR]
+      · refine ⟨seqR N0 R, seqR_strictMono N0 hR, seqR_gaps N0 hR, seqR_ge N0 R, fun H w J hJ hi => ?_⟩
+        rw [H.sparse_dimH_eq w hR (seqR_ratio N0 hR1) hJ hi, hdR]
+  have H := increment_sparseHyp hψ lip bdd hℓ hℓ2 hc aff hb hs h1 hn gaps
+  have hdisj : ∀ k, n k ∉ P := by
+    intro k hk
+    have := Finset.le_sup (f := id) hk
+    have := hN0 k
+    simp only [id, N0] at *
+    omega
+  refine ⟨modPhase (fun m => V m) a n P θ0, fun m hm => by simp [modPhase, hm], fun J hJ hi => ?_⟩
+  -- the Lipschitz part
+  obtain ⟨C2, lipF⟩ := exists_lipschitz_finset_sum P
+    (fun m x => lam ^ m * (ψ (θ0 m + b ^ m * x) - ψ (V m + b ^ m * x)))
+    (fun m => lipschitz_difference_term lip b0 l0 _ _ m)
+  have lipG := lipV.add lipF
+  have eqn : polyGraph ψ b lam (modPhase (fun m => V m) a n P θ0) J =
+      (fun x : ℝ => (⟨x, sparseSeries (fun t => ψ (t + a) - ψ t) b lam n (fun k => V (n k)) x +
+        (polySeries ψ b lam (fun m : ℕ => V m) x +
+          ∑ m ∈ P, lam ^ m * (ψ (θ0 m + b ^ m * x) - ψ (V m + b ^ m * x)))⟩ : ℂ)) '' J := by
+    unfold polyGraph
+    apply congrArg (· '' J)
+    funext x
+    apply Complex.ext
+    · rfl
+    · simp only
+      rw [modPhase_series hψ l0 h1 (fun m => V m) a hn P θ0 hdisj x]
+      ring
+  rw [eqn, dimH_graph_shear _ _ lipG J]
+  exact hdim H _ J hJ hi
+
 end Takagi
