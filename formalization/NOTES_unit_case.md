@@ -16,7 +16,7 @@ Done (all compile, axioms clean):
 * piece window/event machinery `h_marked_piece_event_upper` (HPieceEvent),
 * `h_marked_supported_slope_bound` (HSupported): eventwise bounds at variable
   slopes ⇒ pointwise bound at supported directions,
-* Lemma B.2 with variable scales (ScaleTree), vector moments of digit laws
+* Lemma D.2 with variable scales (ScaleTree), vector moments of digit laws
   (VecMoments), joint tree moments for any |c| vs q (JointTreeMoments),
 * `complex_joint_direction_law` (JointDirectionLaw): at a.e. centre phase V a
   law ω on HSpace 3 with VecFourierMoments, ω-a.e. θ in the essential support of

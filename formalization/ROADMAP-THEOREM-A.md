@@ -1,7 +1,7 @@
 # Roadmap: an unconditional Lean proof of Theorem A (preprint v1.1.0)
 
 Version 1.1.0 of the preprint replaces the projection theorems of Wu and of
-Cohen–Shmerkin–Wang–Zakharov by two elementary lemmas (Appendix B). The target
+Cohen–Shmerkin–Wang–Zakharov by two elementary lemmas (Appendix D). The target
 is one Lean theorem stating Theorem A for every b > 1, 0 < λ < 1, every phase
 and every interval of positive length, with no hypotheses.
 
@@ -17,10 +17,10 @@ with no hypotheses. Its axioms are `propext`, `Classical.choice` and `Quot.sound
 | # | Item | Paper | Status |
 |---|------|-------|--------|
 | 1 | Ergodic decomposition of a dyadic CP distribution | §3, used in Lemma 3.1 | done (`planarCPErgodicDecomposition`) |
-| 2 | Gaussian collision bound and Frostman energies | App. B, (B.2) | done (`SliceGain.lean`) |
-| 3 | Slice gain: averaged projected collision energy | Lemma B.1 | done (`SliceEntropy.lean`) |
-| 4 | Slice gain: grid entropy, Rényi bound, concavity | Lemma B.1 | done (`slice_projection_gain`) |
-| 5 | Moments of the slope law, uniform tree case | Lemma B.2 | done (`SpreadTree.moment_bound`, `fourierMoments_of_digits`) |
+| 2 | Gaussian collision bound and Frostman energies | App. D, (D.2) | done (`SliceGain.lean`) |
+| 3 | Slice gain: averaged projected collision energy | Lemma D.1 | done (`SliceEntropy.lean`) |
+| 4 | Slice gain: grid entropy, Rényi bound, concavity | Lemma D.1 | done (`slice_projection_gain`) |
+| 5 | Moments of the slope law, uniform tree case | Lemma D.2 | done (`SpreadTree.moment_bound`, `fourierMoments_of_digits`) |
 | 6 | Moments of the kink directions | Cor. 4.2 | done (`real_past_direction_fourier`, `complex_past_direction_fourier`) |
 | 7 | Exact dimensions of horizontal marginal and slices of an ergodic CP component | §3 | done (`ergodic_cp_slice_dimensions`) |
 | 8 | Conditional vertical dimension in the marked limit | (3.6) | done (`takagi_planar_cp_column`, `ae_mark_realized`) |

@@ -57,16 +57,14 @@ The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for
 
 ## Lean 4 formalization
 
-The published Lean proofs use the earlier projection argument. The strict entropy gain in v1.1.0 is a proof in the paper and has yet to be formalized.
+**Theorem A is fully machine-checked.** For every real $b>1$, every $0<\lambda<1$, every prescribed $\theta$ and every interval of positive length, Lean proves that the graph has dimension $\max\lbrace 1, 2+\log_b\lambda\rbrace$. It also proves that on every bounded such interval the natural graph measure has the same exact dimension. The final statement [`theoremA`](formalization/Takagi/UnitSlowCase.lean) has no hypotheses and uses no external theorem. Its only axioms are `propext`, `Classical.choice` and `Quot.sound`. The Lean proof follows v1.1.0. The strict entropy gain of Appendix D (Lemmas D.1 and D.2) replaces the projection theorems of Wu and of Cohen, Shmerkin, Wang and Zakharov.
 
 | Scope | Machine-checked result |
 | --- | --- |
-| Theorem A, every $b$ with $0<\lambda\le 1/b$ | Graph dimension and exact dimension of the natural measure both equal 1. [Threshold theorem](formalization/Takagi/PeriodicCritical.lean) |
-| Theorem A, above the threshold, $b$ transcendental or the golden ratio | Both conclusions for every prescribed phase, **given Meng Wu’s planar projection theorem**. Ergodic decomposition for the planar dyadic CP distribution, formerly a second input, is proved in Lean. This includes $3/2$ at $(e^4,e^{-2})$ and the golden $5/4$ example. [Statements with Wu's theorem as the only input](formalization/Takagi/WuOnly.lean) · [Ergodic decomposition](formalization/Takagi/CPErgodicDecomposition.lean) |
-| Theorem A, above the threshold, remaining algebraic bases | Every phase has a strict graph lower bound above 1 and the predicted upper bound. The matching general lower bound remains open in Lean. [Bounds and current proof status](formalization/README.md#what-remains) |
+| Theorem A | Complete, for all parameters. The proof splits into cases:<br>• $\lambda\le 1/b$;<br>• $b$ transcendental;<br>• $b$ algebraic with non-unit constant coefficient of its minimal relation;<br>• a conjugate root $c$ with $b\lambda\lvert c\rvert<1$;<br>• the remaining unit slow case.<br>The last case uses a four-dimensional lift of the graph along a contracting conjugate. The examples $3/2$ at $(e^4,e^{-2})$ and golden $5/4$ also have their own statements. [Final theorem](formalization/Takagi/UnitSlowCase.lean) · [Case analysis](formalization/Takagi/AlgebraicTheoremA.lean) · [Results by case](formalization/README.md) · [Unit slow case](formalization/README.md#the-unit-slow-case) |
 | Theorem B | Given a cancelling two-sided phase, Lean proves graph dimension 1 for its one-sided series. It also verifies explicit telescoping examples. The full phase spectrum, periodic-witness theorem and parameter classification remain open in Lean. [Formalization guide](formalization/README.md#what-remains) |
 
-[Reproduce the verification](formalization/README.md#reproduce-the-verification) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
+Every push that changes the formalization rebuilds the project on GitHub. It also checks the axioms of every public theorem and replays every declaration in a fresh Lean kernel. [Reproduce the verification](formalization/README.md#reproduce-the-verification) · [Verification runs](https://github.com/ppadfoot/takagi-real-bases/actions/workflows/lean.yml) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
 
 ## Acknowledgement of assistance
 
