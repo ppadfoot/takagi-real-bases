@@ -288,4 +288,193 @@ theorem lifted_fine_information {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<
         rw [eqx]; exact (integral_congr_ae entEq).symm
     _ ≤ ∫ p, I p ∂P := integral_mono_ae iIx iI' cmp
 
+/-- Conditional laws carry the pointwise support constraints of the record. -/
+theorem condDistrib_ae_mem {Ω S X : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    [MeasurableSpace X] [StandardBorelSpace X] [Nonempty X]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {s : Ω → S} {v : Ω → X} (ms : Measurable s) (mv : Measurable v)
+    {B : Set (S × X)} (mB : MeasurableSet B) (hB : ∀ᵐ x ∂μ, (s x, v x) ∈ B) :
+    ∀ᵐ x ∂μ, ∀ᵐ y ∂condDistrib v s μ (s x), (s x, y) ∈ B := by
+  have joint : μ.map (fun x => (s x, v x)) = μ.map s ⊗ₘ condDistrib v s μ :=
+    (compProd_map_condDistrib mv.aemeasurable).symm
+  have H : ∀ᵐ q ∂(μ.map s ⊗ₘ condDistrib v s μ), q ∈ B := by
+    rw [← joint]; exact (ae_map_iff (p := fun q => q ∈ B) (ms.prodMk mv).aemeasurable mB).2 hB
+  exact ae_of_ae_map ms.aemeasurable (Measure.ae_ae_of_ae_compProd H)
+
+/-- **Coarse end.** The lifted cell information at depth `J` is at most the
+logarithm of the number of cells meeting the box of the record. -/
+theorem lifted_coarse_information {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (η : ProbabilityMeasure PhaseSpace) :
+    ∃ C : ℝ, ∀ N J : ℕ,
+      let P := (intervalSourceLaw (η : Measure PhaseSpace)).prod (gridShiftLaw 4)
+      let I := prefixCellInformation P (liftedRecord b N) 0 (liftedPoint b lam c) J
+      (∫ p, I p ∂P) ≤ Real.log (((2:ℝ)^J * (b⁻¹)^N + 2) * ((2:ℝ)^J * C + 2)^3) := by
+  obtain ⟨RF, RFp, bound⟩ := torus_unit_bound hb hs h1
+  obtain ⟨Rb, Rbp, bnd⟩ := liftedSample_coord_bound hb hs h1 hc
+  have bp := zero_lt_one.trans hb
+  have lp := (inv_pos.mpr bp).trans hs
+  refine ⟨2 * Rb + 2 + 2 * RF, ?_⟩
+  intro N J P I
+  set C := 2 * Rb + 2 + 2 * RF
+  have Cp : 0 ≤ C := by positivity
+  set rec := liftedRecord b N
+  set v := liftedPoint b lam c
+  have mrec := measurable_liftedRecord b N
+  have mv := measurable_liftedPoint (c := c) hb hs h1 hc
+  have cellLab : Measurable (fun y : Fin 4 → ℝ => translatedCell 0 y J) :=
+    (translated_cell_measurable (a := fun _ : Fin 4 → ℝ => 0) (u := id) measurable_const measurable_id J).1
+  set β := (b⁻¹)^N
+  have βp : 0 < β := pow_pos (inv_pos.2 bp) N
+  -- the box of a record
+  let lo (r : (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState) (i : Fin 4) : ℝ :=
+    if i = 0 then r.2.2 - r.1.2 0
+    else if i = 3 then prefixHeightOrigin b lam N r.2.1.1.1 r.2.2 - r.1.2 3 - lam^N * RF
+    else -(Rb + 1)
+  let wd (i : Fin 4) : ℝ := if i = 0 then β else if i = 3 then 2 * lam^N * RF else 2 * Rb + 1
+  let box := {q : ((ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState) × (Fin 4 → ℝ) |
+    ∀ i, lo q.1 i ≤ q.2 i ∧ q.2 i ≤ lo q.1 i + wd i}
+  have mlo (i : Fin 4) : Measurable (fun r => lo r i) := by
+    have mH : Measurable (fun r : (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState =>
+        prefixHeightOrigin b lam N r.2.1.1.1 r.2.2) := by
+      have m1 : Measurable (fun r : (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState =>
+          (r.2.1.1.1, -r.2.2 / (b⁻¹)^N)) := measurable_snd.fst.fst.fst.prodMk (measurable_snd.snd.neg.div_const _)
+      have h := (measurable_torusHeight hb hs h1).comp m1
+      exact (measurable_const.mul h).neg
+    by_cases h0 : i = 0
+    · simp only [lo, h0, if_true]
+      exact measurable_snd.snd.sub ((measurable_pi_apply 0).comp measurable_fst.snd)
+    · by_cases h3 : i = 3
+      · simp only [lo, h3, if_true, show (3 : Fin 4) ≠ 0 by decide, if_false]
+        exact (mH.sub ((measurable_pi_apply 3).comp measurable_fst.snd)).sub_const _
+      · simp only [lo, h0, h3, if_false]; exact measurable_const
+  have mbox : MeasurableSet box := by
+    simp only [box, setOf_forall]
+    exact MeasurableSet.iInter fun i => (measurableSet_le ((mlo i).comp measurable_fst) ((measurable_pi_apply i).comp measurable_snd)).inter
+      (measurableSet_le ((measurable_pi_apply i).comp measurable_snd) (((mlo i).comp measurable_fst).add_const _))
+  -- the sample lies in the box of its record
+  have inbox (p : LiftedSource) : (rec p, v p) ∈ box := by
+    intro i
+    have X := (unitRep_spec (p.1.2 N)).1
+    have Xn : timeInput N p.1 ∈ Icc (0:ℝ) 1 := ⟨X.1, X.2.le⟩
+    have xpull := prefix_input_pullback bp.ne' N p.1
+    have ypull := prefix_height_pullback hb hs h1 N p.1 (timeInput N p.1)
+    have hb' := abs_le.1 (bound (timePhase b N p.1) _ Xn)
+    have G := (unitRep_spec (p.2 i)).1
+    have bi := bnd p.1 i
+    fin_cases i
+    · simp only [lo, wd, if_true, rec, liftedRecord, prefixGraphState, v, liftedPoint, Pi.sub_apply, liftedSample,
+        Matrix.cons_val_zero]
+      change prefixInputOrigin b N p.1 - gridOrigin4 p 0 ≤ timeInput 0 p.1 - gridOrigin4 p 0 ∧
+        timeInput 0 p.1 - gridOrigin4 p 0 ≤ prefixInputOrigin b N p.1 - gridOrigin4 p 0 + β
+      rw [xpull]
+      constructor
+      · nlinarith [mul_nonneg βp.le Xn.1]
+      · nlinarith [mul_le_of_le_one_right βp.le Xn.2]
+    · simp only [lo, wd, show (1 : Fin 4) ≠ 0 by decide, show (1 : Fin 4) ≠ 3 by decide, if_false]
+      change -(Rb+1) ≤ liftedSample b lam c p.1 1 - unitRep (p.2 1) ∧
+        liftedSample b lam c p.1 1 - unitRep (p.2 1) ≤ -(Rb+1) + (2*Rb+1)
+      have := abs_le.1 (bnd p.1 1)
+      have G1 := (unitRep_spec (p.2 1)).1
+      constructor <;> linarith [G1.1, G1.2]
+    · simp only [lo, wd, show (2 : Fin 4) ≠ 0 by decide, show (2 : Fin 4) ≠ 3 by decide, if_false]
+      change -(Rb+1) ≤ liftedSample b lam c p.1 2 - unitRep (p.2 2) ∧
+        liftedSample b lam c p.1 2 - unitRep (p.2 2) ≤ -(Rb+1) + (2*Rb+1)
+      have := abs_le.1 (bnd p.1 2)
+      have G2 := (unitRep_spec (p.2 2)).1
+      constructor <;> linarith [G2.1, G2.2]
+    · simp only [lo, wd, show (3 : Fin 4) ≠ 0 by decide, if_true, if_false]
+      have hy : sampledHeight b lam p.1 = prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) +
+          lam^N * torusHeight b lam (timePhase b N p.1) (timeInput N p.1) := by
+        change torusHeight b lam (timePhase b 0 p.1) (timeInput 0 p.1) = _
+        rw [xpull]; exact ypull
+      change prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) - gridOrigin4 p 3 - lam^N*RF ≤
+          sampledHeight b lam p.1 - gridOrigin4 p 3 ∧
+        sampledHeight b lam p.1 - gridOrigin4 p 3 ≤
+          prefixHeightOrigin b lam N (timePhase b N p.1) (prefixInputOrigin b N p.1) - gridOrigin4 p 3 - lam^N*RF + 2*lam^N*RF
+      rw [hy]
+      have lN : 0 ≤ lam^N := pow_nonneg lp.le N
+      constructor <;> nlinarith [mul_le_mul_of_nonneg_left hb'.1 lN, mul_le_mul_of_nonneg_left hb'.2 lN]
+  -- cell labels of a box
+  let rangeI (r : (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState) (i : Fin 4) : Finset ℤ :=
+    Finset.Icc ⌊(2:ℝ)^J * lo r i⌋ ⌊(2:ℝ)^J * lo r i + (2:ℝ)^J * wd i⌋
+  let A (r : (ParentObservation × (Fin 4 → ℝ)) × PrefixGraphState) := Fintype.piFinset (rangeI r)
+  have cellIn (r) (y : Fin 4 → ℝ) (hy : (r, y) ∈ box) : translatedCell 0 y J ∈ A r := by
+    apply Fintype.mem_piFinset.2; intro i
+    obtain ⟨l1, l2⟩ := hy i
+    have zp : (0:ℝ) ≤ 2^J := by positivity
+    change ⌊(2:ℝ)^J * (y i - 0)⌋ ∈ _
+    rw [sub_zero]
+    exact Finset.mem_Icc.2 ⟨Int.floor_le_floor (mul_le_mul_of_nonneg_left l1 zp),
+      Int.floor_le_floor (by rw [← mul_add]; exact mul_le_mul_of_nonneg_left l2 zp)⟩
+  have wdp (i : Fin 4) : 0 ≤ wd i := by
+    simp only [wd]; split_ifs
+    · exact βp.le
+    · positivity
+    · positivity
+  have cardA (r) : ((A r).card : ℝ) ≤ ((2:ℝ)^J * β + 2) * ((2:ℝ)^J * C + 2)^3 := by
+    simp only [A, Fintype.card_piFinset, Fin.prod_univ_four, Nat.cast_mul]
+    have c (i : Fin 4) : ((rangeI r i).card : ℝ) ≤ (2:ℝ)^J * wd i + 2 :=
+      card_Icc_floor_le (mul_nonneg (by positivity) (wdp i))
+    have w1 : wd 1 ≤ C := by
+      simp only [wd, C, show (1:Fin 4) ≠ 0 by decide, show (1:Fin 4) ≠ 3 by decide, if_false]; linarith
+    have w2 : wd 2 ≤ C := by
+      simp only [wd, C, show (2:Fin 4) ≠ 0 by decide, show (2:Fin 4) ≠ 3 by decide, if_false]; linarith
+    have w3 : wd 3 ≤ C := by
+      simp only [wd, C, show (3 : Fin 4) ≠ 0 by decide, if_false, if_true]
+      have : lam^N ≤ 1 := pow_le_one₀ lp.le h1.le
+      have : 2 * lam^N * RF ≤ 2 * RF := by
+        have := mul_le_mul_of_nonneg_right this RFp.le; linarith
+      linarith
+    have w0 : wd 0 = β := by simp [wd]
+    have z2 : (0:ℝ) ≤ 2^J := by positivity
+    have e1 : (2:ℝ)^J * wd 1 + 2 ≤ (2:ℝ)^J * C + 2 := by linarith [mul_le_mul_of_nonneg_left w1 z2]
+    have e2 : (2:ℝ)^J * wd 2 + 2 ≤ (2:ℝ)^J * C + 2 := by linarith [mul_le_mul_of_nonneg_left w2 z2]
+    have e3 : (2:ℝ)^J * wd 3 + 2 ≤ (2:ℝ)^J * C + 2 := by linarith [mul_le_mul_of_nonneg_left w3 z2]
+    have c0 : ((rangeI r 0).card : ℝ) ≤ (2:ℝ)^J * β + 2 := by have := c 0; rwa [w0] at this
+    have n0 : (0:ℝ) ≤ (rangeI r 0).card := Nat.cast_nonneg _
+    have n1 : (0:ℝ) ≤ (rangeI r 1).card := Nat.cast_nonneg _
+    have n2 : (0:ℝ) ≤ (rangeI r 2).card := Nat.cast_nonneg _
+    have n3 : (0:ℝ) ≤ (rangeI r 3).card := Nat.cast_nonneg _
+    calc ((rangeI r 0).card : ℝ) * (rangeI r 1).card * (rangeI r 2).card * (rangeI r 3).card
+        ≤ ((2:ℝ)^J * β + 2) * ((2:ℝ)^J * C + 2) * ((2:ℝ)^J * C + 2) * ((2:ℝ)^J * C + 2) := by
+          have q0 : (0:ℝ) ≤ (2:ℝ)^J * C + 2 := by positivity
+          have q1 : (0:ℝ) ≤ (2:ℝ)^J * β + 2 := by positivity
+          exact mul_le_mul (mul_le_mul (mul_le_mul c0 ((c 1).trans e1) n1 q1) ((c 2).trans e2) n2
+            (mul_nonneg q1 q0)) ((c 3).trans e3) n3 (mul_nonneg (mul_nonneg q1 q0) q0)
+      _ = _ := by ring
+  -- integrability and the entropy identity with a global range
+  obtain ⟨Rb', -, bnd'⟩ := liftedSample_coord_bound hb hs h1 hc
+  let Acell := Fintype.piFinset (fun _ : Fin 4 => Finset.Icc (⌊(2:ℝ)^J * (-(Rb'+2))⌋) (⌊(2:ℝ)^J * (Rb'+2)⌋))
+  have rangeL : ∀ᵐ p ∂P, translatedCell 0 (v p) J ∈ Acell := Eventually.of_forall fun p => by
+    apply Fintype.mem_piFinset.2; intro i
+    have zp : (0:ℝ) ≤ 2^J := by positivity
+    have bi : |v p i| ≤ Rb' + 2 := by
+      have G0 := (unitRep_spec (p.2 i)).1
+      change |liftedSample b lam c p.1 i - unitRep (p.2 i)| ≤ Rb' + 2
+      have := abs_sub (liftedSample b lam c p.1 i) (unitRep (p.2 i))
+      rw [abs_of_nonneg G0.1] at this
+      linarith [G0.2, bnd' p.1 i]
+    change ⌊(2:ℝ)^J * (v p i - 0)⌋ ∈ _
+    rw [sub_zero]
+    exact Finset.mem_Icc.2 ⟨Int.floor_le_floor (mul_le_mul_of_nonneg_left (by linarith [neg_abs_le (v p i)]) zp),
+      Int.floor_le_floor (mul_le_mul_of_nonneg_left (by linarith [le_abs_self (v p i)]) zp)⟩
+  obtain ⟨iI, iE, eqI⟩ := finite_conditional_information P mrec mv cellLab Acell rangeL
+  have eqI' : (∫ p, I p ∂P) = ∫ p, observationEntropy (condDistrib v rec P (rec p)) (fun y => translatedCell 0 y J) ∂P := by
+    rw [← eqI]; rfl
+  rw [eqI']
+  have Kp : 0 < ((2:ℝ)^J * β + 2) * ((2:ℝ)^J * C + 2)^3 := by positivity
+  have each : ∀ᵐ p ∂P, observationEntropy (condDistrib v rec P (rec p)) (fun y => translatedCell 0 y J) ≤
+      Real.log (((2:ℝ)^J * β + 2) * ((2:ℝ)^J * C + 2)^3) := by
+    filter_upwards [condDistrib_ae_mem P mrec mv mbox (Eventually.of_forall inbox)] with p hp
+    have hs' : ∀ᵐ y ∂condDistrib v rec P (rec p), translatedCell 0 y J ∈ A (rec p) :=
+      hp.mono fun y hy => cellIn _ _ hy
+    refine (observationEntropy_le_log_card _ cellLab _ hs').trans ?_
+    have pos : (0:ℝ) < (A (rec p)).card := by
+      obtain ⟨y, hy⟩ := hs'.exists
+      exact_mod_cast Finset.card_pos.2 ⟨_, hy⟩
+    exact Real.log_le_log pos (cardA _)
+  calc (∫ p, observationEntropy (condDistrib v rec P (rec p)) (fun y => translatedCell 0 y J) ∂P)
+      ≤ ∫ _p, Real.log (((2:ℝ)^J * β + 2) * ((2:ℝ)^J * C + 2)^3) ∂P :=
+        integral_mono_ae iE (integrable_const _) each
+    _ = _ := by simp
+
 end Takagi
