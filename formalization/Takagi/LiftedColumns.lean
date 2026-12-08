@@ -697,4 +697,78 @@ theorem lifted_column_deficit {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<la
     (mul_pos (show (0:ℝ)<(l:ℝ) by exact_mod_cast hl) lnpos) tp.le
   exact bound.trans (by change 1/((l:ℝ)*Real.log 2)<ε/2 at small; linarith)
 
+/-- **The lifted CP limit with mean one bit and vanishing column deficits.** -/
+theorem lifted_cp_column {b lam : ℝ} {c : ℂ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) (hc : ‖c‖<1)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b) (erg : Ergodic phaseShift (η : Measure PhaseSpace)) :
+    let N (n : ℕ) := ⌊(Real.log 2/Real.log b)*n⌋₊
+    let len (n : ℕ) := n*n-1
+    let P₀ := intervalSourceLaw (η : Measure PhaseSpace)
+    let P := P₀.prod (gridShiftLaw 4)
+    let M := (windowDepthLaw len).prod P
+    let s (p : LiftedSource) := parentObservation b 0 p.1
+    let o (p : LiftedSource) : Fin 4 → ℝ := fun i => unitRep (p.2 i)
+    let u (p : LiftedSource) := liftedSample b lam c p.1
+    let ws (n : ℕ) (p : LiftedSource) := prefixGraphState b (N n) p.1
+    let mark (p : LiftedSource) : LiftedMark := ((s p, o p), u p)
+    let z := mark ∘ Prod.snd
+    let Y n := sampledWindowPair P len s o u (ws n) n
+    ∃ t : ℝ, 0<t ∧ t≤1 ∧
+      (∀ᵐ x ∂P₀, Tendsto (fun r : ℝ => Real.log ((parentHeightKernel hb hs h1 (parentObservation b 0 x)).real
+        (Metric.ball (sampledHeight b lam x) r))/Real.log r) (𝓝[>] 0) (𝓝 t)) ∧
+      ∃ (k : ℕ → ℕ) (Q : Kernel _ (HPair 3)),
+      StrictMono k ∧ IsMarkovKernel Q ∧ MarkedSampleLimit M z Y k Q ∧
+      (∀ᵐ q ∂M.map z, DyadicCP (Q q) ∧ ∀ᵐ p ∂Q q, p.2 ∉ rationalCubeFaces 4 ∧ p.1.val (rationalCubeFaces 4)=0) ∧
+      Real.log 2 ≤ ∫ p, dyadicEntropy 1 p.2.1 ∂(M.map z ⊗ₘ Q) ∧
+      ∀ ε : ℝ, 0<ε → ∀ᶠ l : ℕ in atTop, ∀ m : ℕ, (∫ p, hColumnSliceDeficit t m l p.2 ∂(M.map z ⊗ₘ Q)) ≤ ε := by
+  intro N len P₀ P M s o u ws mark z Y
+  obtain ⟨k,Q,mk,mQ,lim,prop,mean⟩ := lifted_cp_entropy_ge_one_bit (c := c) hb hs h1 hc η stat erg
+  obtain ⟨t,tp,t1,hr,col⟩ := lifted_column_deficit (c := c) hb hs h1 hc η stat erg
+  letI := mQ
+  refine ⟨t,tp,t1,hr,k,Q,mk,mQ,lim,prop,mean,?_⟩
+  have ms : Measurable s := (measurable_parentObservation b 0).comp measurable_fst
+  have ma : Measurable o := measurable_gridOrigin4
+  have mu : Measurable u := (measurable_liftedSample hb hs h1 hc).comp measurable_fst
+  have mw (n : ℕ) : Measurable (ws n) :=
+    (((measurable_parentObservation b (N n)).prodMk ((prefixInputOrigin_wholePast b (N n)).mono
+      (wholePast_le b (N n)) le_rfl))).comp measurable_fst
+  have mz : Measurable z := ((ms.prodMk ma).prodMk mu).comp measurable_snd
+  have my n : Measurable (Y n) := (selected_cell_pair P len ms ma mu (mw n) n).1
+  have cmp (n j : ℕ) : N n ≤ heightPrefixDepth lam (n+j) := by
+    have lp := (inv_pos.mpr (zero_lt_one.trans hb)).trans hs
+    have li := (one_lt_inv₀ lp).2 h1
+    have ib : lam⁻¹≤b := by simpa using (inv_le_inv₀ lp (inv_pos.mpr (zero_lt_one.trans hb))).2 hs.le
+    apply Nat.floor_mono
+    apply mul_le_mul (div_le_div_of_nonneg_left (Real.log_nonneg (by norm_num)) (Real.log_pos li)
+      (Real.log_le_log (inv_pos.mpr lp) ib)) (by exact_mod_cast Nat.le_add_right n j) (Nat.cast_nonneg _)
+      (div_nonneg (Real.log_nonneg (by norm_num)) (Real.log_pos li).le)
+  intro ε hp
+  filter_upwards [col (ε/2) (half_pos hp)] with l hl
+  intro m
+  have conv := lim.h_column_deficit M mz my prop tp.le m l
+  obtain ⟨K0, hK0⟩ := eventually_atTop.1 (hl m)
+  have far : ∀ᶠ i in atTop, K0 ≤ k i := mk.tendsto_atTop.eventually_ge_atTop K0
+  have ev : ∀ᶠ i in atTop, (∫ x, hColumnSliceDeficit t m l (Y (k i) x) ∂M) ≤ ε/2 := by
+    filter_upwards [far] with i hi
+    let n := k i
+    have bound p : ‖hColumnSliceDeficit (a := 3) t m l p‖≤t := by
+      have z := hColumnSliceDeficit_bounds (a := 3) tp.le m l p
+      simpa only [Real.norm_eq_abs,abs_of_nonneg z.1] using z.2
+    have avg := sampled_window_mean_test P len ms ma mu (mw n) n _ (measurable_hColumnSliceDeficit (a := 3) t m l) t bound
+    change (∫ x, hColumnSliceDeficit t m l (Y n x) ∂M) ≤ _
+    rw [avg]
+    let data x := ((s x,o x),ws n x)
+    have each (j : ℕ) : (∫ x, hColumnSliceDeficit (a := 3) t m l (cellWindowPair P data o u (n+j) x) ∂P) ≤ ε/2 := by
+      have cell (x : LiftedSource) : translatedCell (o x) (u x) (n+j)=translatedCell 0 (liftedPoint b lam c x) (n+j) := by
+        funext i; simp [translatedCell,liftedPoint,u,o,gridOrigin4]
+      have point (x : LiftedSource) : translatedCellPoint (o x) (u x) (n+j)=
+          translatedCellPoint 0 (liftedPoint b lam c x) (n+j) := by
+        funext i; apply Subtype.ext; simp [translatedCellPoint,liftedPoint,u,o,gridOrigin4]
+      unfold cellWindowPair; simp_rw [cell,point]
+      exact hK0 (n+j) (hi.trans (Nat.le_add_right _ _)) (N n) (cmp n j)
+    have avgb := Finset.sum_le_sum (s := Finset.range (len n+1)) (fun j _ => each j)
+    have size : 0<((len n+1:ℕ):ℝ) := by positivity
+    rw [←div_eq_inv_mul]; apply (div_le_iff₀ size).2
+    simpa only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,mul_comm (ε/2)] using avgb
+  exact (le_of_tendsto conv ev).trans (half_le_self hp.le)
+
 end Takagi
