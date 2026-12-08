@@ -63,7 +63,7 @@ theorem abs_tent_sub_le (x y : ℝ) : |tent x - tent y| ≤ |x - y| := by
 theorem tent_periodic : Function.Periodic tent 1 := tent_add_one
 
 /-- The profile on the circle. -/
-def ctent : PhaseCircle → ℝ := tent_periodic.lift
+noncomputable def ctent : PhaseCircle → ℝ := tent_periodic.lift
 
 @[simp] theorem ctent_coe (x : ℝ) : ctent (x : PhaseCircle) = tent x := rfl
 

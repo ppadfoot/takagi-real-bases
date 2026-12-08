@@ -255,3 +255,23 @@ run_cmd do
 #print axioms Takagi.height_one_of_contracting_conjugate
 #print axioms Takagi.unitSlow_height_one
 #print axioms Takagi.theoremA
+
+-- Theorem B (polygonal profiles)
+#print axioms Takagi.one_le_polyGraph_dim
+#print axioms Takagi.polyGraph_dim_le
+#print axioms Takagi.cancelling_iff_fourierCond
+#print axioms Takagi.exceptional_pairs_effective
+#print axioms Takagi.exceptional_pairs
+#print axioms Takagi.periodic_cancelling
+#print axioms Takagi.phase_spectrum_of_exceptional
+#print axioms Takagi.fourierMoments_restricted
+#print axioms Takagi.digitLaw_map_add
+#print axioms Takagi.translation_mem_closure_unitSum
+#print axioms Takagi.Prof.transcendental_ergodic_height_one
+#print axioms Takagi.Prof.nonunit_ergodic_height_one
+#print axioms Takagi.Prof.complexConj_ergodic_height_one
+#print axioms Takagi.Prof.height_one_of_contracting_conjugate
+#print axioms Takagi.Prof.ergodic_height_one_all
+#print axioms Takagi.Polygonal.exists_PLProfile
+#print axioms Takagi.polygonal_sharp
+#print axioms Takagi.theoremB

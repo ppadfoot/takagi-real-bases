@@ -296,7 +296,7 @@ def jsgn {M N u v : ℕ} : JPos M N u v → ℤ
   | Sum.inr _ => 1
 
 /-- Linear part of the position of an atom. -/
-def jlin {M N u v : ℕ} (q : JPos M N u v) : EVar N (JAux N) → ℤ :=
+noncomputable def jlin {M N u v : ℕ} (q : JPos M N u v) : EVar N (JAux N) → ℤ :=
   fun e => if e = jvar q then jsgn q else 0
 
 /-- Constant part of the position of an atom. -/
@@ -336,11 +336,11 @@ noncomputable instance {M : ℕ} (c : Fin M → ℝ) (τ : ℝ) (N : ℕ) (wts :
     DecidableEq (JSch c τ N wts u v) := by unfold JSch; infer_instance
 
 /-- Root equation for the first state. -/
-def rootX {N : ℕ} (v : ℕ) (k : Fin N) : EVar N (JAux N) → ℤ :=
+noncomputable def rootX {N : ℕ} (v : ℕ) (k : Fin N) : EVar N (JAux N) → ℤ :=
   fun e => (if e = rXV k then (v:ℤ) else 0) - (if e = xV k then 1 else 0)
 
 /-- Root equation for the second state. -/
-def rootY {N : ℕ} (u : ℕ) (k : Fin N) : EVar N (JAux N) → ℤ :=
+noncomputable def rootY {N : ℕ} (u : ℕ) (k : Fin N) : EVar N (JAux N) → ℤ :=
   fun e => (if e = rYV k then (u:ℤ) else 0) - (if e = yV k then 1 else 0)
 
 /-- The transition system of the jump equation. -/

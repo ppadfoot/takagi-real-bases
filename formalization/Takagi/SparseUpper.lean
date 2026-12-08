@@ -19,7 +19,7 @@ def sparseSeries (q : ℝ → ℝ) (b lam : ℝ) (n : ℕ → ℕ) (w : ℕ → 
   ∑' k, lam ^ n k * q (w k + b ^ n k * x)
 
 /-- The first `K` terms. -/
-def sparseHead (q : ℝ → ℝ) (b lam : ℝ) (n : ℕ → ℕ) (w : ℕ → ℝ) (K : ℕ) (x : ℝ) : ℝ :=
+noncomputable def sparseHead (q : ℝ → ℝ) (b lam : ℝ) (n : ℕ → ℕ) (w : ℕ → ℝ) (K : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range K, lam ^ n k * q (w k + b ^ n k * x)
 
 /-- The terms from `K` on. -/

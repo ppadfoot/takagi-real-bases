@@ -202,7 +202,7 @@ theorem image_comp_piece {κ : Type*} (f : κ → ι) (z : ι → PhaseCircle) (
 def dotT (k : ι → ℤ) (x : ι → PhaseCircle) : PhaseCircle := ∑ i, k i • x i
 
 /-- Integer pairing on the reals. -/
-def dotR (k : ι → ℤ) (X : ι → ℝ) : ℝ := ∑ i, (k i : ℝ) * X i
+noncomputable def dotR (k : ι → ℤ) (X : ι → ℝ) : ℝ := ∑ i, (k i : ℝ) * X i
 
 theorem dotT_add (k : ι → ℤ) (x y : ι → PhaseCircle) : dotT k (x + y) = dotT k x + dotT k y := by
   simp [dotT, smul_add, Finset.sum_add_distrib]

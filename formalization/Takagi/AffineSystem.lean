@@ -70,7 +70,7 @@ section pullback
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 
 /-- Pullback of an equation along a map of variables. -/
-def pullEq (φ : ι → κ) (k : ι → ℤ) : κ → ℤ := fun v => ∑ e, if φ e = v then k e else 0
+noncomputable def pullEq (φ : ι → κ) (k : ι → ℤ) : κ → ℤ := fun v => ∑ e, if φ e = v then k e else 0
 
 theorem dotT_pullEq (φ : ι → κ) (k : ι → ℤ) (y : κ → PhaseCircle) :
     dotT (pullEq φ k) y = dotT k (y ∘ φ) := by
