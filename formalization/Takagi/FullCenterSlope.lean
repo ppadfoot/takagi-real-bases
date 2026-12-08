@@ -75,7 +75,7 @@ theorem futureLift_centre_shift (V : PhaseSpace) (b x : ℝ) (j : ℕ) :
   exact ⟨m, by rw [hm]; ring⟩
 
 /-- **The piece slope is the full centre slope at the centre of the sample.** -/
-theorem pieceSlope_eq_fullCenterSlope (b lam : ℝ) {c : ℂ} (nz : c ≠ 0) (w : ℂ) (V : PhaseSpace) (x : ℝ)
+theorem pieceSlope_eq_fullCenterSlope (b lam : ℝ) {c : ℂ} (w : ℂ) (V : PhaseSpace) (x : ℝ)
     (fin : EventuallyConst pieceDefault (pieceCode b c w V x)) :
     pieceSlope b lam c w V x = fullCenterSlope b lam c (V + translationOrbit b x) w := by
   set V' := V + translationOrbit b x
