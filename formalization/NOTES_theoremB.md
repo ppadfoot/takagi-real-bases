@@ -72,9 +72,9 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
     `ball_bound`.
   * `SparseDimension.lean`: `const_absorb`, `mass_bound`, `sparse_dimH_ge`,
     `sparse_dimH_eq` (ratio → R), `sparse_dimH_eq_one` (ratio → ∞).
-  * Remaining for B3: Lipschitz one-sided sum of a cancelling phase, the affine
-    piece of `q = ψ(·+a) - ψ`, decomposition of the modified phase, shear
-    invariance, the exponent sequences, assembly.
+  * `PhaseSpectrum.lean`: increasing knot / affine increment, Lipschitz one-sided
+    sums of cancelling phases, shear invariance, `modPhase_series`, sequences
+    `seqR`, `seqInf`, and **`phase_spectrum_of_exceptional`** (B3 done).
 * Part 5 (B1, general profiles) — not started. Note: the Theorem A development
   hard-codes the tent (`tent`, `tentSlope` in ~40 files); B1 requires
   generalising the kink-direction and conjugate-height layers to arbitrary
