@@ -369,6 +369,166 @@ theorem vertical (t : ℕ) : ∀ (j : ℕ) (ω : Address b n ℓ k0) (y r : ℝ)
       field_simp
       ring
 
+/-- **Mass of a small square.** The children of the cylinder at depth `j` that can carry
+mass near the centre are counted horizontally and vertically. -/
+theorem ball_mass (j : ℕ) (ω : Address b n ℓ k0) (r : ℝ) (hr : 0 < r) (hr2 : r < ℓ / b ^ n (k0 + j))
+    (φ : ℝ) (hφ : 0 ≤ φ)
+    (child : ∀ i : Fin (nChild b n ℓ (k0 + j)),
+      addrLaw b n ℓ k0 {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j i) (j+1) ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω'') -
+          sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω)| ≤ r} ≤
+          ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ)) :
+    addrLaw b n ℓ k0 {ω' | |addrPoint b n w p0 ℓ k0 m0 ω' - addrPoint b n w p0 ℓ k0 m0 ω| ≤ r ∧
+        |sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω') -
+          sparseSeries q b lam n w (addrPoint b n w p0 ℓ k0 m0 ω)| ≤ r} ≤
+      ENNReal.ofReal (cylMass b n ℓ k0 (j+1) *
+        min (2 * r * b ^ n (k0 + j + 1) + 2)
+          ((2 * r + c * ℓ * lam ^ n (k0 + j + 1) + 2 * (M * lam ^ n (k0 + j + 2) / (1 - lam)) +
+            2 * (K * (b * lam) ^ (n (k0 + j) + 1) / (b * lam - 1) * (ℓ / b ^ n (k0 + j + 1)))) /
+            (c / 2 * (b * lam) ^ n (k0 + j) / b ^ n (k0 + j + 1)) + 1) * φ) := by
+  classical
+  have hbig' : ∀ j', BigGap K b lam n ℓ c (k0 + j') := fun j' => hbig _ (by omega)
+  set X := addrPoint b n w p0 ℓ k0 m0
+  set y := sparseSeries q b lam n w (X ω)
+  set k := k0 + j with hkdef
+  set L := addrLeft b n w p0 ℓ k0 m0 ω j with hL
+  set first := firstChild b n w p0 k L
+  set l : ℕ → ℝ := fun i => goodLeft b n w p0 (k+1) (first + i)
+  set v : ℕ → ℝ := fun i => sparseHead q b lam n w (k+1) (l i)
+  set N := nChild b n ℓ k
+  set E := M * lam ^ n (k+2) / (1 - lam)
+  set Lip := K * (b * lam) ^ (n k + 1) / (b * lam - 1)
+  set Δ := Lip * (ℓ / b ^ n (k+1))
+  set a := y - lam ^ n (k+1) * (q p0 + c * ℓ) - r - E - Δ
+  set W := 2 * r + c * ℓ * lam ^ n (k+1) + 2 * E + 2 * Δ
+  set σ := c / 2 * (b * lam) ^ n k / b ^ n (k+1)
+  have B1 := H.B0 (k+1)
+  have l0 := H.l0
+  have Lip0 : 0 ≤ Lip := div_nonneg (mul_nonneg K.2 (pow_pos (zero_lt_one.trans H.ρ1) _).le) (by linarith [H.ρ1])
+  have E0 : 0 ≤ E := div_nonneg (mul_nonneg H.M0 (pow_pos l0 _).le) (by linarith [H.h1])
+  have Δ0 : 0 ≤ Δ := mul_nonneg Lip0 (H.len_pos (k+1)).le
+  have W0 : 0 ≤ W := by have := H.c_pos; have := H.ℓ_pos; positivity
+  have σ0 : 0 < σ := by have := H.c_pos; have := pow_pos (zero_lt_one.trans H.ρ1) (n k); positivity
+  have inParent : ∀ i < N, l i ∈ Icc L (L + ℓ / b ^ n k) := by
+    intro i hi
+    have := H.child_fit w (hbig' j) L i hi
+    exact ⟨this.1, by linarith [this.2, H.len_pos (k+1)]⟩
+  let hw := X ω - r - ℓ / b ^ n (k+1)
+  let qual := (Finset.range N).filter (fun i => v i ∈ Icc a (a + W) ∧ l i ∈ Icc hw (hw + (2 * r + ℓ / b ^ n (k+1))))
+  let childSet : ℕ → Set (Address b n ℓ k0) := fun i =>
+    if h : i < N then {ω'' | ω'' ∈ PiNat.cylinder (Function.update ω j (⟨i, h⟩ : Fin N)) (j+1) ∧
+      |sparseSeries q b lam n w (X ω'') - y| ≤ r} else ∅
+  have cover : {ω' | |X ω' - X ω| ≤ r ∧ |sparseSeries q b lam n w (X ω') - y| ≤ r} ⊆
+      ⋃ i ∈ qual, childSet i := by
+    rintro ω' ⟨hx, hq⟩
+    have sep : (1 - ℓ) / b ^ n (k0 + j) ≥ ℓ / b ^ n (k0 + j) :=
+      div_le_div_of_nonneg_right (by linarith [H.ℓ_le]) (H.B0 _).le
+    have agree : ∀ i < j, ω' i = ω i :=
+      H.agree_of_close w m0 hbig' (lt_of_le_of_lt hx (hr2.trans_le sep))
+    have hi : ((ω' j : Fin N) : ℕ) < N := (ω' j).isLt
+    have hLeft : addrLeft b n w p0 ℓ k0 m0 ω' j = L := addrLeft_eq_of_agree w m0 agree
+    have hl : addrLeft b n w p0 ℓ k0 m0 ω' (j+1) = l (ω' j) := by
+      rw [point_in_child w m0 ω' j, hLeft]
+    have mem := H.addrPoint_mem w m0 hbig' ω' (j+1)
+    rw [hl, show k0 + (j+1) = k + 1 by omega] at mem
+    refine mem_iUnion₂.2 ⟨(ω' j : ℕ), Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_, ?_⟩, ?_⟩
+    · have taff := H.term_on_good w (k := k+1) (m := first + (ω' j : ℕ)) (x := X ω') mem
+      have tlo : q p0 ≤ q (w (k+1) + b ^ n (k+1) * X ω') := by
+        rw [taff]
+        have : goodLeft b n w p0 (k+1) (first + (ω' j : ℕ)) ≤ X ω' := mem.1
+        simp only [goodLeft] at this
+        rw [div_le_iff₀ B1] at this
+        have := H.c_pos
+        nlinarith
+      have thi : q (w (k+1) + b ^ n (k+1) * X ω') ≤ q p0 + c * ℓ := by
+        rw [taff]
+        have : X ω' ≤ goodLeft b n w p0 (k+1) (first + (ω' j : ℕ)) + ℓ / b ^ n (k+1) := mem.2
+        simp only [goodLeft] at this
+        rw [div_add_div_same, le_div_iff₀ B1] at this
+        have := H.c_pos
+        nlinarith
+      have decomp : sparseSeries q b lam n w (X ω') = sparseHead q b lam n w (k+1) (X ω') +
+          lam ^ n (k+1) * q (w (k+1) + b ^ n (k+1) * X ω') + sparseTail q b lam n w (k+2) (X ω') :=
+        H.series_decomp w (k+1) (X ω')
+      have tail : |sparseTail q b lam n w (k+2) (X ω')| ≤ E :=
+        sparse_tail_abs H.bdd l0.le H.h1 H.mono (b := b) (w := w) (k+2) (X ω')
+      have lip := sparse_head_lip H.lip H.b0 l0 H.ρ1 H.mono (w := w) k (l (ω' j)) (X ω')
+      have dist : |l (ω' j) - X ω'| ≤ ℓ / b ^ n (k+1) := by
+        rw [abs_sub_comm, abs_of_nonneg (by linarith [mem.1])]; linarith [mem.2]
+      have lipb : |v (ω' j) - sparseHead q b lam n w (k+1) (X ω')| ≤ Δ :=
+        lip.trans (mul_le_mul_of_nonneg_left dist Lip0)
+      obtain ⟨tl1, tl2⟩ := abs_le.1 tail
+      obtain ⟨lb1, lb2⟩ := abs_le.1 lipb
+      obtain ⟨q1, q2⟩ := abs_le.1 hq
+      have lp := pow_pos l0 (n (k+1))
+      have m1 : lam ^ n (k+1) * q p0 ≤ lam ^ n (k+1) * q (w (k+1) + b ^ n (k+1) * X ω') :=
+        mul_le_mul_of_nonneg_left tlo lp.le
+      have m2 : lam ^ n (k+1) * q (w (k+1) + b ^ n (k+1) * X ω') ≤ lam ^ n (k+1) * (q p0 + c * ℓ) :=
+        mul_le_mul_of_nonneg_left thi lp.le
+      constructor
+      · simp only [a]; linarith
+      · simp only [a, W]; linarith
+    · obtain ⟨x1, x2⟩ := abs_le.1 hx
+      constructor
+      · simp only [hw]; linarith [mem.2]
+      · simp only [hw]; linarith [mem.1]
+    · simp only [childSet, dif_pos hi]
+      refine ⟨fun i hi' => ?_, hq⟩
+      by_cases h : i = j
+      · subst h; simp
+      · rw [Function.update_of_ne h]; exact agree i (by omega)
+  have meas := (measure_mono cover).trans ((measure_biUnion_finset_le qual childSet).trans
+    (Finset.sum_le_card_nsmul qual _ (ENNReal.ofReal (cylMass b n ℓ k0 (j+1) * φ)) (fun i hi => by
+      have hiN : i < N := Finset.mem_range.1 (Finset.mem_filter.1 hi).1
+      simp only [childSet, dif_pos hiN]
+      exact child ⟨i, hiN⟩)))
+  -- counting
+  have spread : ∀ i i', i ≤ i' → i' < N → σ * (i' - i) ≤ v i' - v i := by
+    intro i i' hii hi'
+    have k1 : 1 ≤ k := by omega
+    have bg : BigGap K b lam n ℓ c (k - 1) := hbig _ (by omega)
+    have hx := inParent i (lt_of_le_of_lt hii hi')
+    have hx' := inParent i' hi'
+    have hlL : L = goodLeft b n w p0 k (addrIdx b n w p0 ℓ k0 m0 ω j) := rfl
+    rw [hlL] at hx hx'
+    have hl' : l i ≤ l i' := by
+      simp only [l]; rw [goodLeft_add, goodLeft_add]
+      have : (i:ℝ) ≤ i' := by exact_mod_cast hii
+      have := div_le_div_of_nonneg_right this B1.le
+      linarith
+    have st := H.head_steep w k1 bg hx hx' hl'
+    have dl : l i' - l i = ((i':ℝ) - i) / b ^ n (k+1) := by
+      simp only [l]; rw [goodLeft_add, goodLeft_add]; ring
+    rw [dl] at st
+    have : σ * ((i':ℝ) - i) = c / 2 * (b * lam) ^ n k * (((i':ℝ) - i) / b ^ n (k+1)) := by
+      simp only [σ]; ring
+    rw [this]; exact st
+  have spreadH : ∀ i i', i ≤ i' → i' < N → (1 / b ^ n (k+1)) * (i' - i) ≤ l i' - l i := by
+    intro i i' _ _
+    simp only [l]; rw [goodLeft_add, goodLeft_add]; apply le_of_eq; ring
+  have cntV := card_window_le v σ0 spread a W W0
+  have cntH := card_window_le l (one_div_pos.2 B1) spreadH hw (2 * r + ℓ / b ^ n (k+1))
+    (by have := H.len_pos (k+1); linarith)
+  have subV : qual ⊆ (Finset.range N).filter (fun i => v i ∈ Icc a (a + W)) :=
+    fun i hi => Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hi).1, (Finset.mem_filter.1 hi).2.1⟩
+  have subH : qual ⊆ (Finset.range N).filter (fun i => l i ∈ Icc hw (hw + (2 * r + ℓ / b ^ n (k+1)))) :=
+    fun i hi => Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hi).1, (Finset.mem_filter.1 hi).2.2⟩
+  have cV : (qual.card : ℝ) ≤ W / σ + 1 := (Nat.cast_le.2 (Finset.card_le_card subV)).trans cntV
+  have cH : (qual.card : ℝ) ≤ 2 * r * b ^ n (k+1) + 2 := by
+    refine (Nat.cast_le.2 (Finset.card_le_card subH)).trans (cntH.trans ?_)
+    rw [div_div_eq_mul_div, div_one, add_mul, div_mul_cancel₀ _ B1.ne']
+    linarith [H.ℓ_le]
+  refine meas.trans ?_
+  rw [nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+  apply ENNReal.ofReal_le_ofReal
+  have cm := cylMass_pos b n ℓ k0 (j+1)
+  have hmin : (qual.card : ℝ) ≤ min (2 * r * b ^ n (k0 + j + 1) + 2)
+      ((2 * r + c * ℓ * lam ^ n (k0 + j + 1) + 2 * (M * lam ^ n (k0 + j + 2) / (1 - lam)) +
+        2 * (K * (b * lam) ^ (n (k0 + j) + 1) / (b * lam - 1) * (ℓ / b ^ n (k0 + j + 1)))) /
+        (c / 2 * (b * lam) ^ n (k0 + j) / b ^ n (k0 + j + 1)) + 1) := le_min cH cV
+  calc (qual.card : ℝ) * (cylMass b n ℓ k0 (j+1) * φ) = cylMass b n ℓ k0 (j+1) * qual.card * φ := by ring
+    _ ≤ _ := by gcongr
+
 end SparseLowerHyp
 
 end Takagi
