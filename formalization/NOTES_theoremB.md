@@ -87,7 +87,24 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
   * `PhaseSpectrum.lean`: increasing knot / affine increment, Lipschitz one-sided
     sums of cancelling phases, shear invariance, `modPhase_series`, sequences
     `seqR`, `seqInf`, and **`phase_spectrum_of_exceptional`** (B3 done).
-* Part 5 (B1, general profiles) — not started. Note: the Theorem A development
-  hard-codes the tent (`tent`, `tentSlope` in ~40 files); B1 requires
-  generalising the kink-direction and conjugate-height layers to arbitrary
-  slope step functions.
+* Part 5 (B1, general profiles) — in progress. Plan:
+  * The Theorem A development hard-codes the tent (≈130 files mention tent-dependent
+    definitions). Approach: generalized copies in `Takagi/Prof/` (namespace
+    `Takagi.Prof`), with a class `Profile` (normalized: 1-periodic, 1-Lipschitz,
+    values in `[0, 1/2]`, piecewise affine with finitely many knots). Theorem A files
+    stay untouched. Dimension statements are invariant under `ψ ↦ aψ + c`, so the
+    normalization is no loss.
+  * Phase A: transfer layer (`StationaryHeightOne` ⇒ dimension `D` and exact
+    dimensionality) for a profile; the uniform oscillation witness comes from
+    compactness and the absence of cancelling phases instead of the first harmonic.
+  * Phase B: transcendental bases — resampling past coordinates on a fine grid
+    `j/K` (instead of half-period flips); slope values are separated, so digit trees
+    give Fourier moments.
+  * Phase C: `|P(0)| ≥ 2` — the paper's route: H-invariance of stationary laws makes the
+    conditional past-slope law explicit (Haar on the past fibre `G₀`); dichotomy via
+    the variance (`v = 0` set is shift invariant); `v = 0` a.s. ⇒ `F` invariant under
+    `⋃ Gₙ`, dense in `H` (character separation + extension via Stone–Weierstrass and
+    Haar, `remote_frequency_eq_zero`) ⇒ cancelling phase; `v > 0` ⇒ resampling.
+  * Phase D: `|P(0)| = 1` — contracting conjugate: generalize kink lattices to knot
+    types with jumps `Δᵢ`, the unmatched-kink lemma with domination after `h` levels.
+  * Phase E: assembly `theoremB`.
