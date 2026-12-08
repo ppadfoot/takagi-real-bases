@@ -61,7 +61,19 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
   * `ExceptionalPairs.lean`: residue copy, reduction to rational pairs,
     `exceptional_rational` (u ≤ M₋, u ≤ M₊, v/(uL) root of a nonzero member of
     `jumpPolys`), `exceptional_pairs_effective`, `exceptional_pairs` (B4).
-* Part 3 (B2, periodic witness) — not started.
+* Part 3 (B2, periodic witness) — done:
+  * `TorusPieces.lean`: pieces `z + π(W)` of tori, countable hitting times, the covering
+    lemma (a piece covered by finitely many pieces lies in one), finite decomposition of
+    integer-affine sets (compactness), stabilization of decreasing finite unions of pieces
+    (Dershowitz–Manna order on the dimensions of maximal pieces).
+  * `PartitionTangent.lean`: tangent spaces described by equalities; the closing lemma
+    `partSub_end_sub_start` (`ρ⁻¹J - I` injective).
+  * `AffineSystem.lean`: labelled affine transition systems on tori; `exists_periodic`
+    (a bi-infinite path implies a periodic path: stabilization, a cycle of pieces,
+    tangent closing).
+  * `JumpPaths.lean`: bounded solutions ⇒ Fourier conditions (`fourierCond_of_jump`); the
+    transition system of the jump equation (atoms, labels, block schemes); both directions
+    of the encoding; `periodic_cancelling_rat`, **`periodic_cancelling`** (B2 done).
 * Part 4 (B3, spectrum / Barański) — sparse-series theorem done:
   * `SparseUpper.lean`: `sparseSeries`, head/tail bounds, split square cover,
     `sparse_unit_null`, `sparse_dimH_le`, `sparse_dimH_le_of_ratio`, `sparse_dimH_le_one`.
