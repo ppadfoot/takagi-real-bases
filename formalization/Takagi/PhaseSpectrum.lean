@@ -195,9 +195,62 @@ theorem dimH_graph_shear (f g : ℝ → ℝ) {C : ℝ≥0} (hg : LipschitzWith C
     rw [image_image]
   have e2 : (fun z : ℂ => (⟨z.re, z.im + (-g) z.re⟩ : ℂ)) '' ((fun x : ℝ => (⟨x, f x + g x⟩ : ℂ)) '' J) =
       (fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J := by
-    rw [image_image]; congr 1; funext x; simp
+    rw [image_image]; simp
   apply le_antisymm
   · rw [← e1]; exact (shear_lipschitz g hg).dimH_image_le _
   · rw [← e2]; exact (shear_lipschitz (-g) hg.neg).dimH_image_le _
+
+/-! ### Changing the phase on a sparse set -/
+
+open Classical in
+/-- The phase `V`, shifted by `a` at the indices `n_k`, with prescribed values on `P`. -/
+def modPhase (V : ℕ → ℝ) (a : ℝ) (n : ℕ → ℕ) (P : Finset ℕ) (θ0 : ℕ → ℝ) (m : ℕ) : ℝ :=
+  if m ∈ P then θ0 m else if m ∈ Set.range n then V m + a else V m
+
+theorem modPhase_series {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {b lam : ℝ} (hl : 0 < lam) (h1 : lam < 1)
+    (V : ℕ → ℝ) (a : ℝ) {n : ℕ → ℕ} (hn : StrictMono n) (P : Finset ℕ) (θ0 : ℕ → ℝ)
+    (hdisj : ∀ k, n k ∉ P) (x : ℝ) :
+    polySeries ψ b lam (modPhase V a n P θ0) x =
+      polySeries ψ b lam V x + sparseSeries (fun t => ψ (t + a) - ψ t) b lam n (fun k => V (n k)) x +
+        ∑ m ∈ P, lam ^ m * (ψ (θ0 m + b ^ m * x) - ψ (V m + b ^ m * x)) := by
+  classical
+  obtain ⟨M, bdd⟩ := hψ.bounded
+  have M0 : 0 ≤ M := (norm_nonneg _).trans (bdd 0)
+  set G : ℕ → ℝ := fun m => lam ^ m * (ψ (V m + b ^ m * x + a) - ψ (V m + b ^ m * x))
+  set f : ℕ → ℝ := fun m => lam ^ m * ψ (V m + b ^ m * x)
+  set g : ℕ → ℝ := (Set.range n).indicator G
+  set h : ℕ → ℝ := fun m => if m ∈ P then lam ^ m * (ψ (θ0 m + b ^ m * x) - ψ (V m + b ^ m * x)) else 0
+  have term : ∀ m, lam ^ m * ψ (modPhase V a n P θ0 m + b ^ m * x) = f m + g m + h m := by
+    intro m
+    simp only [modPhase, f, g, h, G]
+    by_cases hP : m ∈ P
+    · have hr : m ∉ Set.range n := by rintro ⟨k, rfl⟩; exact hdisj k hP
+      rw [if_pos hP, Set.indicator_of_not_mem hr, if_pos hP]; ring
+    · rw [if_neg hP, if_neg hP]
+      by_cases hr : m ∈ Set.range n
+      · rw [if_pos hr, Set.indicator_of_mem hr]; ring_nf
+      · rw [if_neg hr, Set.indicator_of_not_mem hr]; ring
+  have geo := summable_geometric_of_lt_one hl.le h1
+  have sf : Summable f := (geo.mul_left M).of_norm_bounded _ (fun m => by
+    simp only [f, norm_mul, Real.norm_of_nonneg (pow_pos hl _).le]
+    rw [mul_comm]; exact mul_le_mul_of_nonneg_right (bdd _) (pow_pos hl _).le)
+  have sG : Summable G := (geo.mul_left (2 * M)).of_norm_bounded _ (fun m => by
+    simp only [G, norm_mul, Real.norm_of_nonneg (pow_pos hl _).le]
+    rw [mul_comm]
+    refine mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans ?_) (pow_pos hl _).le
+    linarith [bdd (V m + b ^ m * x + a), bdd (V m + b ^ m * x)])
+  have sg : Summable g := sG.indicator _
+  have sh : Summable h := summable_of_ne_finset_zero (s := P) (fun m hm => by simp [h, hm])
+  unfold polySeries
+  rw [tsum_congr term, (sf.add sg).tsum_add sh, sf.tsum_add sg]
+  congr 1
+  · congr 1
+    unfold sparseSeries
+    rw [← hn.injective.tsum_eq (f := g) (fun m hm =>
+      by_contra fun hr => hm (Set.indicator_of_not_mem hr _))]
+    apply tsum_congr; intro k
+    simp only [g, Set.indicator_of_mem (Set.mem_range_self k), G]
+  · rw [tsum_eq_sum (s := P) (fun m hm => by simp [h, hm])]
+    apply Finset.sum_congr rfl; intro m hm; simp [h, hm]
 
 end Takagi
