@@ -435,5 +435,267 @@ theorem slopeVar_dichotomy (q0 : 0 ≤ q) (q1 : q < 1) (hq : 0 < q) {b : ℝ}
 
 end Dichotomy
 
+/-! ### Rare bad depths along digit paths -/
+
+theorem exists_small_threshold {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsProbabilityMeasure μ]
+    {f : α → ℝ} (mf : Measurable f) (hpos : ∀ᵐ x ∂μ, 0 < f x) {ε : ℝ} (hε : 0 < ε) :
+    ∃ d : ℝ, 0 < d ∧ μ.real {x | f x < d} < ε := by
+  set s : ℕ → Set α := fun n => {x | f x < 1 / ((n:ℝ) + 1)}
+  have ms : ∀ n, MeasurableSet (s n) := fun n => measurableSet_lt mf measurable_const
+  have anti : Antitone s := by
+    intro n m hnm x hx
+    simp only [s, mem_setOf_eq] at hx ⊢
+    refine lt_of_lt_of_le hx ?_
+    apply one_div_le_one_div_of_le (by positivity); exact_mod_cast Nat.add_le_add_right hnm 1
+  have inter : μ (⋂ n, s n) = 0 := by
+    apply measure_mono_null _ (measure_zero_iff_ae_nmem.2 (hpos.mono fun x hx => not_le.2 hx) :
+      μ {x | f x ≤ 0} = 0)
+    intro x hx
+    simp only [mem_iInter, s, mem_setOf_eq] at hx
+    simp only [mem_setOf_eq]
+    by_contra hneg; push_neg at hneg
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hneg
+    linarith [hx n]
+  have lim := tendsto_measure_iInter_atTop (μ := μ) (fun n => (ms n).nullMeasurableSet) anti
+    ⟨0, measure_ne_top _ _⟩
+  rw [inter] at lim
+  obtain ⟨n, hn⟩ := (lim.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hε))).exists
+  refine ⟨1 / ((n:ℝ) + 1), by positivity, ?_⟩
+  rw [measureReal_def]
+  exact (ENNReal.toReal_lt_toReal (measure_ne_top _ _) ENNReal.ofReal_ne_top).2 hn |>.trans_le
+    (by rw [ENNReal.toReal_ofReal hε.le])
+
+section Digits
+variable {K : ℕ} [NeZero K] (P : ℤ[X])
+
+/-- A property of almost every phase holds after translation by almost every digit phase. -/
+theorem ae_translate_digits {b : ℝ} (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b) {Q : PhaseSpace → Prop}
+    (h : ∀ᵐ W ∂(η : Measure PhaseSpace), Q W) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), ∀ᵐ u ∂digitLaw K, Q (V + digitPhase P u) := by
+  set N := toMeasurable (η : Measure PhaseSpace) {W | ¬ Q W}
+  have hN : (η : Measure PhaseSpace) N = 0 := by
+    rw [measure_toMeasurable]; exact ae_iff.1 h
+  have mN : MeasurableSet N := measurableSet_toMeasurable _ _
+  have mT : Measurable (fun z : PhaseSpace × (ℕ → Fin K) => z.1 + digitPhase P z.2) :=
+    measurable_fst.add ((measurable_digitPhase P).comp measurable_snd)
+  have null : ((η : Measure PhaseSpace).prod (digitLaw K)) ((fun z => z.1 + digitPhase P z.2) ⁻¹' N) = 0 := by
+    rw [Measure.prod_apply_symm (mT mN)]
+    have : ∀ u : ℕ → Fin K, (η : Measure PhaseSpace) ((fun V => (V, u)) ⁻¹' ((fun z : PhaseSpace × (ℕ → Fin K) =>
+        z.1 + digitPhase P z.2) ⁻¹' N)) = 0 := by
+      intro u
+      have mp := stat.2 ⟨digitPhase P u, phys u⟩
+      change (η : Measure PhaseSpace) ((fun V => V + digitPhase P u) ⁻¹' N) = 0
+      rw [mp.measure_preimage mN.nullMeasurableSet, hN]
+    simp [this]
+  have ae := Measure.ae_ae_of_ae_prod (measure_zero_iff_ae_nmem.1 null)
+  filter_upwards [ae] with V hV
+  filter_upwards [hV] with u hu
+  by_contra hq
+  exact hu (subset_toMeasurable _ _ hq)
+
+theorem slopeVar_backShift_eq {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) (p0 : P.coeff 0 ≠ 0)
+    (hK : K = (P.coeff 0).natAbs) (V : PhaseSpace) (u : ℕ → Fin K) (l : ℕ) :
+    slopeVar (K := K) P q (backShift l (V + digitPhase P u)) =
+      slopeVar (K := K) P q (stateAt P V l (fun j : Fin l => u j)) := by
+  have e : backShift l (V + digitPhase P u) =
+      stateAt P V l (fun j : Fin l => u j) + digitPhase P (fun j => u (l + j)) := by
+    rw [stateAt, backShift_add, backShift_digitPhase P l u, backShift_add, ← add_assoc]
+    congr 3
+  rw [e, slopeVar_add P q0 q1 p0 hK]
+
+end Digits
+
+/-! ### Directions when the variance is positive -/
+
+section Positive
+variable {K : ℕ} [NeZero K] (P : ℤ[X])
+
+/-- Every value of a function of the digits with cylinder diameters `D r^k` lies in
+the essential support of its law. -/
+theorem value_mem_essSupport {f : (ℕ → Fin K) → ℝ} (mf : Measurable f) {D r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (diam : ∀ k (v w : ℕ → Fin K), (∀ i < k, v i = w i) → |f v - f w| ≤ D * r ^ k) (u₀ : ℕ → Fin K) :
+    ∀ s ∈ 𝓝 (f u₀), ((digitLaw K).map f) s ≠ 0 := by
+  intro s hs
+  obtain ⟨ε, εp, hε⟩ := Metric.mem_nhds_iff.1 hs
+  obtain ⟨M, hM⟩ : ∃ M : ℕ, D * r ^ M < ε := by
+    have lim : Tendsto (fun M : ℕ => D * r ^ M) atTop (𝓝 0) := by
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul D
+    exact (lim.eventually (gt_mem_nhds εp)).exists
+  let u0 : Fin M → Fin K := fun i => u₀ i
+  have sub : digitCyl M u0 ⊆ f ⁻¹' s := by
+    intro u hu
+    apply hε
+    rw [mem_ball, Real.dist_eq]
+    exact lt_of_le_of_lt (diam M u u₀ (fun i hi => hu ⟨i, hi⟩)) hM
+  intro zero
+  have h0 : digitLaw K (f ⁻¹' s) = 0 :=
+    le_antisymm ((Measure.le_map_apply mf.aemeasurable s).trans zero.le) (zero_le _)
+  have h1 := measure_mono_null sub h0
+  rw [digitLaw_cyl] at h1
+  simp at h1
+
+
+open Classical in
+set_option maxHeartbeats 1600000 in
+/-- **Directions with Fourier moments when the variance is positive.** -/
+theorem nonunit_dir_of_pos {b q : ℝ} (q0' : 0 < q) (q1 : q < 1) (p0 : P.coeff 0 ≠ 0)
+    (hK : K = (P.coeff 0).natAbs) (phys : ∀ u : ℕ → Fin K, digitPhase P u ∈ orbitGroup b)
+    (η : ProbabilityMeasure PhaseSpace) (stat : η ∈ stationaryLaws b)
+    (erg : Ergodic phaseShift (η : Measure PhaseSpace))
+    (hpos : ∀ᵐ T ∂(η : Measure PhaseSpace), 0 < slopeVar (K := K) P q T) :
+    ∀ᵐ V ∂(η : Measure PhaseSpace), ∃ ω : Measure ℝ, IsProbabilityMeasure ω ∧ FourierMoments ω ∧
+      ∀ᵐ a ∂ω, ∀ s ∈ 𝓝 a,
+        ((digitLaw K).map (fun u => pastSlopeAt q (V + digitPhase P u) - pastSlopeAt q V)) s ≠ 0 := by
+  have q0 := q0'.le
+  set B := q / (1 - q)
+  have Bp : 0 < B := div_pos q0' (by linarith)
+  have mv := measurable_slopeVar (K := K) P q0 q1
+  -- thresholds
+  have thr : ∀ i : ℕ, ∃ d : ℝ, 0 < d ∧ (η : Measure PhaseSpace).real {T | slopeVar (K := K) P q T < d} <
+      (1 / ((i:ℝ) + 1)) / 2 := fun i =>
+    exists_small_threshold (η : Measure PhaseSpace) mv hpos (by positivity)
+  choose d dpos dsmall using thr
+  set ε : ℕ → ℝ := fun i => 1 / ((i:ℝ) + 1)
+  have εpos : ∀ i, 0 < ε i := fun i => by positivity
+  -- the ergodic theorem along the backward shift
+  have erg' := backShift_ergodic η stat erg
+  set g : ℕ → PhaseSpace → ℝ := fun i => {T | slopeVar (K := K) P q T < d i}.indicator 1
+  have mg : ∀ i, Measurable (g i) := fun i =>
+    measurable_one.indicator (measurableSet_lt mv measurable_const)
+  have ig : ∀ i, Integrable (g i) (η : Measure PhaseSpace) := fun i =>
+    (integrable_const (1:ℝ)).indicator (measurableSet_lt mv measurable_const)
+  have intg : ∀ i, ∫ T, g i T ∂(η : Measure PhaseSpace) = (η : Measure PhaseSpace).real {T | slopeVar (K := K) P q T < d i} :=
+    fun i => integral_indicator_one (measurableSet_lt mv measurable_const)
+  have birk : ∀ᵐ W ∂(η : Measure PhaseSpace), ∀ i, Tendsto (fun n => timeMean (backShift 1) (g i) n W) atTop
+      (𝓝 ((η : Measure PhaseSpace).real {T | slopeVar (K := K) P q T < d i})) := by
+    rw [ae_all_iff]; intro i
+    have := ergodic_timeMean erg' (mg i) (ig i)
+    rwa [intg i] at this
+  filter_upwards [ae_translate_digits P η stat phys birk] with V hV
+  -- the bad-depth counts along a digit path
+  set cnt : ℕ → ℕ → (ℕ → Fin K) → ℝ := fun i n u => ∑ l ∈ Finset.range n,
+    (if slopeVar (K := K) P q (stateAt P V l (fun j : Fin l => u j)) < d i then (1:ℝ) else 0)
+  have mcnt : ∀ i n, Measurable (cnt i n) := by
+    intro i n
+    apply Finset.measurable_sum; intro l _
+    exact (measurable_of_countable (fun p : Fin l → Fin K =>
+      if slopeVar (K := K) P q (stateAt P V l p) < d i then (1:ℝ) else 0)).comp
+      (measurable_pi_lambda _ fun j => measurable_pi_apply _)
+  have cnt_eq : ∀ i n u, cnt i n u = birkhoffSum (backShift 1) (g i) n (V + digitPhase P u) := by
+    intro i n u
+    simp only [cnt, birkhoffSum, g]
+    apply Finset.sum_congr rfl; intro l _
+    rw [backShift_iterate, indicator_apply]
+    simp only [mem_setOf_eq, Pi.one_apply]
+    rw [slopeVar_backShift_eq P q0 q1 p0 hK V u l]
+  have event : ∀ i, ∀ᵐ u ∂digitLaw K, ∃ N, ∀ n ≥ N, cnt i n u ≤ ε i * n := by
+    intro i
+    filter_upwards [hV] with u hu
+    have lim := hu i
+    have lt : (η : Measure PhaseSpace).real {T | slopeVar (K := K) P q T < d i} < ε i := by
+      have := dsmall i; simp only [ε]; linarith [εpos i]
+    obtain ⟨N, hN⟩ := eventually_atTop.1 ((lim.eventually (gt_mem_nhds lt)).and (eventually_gt_atTop 0))
+    refine ⟨N, fun n hn => ?_⟩
+    obtain ⟨h1, h2⟩ := hN n hn
+    have npos : (0:ℝ) < n := by exact_mod_cast h2
+    rw [cnt_eq]
+    unfold timeMean at h1
+    rw [div_lt_iff₀ npos] at h1
+    linarith
+  -- the good sets
+  set A : ℕ → ℕ → Set (ℕ → Fin K) := fun i N => {u | ∀ n ≥ N, cnt i n u ≤ ε i * n}
+  have mA : ∀ i N, MeasurableSet (A i N) := by
+    intro i N
+    simp only [A, setOf_forall]
+    exact MeasurableSet.iInter fun n => MeasurableSet.iInter fun _ =>
+      measurableSet_le (mcnt i n) measurable_const
+  have mono : ∀ i, Monotone (A i) := fun i N N' h u hu n hn => hu n (le_trans h hn)
+  set δ : ℕ → ℝ≥0∞ := fun i => (2⁻¹ : ℝ≥0∞) ^ (i + 2)
+  have choiceN : ∀ i, ∃ N, digitLaw K (A i N)ᶜ ≤ δ i := by
+    intro i
+    have anti : Antitone fun N => (A i N)ᶜ := fun N N' h => compl_subset_compl.2 (mono i h)
+    have lim := tendsto_measure_iInter_atTop (μ := digitLaw K) (fun N => (mA i N).compl.nullMeasurableSet)
+      anti ⟨0, measure_ne_top _ _⟩
+    have zero : digitLaw K (⋂ N, (A i N)ᶜ) = 0 := by
+      rw [← compl_iUnion]
+      apply measure_zero_iff_ae_nmem.2
+      filter_upwards [event i] with u hu
+      obtain ⟨N, hN⟩ := hu
+      simp only [mem_compl_iff, not_not, mem_iUnion]
+      exact ⟨N, hN⟩
+    rw [zero] at lim
+    have δp : 0 < δ i := ENNReal.pow_pos (ENNReal.inv_pos.2 ENNReal.two_ne_top) _
+    obtain ⟨N, hN⟩ := (lim.eventually (gt_mem_nhds δp)).exists
+    exact ⟨N, hN.le⟩
+  choose N hN using choiceN
+  set F := ⋂ i, A i (N i)
+  have mF : MeasurableSet F := MeasurableSet.iInter fun i => mA i (N i)
+  have posF : digitLaw K F ≠ 0 := by
+    have cF : digitLaw K Fᶜ ≤ 2⁻¹ := by
+      rw [compl_iInter]
+      refine (measure_iUnion_le _).trans ((ENNReal.tsum_le_tsum hN).trans (le_of_eq ?_))
+      simp only [δ, pow_add, ENNReal.tsum_mul_right, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
+      rw [pow_two, ← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.two_ne_top, one_mul]
+    intro h0
+    have := prob_compl_eq_one_sub mF (μ := digitLaw K)
+    rw [h0, tsub_zero] at this
+    rw [this] at cF
+    exact absurd cF (by norm_num)
+  -- the slope function
+  set f : (ℕ → Fin K) → ℝ := fun u => pastSlopeAt q (V + digitPhase P u) - pastSlopeAt q V
+  have mf : Measurable f := ((measurable_pastSlopeAt q0 q1).comp
+    (measurable_const.add (measurable_digitPhase P))).sub measurable_const
+  have diam : ∀ k (v w : ℕ → Fin K), (∀ i < k, v i = w i) → |f v - f w| ≤ (2 * q / (1 - q)) * q ^ k := by
+    intro k v w hvw
+    simp only [f, sub_sub_sub_cancel_right]
+    apply pastSlopeAt_agree q0 q1 k
+    intro i hi
+    simp only [Pi.add_apply, digitPhase_agree P hvw i hi]
+  have rare : ∀ e > 0, ∃ (a p0 : ℝ) (good : ∀ k, (Fin k → Fin K) → Prop), 0 < a ∧ 0 < p0 ∧
+      (∀ k p, good k p → Spread (digitNode f k p) (a * q ^ k) p0) ∧
+      ∃ M : ℕ, ∀ u ∈ F, ∀ m ≥ M,
+        (((Finset.range m).filter (fun l => ¬ good l (fun i => u i))).card : ℝ) ≤ e * m := by
+    intro e he
+    obtain ⟨i, hi⟩ : ∃ i : ℕ, ε i ≤ e := by
+      obtain ⟨i, hi⟩ := exists_nat_one_div_lt he
+      exact ⟨i, by simp only [ε]; exact hi.le⟩
+    refine ⟨Real.sqrt (d i / 2), d i / (18 * B ^ 2),
+      fun k p => d i ≤ slopeVar (K := K) P q (stateAt P V k p),
+      Real.sqrt_pos.2 (by linarith [dpos i]), by have := dpos i; positivity, ?_, N i, ?_⟩
+    · intro k p hgood
+      haveI := slopeLaw_prob (K := K) P q0 q1 (stateAt P V k p)
+      have sp := spread_of_var (slopeLaw (K := K) P q (stateAt P V k p)) (slopeFun_bound P q0 q1 _)
+        (dpos i) hgood
+      have := spread_map_affine _ (c := (∑ j ∈ Finset.range k, q^(j+1) * slope (phaseLift
+        ((V + digitPhase P (extZero p)) (Int.negSucc j)))) - pastSlopeAt q V) (pow_pos q0' k) sp
+      rw [digitNode_eq P q0 q1 V (pastSlopeAt q V) p, mul_comm]
+      exact this
+    · intro u hu m hm
+      have hA : u ∈ A i (N i) := mem_iInter.1 hu i
+      have c1 := hA m hm
+      have e1 : (((Finset.range m).filter (fun l => ¬ d i ≤ slopeVar (K := K) P q
+          (stateAt P V l (fun j : Fin l => u j)))).card : ℝ) = cnt i m u := by
+        rw [Finset.card_filter]; push_cast
+        apply Finset.sum_congr rfl; intro l _
+        simp only [not_le]
+      rw [e1]
+      calc cnt i m u ≤ ε i * m := c1
+        _ ≤ e * m := mul_le_mul_of_nonneg_right hi (Nat.cast_nonneg _)
+  have D0 : 0 < 2 * q / (1 - q) := by have : 0 < 1 - q := by linarith
+                                      positivity
+  refine ⟨restrictedLaw f F, restrictedLaw_prob f mf F mF posF,
+    fourierMoments_restricted f mf D0 q0' q1 diam F mF posF rare, ?_⟩
+  -- the restricted law is carried by values of `f`
+  have supp : ∀ u, ∀ s ∈ 𝓝 (f u), ((digitLaw K).map f) s ≠ 0 :=
+    value_mem_essSupport mf q0 q1 diam
+  have mS := (isClosed_essSupport ((digitLaw K).map f)).measurableSet
+  unfold restrictedLaw
+  rw [Measure.ae_smul_measure_iff (ENNReal.inv_ne_zero.2 (measure_ne_top _ _)),
+    ae_map_iff mf.aemeasurable mS]
+  exact Eventually.of_forall fun u => supp u
+
+end Positive
+
 end Prof
 end Takagi
