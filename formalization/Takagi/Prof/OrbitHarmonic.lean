@@ -1,4 +1,5 @@
 import Takagi.Prof.Basic
+import Takagi.Prof.Series
 
 /-! # The two-sided height of a profile on the phase torus
 

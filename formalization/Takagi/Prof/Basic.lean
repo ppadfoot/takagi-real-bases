@@ -98,5 +98,9 @@ theorem lipschitz_ctent : LipschitzWith 1 ctent := by
 
 theorem continuous_ctent : Continuous ctent := lipschitz_ctent.continuous
 
+/-- No two-sided phase cancels: every two-sided increment function is somewhere nonzero. -/
+class NoCancel (b lam : ℝ) : Prop where
+  out : ∀ V : ℤ → ℝ, ∃ t : ℝ, height tent b lam V t ≠ 0
+
 end Prof
 end Takagi
