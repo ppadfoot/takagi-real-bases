@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.PhaseHeightDimension
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -31,7 +43,7 @@ for almost every phase of any ergodic physical law. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 

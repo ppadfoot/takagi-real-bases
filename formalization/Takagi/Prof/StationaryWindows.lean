@@ -1,8 +1,8 @@
+import Takagi.Prof.PLBasic
 import Takagi.StationaryWindows
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.CompactLaws
 
 /-! Stationary laws in a closed phase family and the finite selection used
@@ -10,36 +10,9 @@ to transfer stationary height estimates to every prescribed phase in it. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
-
-private lemma closed_concentrated {Y : Set PhaseSpace} (hc : IsClosed Y) :
-    IsClosed {μ : ProbabilityMeasure PhaseSpace | (μ : Measure PhaseSpace) Yᶜ = 0} := by
-  letI : MetricSpace PhaseSpace := TopologicalSpace.metrizableSpaceMetric PhaseSpace
-  rw [←isOpen_compl_iff]
-  apply isOpen_iff_mem_nhds.mpr
-  intro μ h
-  have pos : 0 < (μ : Measure PhaseSpace) Yᶜ := pos_iff_ne_zero.mpr h
-  have ev := eventually_lt_of_lt_liminf (pos.trans_le
-    (ProbabilityMeasure.le_liminf_measure_open_of_tendsto (tendsto_id (x := 𝓝 μ)) hc.isOpen_compl))
-  exact ev.mono (fun _ hx => hx.ne')
-
-private lemma physical_phase_mem {b : ℝ} {Y : Set PhaseSpace}
-    (sh : MapsTo phaseShift Y Y)
-    (tr : ∀ w : orbitGroup b, MapsTo (fun z : PhaseSpace => z+w.val) Y Y)
-    {V : PhaseSpace} (hV : V ∈ Y) (x : ℝ) (j : ℕ) : physicalPhase b V x j ∈ Y := by
-  let a (n : ℕ) (k : ℤ) := V (k+n)
-  have inside (n : ℕ) : a n ∈ Y := by
-    induction n with
-    | zero => simpa [a] using hV
-    | succ n ih =>
-      have eq : a (n+1) = phaseShift (a n) := by
-        funext k
-        change V (k+((n+1:ℕ):ℤ))=V (k+1+n)
-        push_cast; congr 1; omega
-      exact eq ▸ sh ih
-  exact tr ⟨translationOrbit b (b^j*x),(translationOrbit b).range.le_topologicalClosure ⟨_,rfl⟩⟩ (inside j)
 
 open scoped Classical in
 private lemma samplePhase_mass (S : Finset ℕ) (h : S.Nonempty) (θ : ℕ → PhaseSpace)

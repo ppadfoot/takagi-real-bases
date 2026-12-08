@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.HeightGridEntropy
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -33,19 +45,15 @@ endpoint grid may vary with the window. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 
-private theorem measurable_clipped_kernel {S : Type*} [MeasurableSpace S]
-    (κ : Kernel S ℝ) [IsMarkovKernel κ] (r : ℝ) :
-    Measurable (fun p : S × ℝ => clippedBallInfo (κ p.1) r p.2) := by
-  let K : Kernel (S × ℝ) ℝ := κ.comap Prod.fst measurable_fst
-  have B : MeasurableSet {v : (S × ℝ) × ℝ | dist v.2 v.1.2 < r} :=
-    measurableSet_lt (measurable_snd.dist measurable_fst.snd) measurable_const
-  have m : Measurable (fun p : S × ℝ => κ p.1 (ball p.2 r)) :=
-    Kernel.measurable_kernel_prodMk_left (κ := K) B
-  exact measurable_const.min (Real.measurable_log.comp m.ennreal_toReal).neg
+theorem parent_at_iterate (b : ℝ) (N : ℕ) (j : ℤ) (x : IntervalSource) :
+    parentObservation b j (intervalShift^[N] x) = parentObservation b (j+N) x := by
+  induction N generalizing j with
+  | zero => simp
+  | succ N ih => rw [Function.iterate_succ_apply',parentObservation_shift,ih]; push_cast; ring_nf
 
 theorem parent_height_bounded {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
     ∃ R : ℝ, 0≤R ∧ ∀ s, ∀ᵐ y ∂parentHeightKernel hb hs h1 s, y∈Icc (-R) R := by
@@ -82,27 +90,5 @@ theorem terminal_height_entropy_bound {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam)
       simpa only [V,Real.norm_eq_abs,abs_of_nonneg (cap z).1] using (cap z).2)
   simpa only [integral_const,measureReal_univ_eq_one,one_smul] using integral_mono iv
     (integrable_const (-Real.log r+(2*R+5))) (fun z => (cap z).2)
-
-private theorem floor_mul_rate {c : ℝ} (hc : 0≤c) :
-    Tendsto (fun n : ℕ => (⌊c*n⌋₊:ℝ)/n) atTop (𝓝 c) := by
-  have low := tendsto_const_nhds (x := c) |>.sub ((tendsto_natCast_atTop_atTop (R := ℝ)).const_div_atTop 1)
-  rw [sub_zero] at low
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' low tendsto_const_nhds
-  · filter_upwards [eventually_gt_atTop 0] with n hn
-    have hp : (0:ℝ)<n := by exact_mod_cast hn
-    have h := Nat.lt_floor_add_one (c*n)
-    change c-1/(n:ℝ) ≤ _
-    rw [sub_le_iff_le_add,←add_div,le_div_iff₀ hp]; linarith
-  · filter_upwards [eventually_gt_atTop 0] with n hn
-    exact (div_le_iff₀ (show (0:ℝ)<n by exact_mod_cast hn)).2 (Nat.floor_le (mul_nonneg hc (Nat.cast_nonneg _)))
-
-private theorem small_mesh_of_rate {r : ℕ → ℝ} (pos : ∀ n, 0<r n) {c : ℝ} (hc : 0<c)
-    (rate : Tendsto (fun n : ℕ => -Real.log (r n)/n) atTop (𝓝 c)) : Tendsto r atTop (𝓝 0) := by
-  have deep : Tendsto (fun n => -Real.log (r n)) atTop atTop := by
-    apply (rate.pos_mul_atTop hc tendsto_natCast_atTop_atTop).congr'
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    exact div_mul_cancel₀ _ (by exact_mod_cast hn.ne')
-  have H := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp deep)
-  exact H.congr (fun n => by simp [Function.comp_def,Real.exp_log (pos n)])
 
 end Takagi.Prof

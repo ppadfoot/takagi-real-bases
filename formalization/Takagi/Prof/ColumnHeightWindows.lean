@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.ColumnHeightWindows
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -27,6 +39,7 @@ import Takagi.Prof.PrefixGraphLaw
 import Takagi.Prof.HeightWindowSampling
 import Takagi.Prof.PhaseHeightDimension
 import Takagi.Prof.HeightGridEntropy
+import Takagi.Prof.HorizontalGridEntropy
 import Takagi.Prof.PlanarEntropyWindow
 import Takagi.Prof.PrefixEntropyWindow
 import Takagi.Prof.RandomPrefixInformation
@@ -35,6 +48,8 @@ import Takagi.Prof.PlanarCP
 import Takagi.Prof.VerticalRefinement
 import Takagi.Prof.ComponentDeficit
 import Takagi.Prof.PlanarCPLower
+import Takagi.Prof.RealKinks
+import Takagi.Prof.KinkJump
 import Takagi.Prof.MarkedFlip
 import Takagi.Prof.ExponentialPieceModel
 import Takagi.ColumnWindows
@@ -51,22 +66,10 @@ deficit at the original prefix. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel weakLawProb
-
-private theorem mass_log_le_one' (a : ℝ≥0∞) (ha : a ≤ 1) : a * ENNReal.ofReal (-Real.log a.toReal) ≤ 1 := by
-  have ht : a ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top ha
-  set r := a.toReal
-  have ea : a = ENNReal.ofReal r := (ENNReal.ofReal_toReal ht).symm
-  rw [ea, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg]
-  apply ENNReal.ofReal_le_one.2
-  have hr : 0 ≤ r := ENNReal.toReal_nonneg
-  by_cases h : r = 0
-  · simp [h]
-  · have := mul_le_mul_of_nonneg_left (neg_le_neg (Real.neg_inv_le_log hr)) hr
-    simpa [mul_inv_cancel₀ h] using this
 
 /-- The realized column cell at the auxiliary prefix carries bounded
 information, once the columns are wide compared with the graph pieces. -/

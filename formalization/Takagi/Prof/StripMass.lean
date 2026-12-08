@@ -1,5 +1,10 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
 import Takagi.StripMass
+import Takagi.Prof.Series
+import Takagi.Prof.OrbitHarmonic
+import Takagi.Prof.Bounds
+import Takagi.Prof.Measure
+import Takagi.Prof.MeasureUpper
 import Takagi.Prof.Oscillation
 import Takagi.Prof.MassDistribution
 
@@ -9,27 +14,9 @@ throughout a positive proportion of the scales. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory Metric
 open scoped ENNReal Topology
-
-private theorem grid_cell {l s t : ℝ} {A : ℕ} (hA : 0 < A) (hs : 0 < s)
-    (ht : t ∈ Ico l (l+s)) : ∃ i : Fin A,
-      t ∈ Ico (l+i.val*(s/A)) (l+i.val*(s/A)+s/A) := by
-  have ha : 0 < (A:ℝ) := by exact_mod_cast hA
-  have hstep := div_pos hs ha
-  let z := (t-l)/(s/A)
-  have hz : 0 ≤ z := div_nonneg (sub_nonneg.mpr ht.1) hstep.le
-  have hza : z < A := by
-    apply (div_lt_iff₀ hstep).mpr
-    rw [show (A:ℝ)*(s/A) = s by field_simp]; linarith [ht.2]
-  let i : Fin A := ⟨⌊z⌋₊,(Nat.floor_lt hz).mpr hza⟩
-  refine ⟨i,?_,?_⟩
-  · have hh := (le_div_iff₀ hstep).mp (Nat.floor_le hz)
-    change ↑⌊z⌋₊*(s/A) ≤ t-l at hh
-    change l+↑⌊z⌋₊*(s/A) ≤ t; linarith
-  · have hh := (div_lt_iff₀ hstep).mp (Nat.lt_floor_add_one z)
-    change t < l+↑⌊z⌋₊*(s/A)+s/A; linarith
 
 /-- A common power gain for the lengths of square preimages. The center of
 the square need not lie on the graph. The decay parameters and the threshold
@@ -163,31 +150,5 @@ theorem tent_graphMeasure_power_gain {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < l
   intro z
   exact ((ENNReal.toReal_mono (measure_ne_top μ _) (measure_mono (ball_subset_ball hhi))).trans
     (hN n hn z)).trans (Real.rpow_le_rpow (pow_nonneg hp.le _) hlo.le hd0.le)
-
-/-- Every supercritical tent graph has Hausdorff dimension uniformly
-separated from one for a fixed base and amplitude, on every set with
-nonempty interior. This proof uses only the oscillation and strip counting. -/
-theorem tent_graph_dim_strict_lower {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) [NoCancel b lam] :
-    ∃ d : ℝ, 1 < d ∧ ∀ (θ : ℕ → ℝ) (I : Set ℝ), (interior I).Nonempty →
-      ENNReal.ofReal d ≤ dimH (graph b lam θ I) := by
-  obtain ⟨d,hd,law⟩ := tent_graphMeasure_power_gain hb hs h1
-  refine ⟨d,hd,?_⟩
-  intro θ I hi
-  obtain ⟨x,hx⟩ := hi
-  obtain ⟨u,v,_,hn,hsub⟩ := exists_Icc_mem_subset_of_mem_nhds (mem_interior_iff_mem_nhds.mp hx)
-  let J := Icc u v
-  have hj : (interior J).Nonempty := ⟨x,mem_interior_iff_mem_nhds.mpr hn⟩
-  have hbd := (isCompact_Icc (a:=u) (b:=v)).isBounded
-  have hl := (inv_pos.mpr (zero_lt_one.trans hb)).trans hs
-  letI := graphMeasure_probability (b:=b) hl.le h1 θ hj hbd
-  have hm : graphMeasure b lam θ J (graph b lam θ J) ≠ 0 :=
-    (graphMeasure_self (b:=b) hl.le h1 θ hj hbd) ▸ one_ne_zero
-  apply le_trans _ (dimH_mono (image_mono hsub) : dimH (graph b lam θ J) ≤ dimH (graph b lam θ I))
-  apply le_dimH_of_lower_ball_law (μ:=graphMeasure b lam θ J) _ hm
-  intro s _ hsd
-  apply Eventually.of_forall
-  intro z
-  filter_upwards [law θ J hj hbd,Ioo_mem_nhdsGT (by norm_num : (0:ℝ)<1)] with r hr hr01
-  exact (hr z).trans (Real.rpow_le_rpow_of_exponent_ge hr01.1 hr01.2.le hsd.le)
 
 end Takagi.Prof

@@ -1,4 +1,14 @@
+import Takagi.Prof.PLBasic
+import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
+import Takagi.Prof.RealKinks
+import Takagi.Prof.KinkJump
+import Takagi.Prof.ComplexKinks
+import Takagi.Prof.ComplexSlope
+import Takagi.Prof.ComplexSimplex
+import Takagi.Prof.KinkPlacement
+import Takagi.Prof.ComplexPlacement
+import Takagi.Prof.ComplexRescaling
 import Takagi.Prof.ComplexChildren
 import Mathlib.Topology.MetricSpace.PiNat
 

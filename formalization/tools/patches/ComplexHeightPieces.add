@@ -1,0 +1,40 @@
+
+theorem conjugate_future_crossings_finite {b c : ℝ} (hb : b ≠ 0) (hc : |c| < 1)
+    (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ w : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+w.val) (μ : Measure PhaseSpace) μ) :
+    ∀ᵐ V ∂(μ : Measure PhaseSpace), ∀ᶠ n : ℕ in atTop, ∀ w : ℝ, |w|≤1 →
+      pidx (phaseLift (V (n:ℤ))+c^n*w) = pidx (phaseLift (V (n:ℤ))) := by
+  obtain ⟨q,hcq,hq⟩ := exists_between hc
+  have qp := (abs_nonneg c).trans_lt hcq
+  have clear := stationary_scaled_avoids_knots hb qp.le hq μ inv (fun n => (n:ℤ))
+    (fun n => q^n) (fun n => (abs_of_pos (pow_pos qp n)).le)
+  filter_upwards [clear] with V h
+  obtain ⟨d,hd,H⟩ := h
+  have small := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (abs_nonneg c) qp.le)
+    ((div_lt_one qp).2 hcq)).eventually_lt_const hd
+  filter_upwards [small] with n hn
+  intro w hw
+  have step : |(c/q)^n*w| < d := by
+    rw [abs_mul,abs_pow,abs_div,abs_of_pos qp]
+    exact (mul_le_of_le_one_right (pow_nonneg (div_nonneg (abs_nonneg c) qp.le) n) hw).trans_lt hn
+  have e : q^n*((c/q)^n*w) = c^n*w := by rw [←mul_assoc,←mul_pow,mul_div_cancel₀ _ qp.ne']
+  simpa only [e] using H _ step n
+
+theorem complex_future_crossings_finite {b : ℝ} {c : ℂ} (hb : b≠0) (hc : ‖c‖<1)
+    (μ : ProbabilityMeasure PhaseSpace)
+    (inv : ∀ g : orbitGroup b, MeasurePreserving (fun z : PhaseSpace => z+g.val) (μ : Measure PhaseSpace) μ) :
+    ∀ᵐ V ∂(μ : Measure PhaseSpace), ∀ᶠ n : ℕ in atTop, ∀ w : ℂ, ‖w‖≤1 →
+      pidx (phaseLift (V (n:ℤ))+(c^n*w).re) = pidx (phaseLift (V (n:ℤ))) := by
+  have finite := conjugate_future_crossings_finite (c := ‖c‖) hb (by simpa using hc) μ inv
+  filter_upwards [finite] with V hv
+  filter_upwards [hv] with n hn
+  intro w hw
+  by_cases zero : ‖c‖^n=0
+  · have cp : c^n=0 := norm_eq_zero.mp (by simpa using zero)
+    simp [cp]
+  have pos := lt_of_le_of_ne (pow_nonneg (norm_nonneg c) n) (Ne.symm zero)
+  have bound : |(c^n*w).re|≤‖c‖^n := (Complex.abs_re_le_norm _).trans (by
+    rw [norm_mul,norm_pow]; exact mul_le_of_le_one_right pos.le hw)
+  have H := hn ((c^n*w).re/‖c‖^n) (by rwa [abs_div,abs_of_pos pos,div_le_one pos])
+  rwa [mul_div_cancel₀ _ zero] at H
+

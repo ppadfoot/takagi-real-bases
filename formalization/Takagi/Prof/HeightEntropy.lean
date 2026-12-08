@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.HeightEntropy
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -13,7 +14,7 @@ are conclusions. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 

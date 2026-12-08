@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.ComplexPhysicalDirections
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -12,9 +13,7 @@ import Takagi.Prof.ComplexRescaling
 import Takagi.Prof.ComplexChildren
 import Takagi.Prof.ComplexCantorCoding
 import Takagi.Prof.ComplexCantorGeometry
-import Takagi.Prof.ComplexCantorEscape
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.ComplexDirectionMeasure
 import Takagi.PhaseMarginals
 

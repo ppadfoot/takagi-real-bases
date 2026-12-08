@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.HeightBranch
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -11,7 +12,7 @@ in the entropy theorem. The phase changes by the actual physical translation. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 

@@ -1,5 +1,8 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
+import Takagi.Prof.OrbitHarmonic
 import Takagi.MeasureUpper
+import Takagi.Prof.Series
+import Takagi.Prof.Bounds
 import Takagi.Prof.Measure
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
@@ -9,7 +12,7 @@ Strict Hölder exponents approaching the critical exponent suffice here. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory Metric
 open scoped Topology ENNReal
 

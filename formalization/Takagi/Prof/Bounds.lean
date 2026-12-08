@@ -1,6 +1,7 @@
+import Takagi.Prof.PLBasic
 import Takagi.Prof.OrbitHarmonic
-import Takagi.Prof.Basic
 import Takagi.Bounds
+import Takagi.Prof.Series
 import Takagi.Cover
 
 /-! Dimension bounds obtained by summing the interpolated increments of the tent. -/
@@ -9,7 +10,7 @@ set_option linter.unusedSectionVars false
 open Set Filter MeasureTheory Metric
 open scoped ENNReal NNReal Topology
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 theorem tent_increment_rpow (x y : ℝ) {a : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1) :
     |tent x - tent y| ≤ |x-y| ^ a := by
   by_cases hd : |x-y| ≤ 1
@@ -53,19 +54,6 @@ theorem graph_dim_le_endpoint {b lam a : ℝ} (hb : 1 < b) (hl : 0 < lam)
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds ha)] with u hlt hpos
   exact graph_dim_le_of_ratio (zero_lt_one.trans hb) hl.le h1 hpos.le ((show u < a from hlt).le.trans ha1)
     ((mul_lt_mul_of_pos_left (Real.rpow_lt_rpow_of_exponent_lt hb hlt) hl).trans_le hs) phase I
-
-theorem graph_dim_eq_one {b lam : ℝ} (hb : 1 < b) (hl : 0 < lam)
-    (hs : lam ≤ b⁻¹) (phase : ℕ → ℝ) {I : Set ℝ} (hi : (interior I).Nonempty) :
-    dimH (graph b lam phase I) = 1 := by
-  have hb0 := zero_lt_one.trans hb
-  have h1 := hs.trans_lt ((inv_lt_one₀ hb0).mpr hb)
-  refine le_antisymm ?_ (one_le_graph_dim _ _ _ hi)
-  have hprod : lam * b ^ (1:ℝ) ≤ 1 := by
-    rw [Real.rpow_one]
-    calc
-      _ ≤ b⁻¹*b := mul_le_mul_of_nonneg_right hs hb0.le
-      _ = 1 := inv_mul_cancel₀ hb0.ne'
-  simpa only [show (2:ℝ)-1=1 by norm_num, ENNReal.ofReal_one] using graph_dim_le_endpoint hb hl h1 zero_lt_one le_rfl hprod phase I
 
 theorem graph_dim_supercritical_upper {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam)
     (h1 : lam < 1) (phase : ℕ → ℝ) (I : Set ℝ) :

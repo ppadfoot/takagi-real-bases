@@ -1,9 +1,20 @@
+import Takagi.Prof.PLBasic
 import Takagi.TrajectoryEntropy
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
@@ -21,7 +32,7 @@ import Takagi.Prof.BallTransfer
 import Takagi.Prof.TransferDensity
 import Takagi.Prof.SharpTransfer
 import Takagi.Prof.HeightPower
-import Takagi.StationaryCoding
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.IntervalHeightBound
 import Takagi.HaarErgodic
 
@@ -30,7 +41,7 @@ only the stationary, shift-ergodic phase law. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 
@@ -75,6 +86,9 @@ private theorem support_of_joint {S X : Type*} [MeasurableSpace S] [MeasurableSp
 theorem measurable_sampledHeight {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
     Measurable (sampledHeight b lam) :=
   (measurable_torusHeight hb hs h1).comp ((timePhase_measurable b 0).prodMk (timeInput_measurable 0))
+
+theorem measurable_parentObservation (b : ℝ) (j : ℤ) : Measurable (parentObservation b j) :=
+  (parentObservation_wholePast b j).mono (wholePast_le b j) le_rfl
 
 set_option maxHeartbeats 1200000 in
 theorem sampledHeight_support {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)

@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.ComplexDirectionMeasure
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -12,7 +13,7 @@ import Takagi.Prof.ComplexRescaling
 import Takagi.Prof.ComplexChildren
 import Takagi.Prof.ComplexCantorCoding
 import Takagi.Prof.ComplexCantorGeometry
-import Takagi.Prof.ComplexCantorEscape
+import Takagi.ComplexCantorEscape
 import Takagi.DirectionDecay
 
 /-! The direction measure for complex conjugates. A single physical parameter

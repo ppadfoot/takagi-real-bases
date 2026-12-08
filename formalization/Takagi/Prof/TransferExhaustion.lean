@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.TransferExhaustion
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -11,7 +12,6 @@ import Takagi.Prof.StripMass
 import Takagi.Prof.WitnessGrid
 import Takagi.Prof.GoodScales
 import Takagi.Prof.DyadicTransfer
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.WindowSquare
 import Takagi.Prof.StationaryWindows
 
@@ -20,7 +20,7 @@ almost every horizontal input. The sets are uniform across all test squares. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 

@@ -1,4 +1,4 @@
-import Takagi.Prof.PL
+import Takagi.Prof.PLBasic
 import Takagi.RealKinks
 
 /-! # Knot lattices of a piecewise affine profile

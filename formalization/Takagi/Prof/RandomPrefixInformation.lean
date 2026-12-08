@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.RandomPrefixInformation
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -27,6 +39,7 @@ import Takagi.Prof.PrefixGraphLaw
 import Takagi.Prof.HeightWindowSampling
 import Takagi.Prof.PhaseHeightDimension
 import Takagi.Prof.HeightGridEntropy
+import Takagi.Prof.HorizontalGridEntropy
 import Takagi.Prof.PlanarEntropyWindow
 import Takagi.Prof.PrefixEntropyWindow
 import Takagi.WindowInformation
@@ -38,12 +51,64 @@ from the fixed-shift prefix entropies, retaining the original parent. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 
+/-- All information visible at a given time is still visible at the next time.
+Dropping the latest label also requires reconstructing the previous phase. -/
+theorem wholePast_le_next {b : ℝ} (hb : b ≠ 0) (j : ℤ) :
+    wholePast b j ≤ wholePast b (j+1) := by
+  apply iSup_le
+  intro n
+  let m := wholePast b (j+1)
+  have obs : Measurable[m] (finiteObservation b (j+1) (n+1)) :=
+    Measurable.of_comap_le (show pastFiltration b (j+1) (n+1) ≤ m from le_iSup _ _)
+  let last : Fin (n+1) := Fin.last n
+  have start : j+1-((n+1:ℕ):ℤ)=j-n := by push_cast; ring
+  have digit : Measurable[m] (timeDigit b j) := by
+    have h := ((measurable_pi_apply last).comp obs.snd).fst
+    simpa [finiteObservation,trajectoryLabel,last,start] using h
+  have cut : Measurable[m] (timeCut b j) := by
+    have h := unitRep_preserving.measurable.comp ((measurable_pi_apply n).comp obs.fst.snd)
+    change Measurable[m] (fun z : IntervalSource => unitRep (futureDrivers b (j+1-((n+1:ℕ):ℤ)) z.2 (n+1))) at h
+    simpa only [start,futureDrivers_cut,sub_add_cancel] using h
+  have off : Measurable[m] (timeOffset b j) :=
+    ((measurable_of_countable (f := ((↑) : ℤ → ℝ))).comp digit).sub cut
+  have ph : Measurable[m] (timePhase b j) := by
+    have term : Measurable[m] (timePhase b (j+1)) := obs.fst.fst
+    have eq (z : IntervalSource) (i : ℤ) : timePhase b j z i =
+        timePhase b (j+1) z (i-1) - ((b^(i-1)*timeOffset b j z : ℝ) : PhaseCircle) := by
+      rw [(time_branch hb j z).2]
+      change _ = (timePhase b j z (i-1+1)+_) - _
+      rw [sub_add_cancel]; exact (add_sub_cancel_right _ _).symm
+    exact measurable_pi_lambda _ fun i => by
+      simp_rw [eq]
+      exact ((measurable_pi_apply _).comp term).sub
+        ((AddCircle.continuous_mk' 1).measurable.comp (measurable_const.mul off))
+  change MeasurableSpace.comap (finiteObservation b j n) _ ≤ m
+  apply Measurable.comap_le
+  apply Measurable.prodMk
+  · apply ph.prodMk
+    have h := obs.fst.snd
+    simpa only [finiteObservation,wordParameter,start] using h
+  · apply measurable_pi_lambda; intro i
+    have h := (measurable_pi_apply (Fin.castSucc i)).comp obs.snd
+    simpa only [finiteObservation,start,Fin.coe_castSucc] using h
+
+/-- A fixed initial mark can be retained when disintegrating at any later
+prefix. This covers the full initial parent, including its interval endpoints. -/
+theorem wholePast_zero_le_prefix {b : ℝ} (hb : b ≠ 0) (n : ℕ) :
+    wholePast b 0 ≤ wholePast b (n : ℤ) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih.trans (wholePast_le_next hb n)
+
 def planarSample (b lam : ℝ) (z : IntervalSource) : Fin 2 → ℝ :=
   planarCoordinates (timeInput 0 z,sampledHeight b lam z)
+
+def planarPrefixRecord (b : ℝ) (N : ℕ) (p : IntervalSource × (Fin 2 → PhaseCircle)) : PlanarPrefixRecord :=
+  ((parentObservation b 0 p.1,planarGridOrigin p.2),prefixGraphState b N p.1)
 
 /-- The shifted graph law remains valid after retaining any terminal-past observable. -/
 theorem random_grid_mark_condDistrib {S : Type*} [MeasurableSpace S] {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
@@ -91,6 +156,10 @@ theorem random_grid_prefix_condDistrib {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam
 theorem measurable_planarSample {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1) :
     Measurable (planarSample b lam) := measurable_planarCoordinates.comp
   ((timeInput_measurable 0).prodMk (measurable_sampledHeight hb hs h1))
+
+theorem measurable_planarPrefixRecord (b : ℝ) (N : ℕ) : Measurable (planarPrefixRecord b N) :=
+  (((measurable_parentObservation b 0).comp measurable_fst).prodMk (measurable_planarGridOrigin.comp measurable_snd)).prodMk
+    (((measurable_parentObservation b N).prodMk ((prefixInputOrigin_wholePast b N).mono (wholePast_le b N) le_rfl)).comp measurable_fst)
 
 /-- At every endpoint the expected original-cell information under the
 independent random grid equals the grid average of the fixed-shift prefix

@@ -1,5 +1,7 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
 import Takagi.TransferWindows
+import Takagi.Prof.Series
+import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.Oscillation
 import Takagi.TransferCount
 
@@ -9,7 +11,7 @@ and the actual length of that child. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set MeasureTheory
 
 private theorem scale_displacement {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1)

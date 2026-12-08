@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.HeightPower
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -12,7 +13,6 @@ import Takagi.Prof.WitnessGrid
 import Takagi.Prof.GoodScales
 import Takagi.Prof.DyadicTransfer
 import Takagi.Prof.WindowSquare
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.StationaryWindows
 import Takagi.Prof.TransferExhaustion
 import Takagi.Prof.BallTransfer
@@ -25,7 +25,7 @@ the physical phase law is singular. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 

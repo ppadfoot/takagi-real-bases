@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.SupportedPerturbation
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -27,6 +39,7 @@ import Takagi.Prof.PrefixGraphLaw
 import Takagi.Prof.HeightWindowSampling
 import Takagi.Prof.PhaseHeightDimension
 import Takagi.Prof.HeightGridEntropy
+import Takagi.Prof.HorizontalGridEntropy
 import Takagi.Prof.PlanarEntropyWindow
 import Takagi.Prof.PrefixEntropyWindow
 import Takagi.Prof.RandomPrefixInformation
@@ -35,9 +48,17 @@ import Takagi.Prof.PlanarCP
 import Takagi.Prof.VerticalRefinement
 import Takagi.Prof.ComponentDeficit
 import Takagi.Prof.PlanarCPLower
+import Takagi.Prof.RealKinks
+import Takagi.Prof.KinkJump
 import Takagi.Prof.MarkedFlip
 import Takagi.Prof.ExponentialPieceModel
+import Takagi.Prof.ConjugateLocalHeight
+import Takagi.Prof.KinkPlacement
+import Takagi.Prof.ConjugateDirectionLaw
+import Takagi.Prof.ConjugateSampling
+import Takagi.Prof.ConjugateFullDerivative
 import Takagi.Prof.ExternalEventHeight
+import Takagi.Prof.ErgodicHeightTransfer
 import Takagi.Prof.ColumnHeightWindows
 import Takagi.Prof.ColumnLimit
 import Takagi.RealConjugateHeightOne
@@ -55,7 +76,7 @@ Wu's nor any other external projection theorem is used. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal Topology
 attribute [local instance] weakLawCompact weakLawMetric weakLawMeasurable weakLawBorel weakLawProb

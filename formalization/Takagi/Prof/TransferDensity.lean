@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.TransferDensity
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -12,7 +13,6 @@ import Takagi.Prof.WitnessGrid
 import Takagi.Prof.GoodScales
 import Takagi.Prof.DyadicTransfer
 import Takagi.Prof.WindowSquare
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.StationaryWindows
 import Takagi.Prof.TransferExhaustion
 import Takagi.Prof.BallTransfer
@@ -23,39 +23,9 @@ on the restricted input sets into full-measure lower local dimension bounds. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory Metric
 open scoped ENNReal Topology
-
-private lemma dyadic_interpolate {μ : Measure ℂ} {T : Set ℂ} {c q : ℝ} (hc : 0<c) (hq : 0≤q)
-    (sample : ∀ᶠ n : ℕ in atTop, ∀ z : ℂ,
-      2*μ (T ∩ closedBall z (c*((2:ℝ)^(n+1))⁻¹)) ≤
-        ENNReal.ofReal ((c/2*((2:ℝ)^(n+1))⁻¹)^q)) :
-    ∀ᶠ r : ℝ in 𝓝[>] 0, ∀ z : ℂ,
-      2*μ (T ∩ closedBall z r) ≤ ENNReal.ofReal (r^q) := by
-  let t : ℝ := 1/2
-  have ht : 0<t := by norm_num [t]
-  have ht1 : t<1 := by norm_num [t]
-  have id (n : ℕ) : ((2:ℝ)^(n+1))⁻¹=t^(n+1) := by simp [t,inv_pow]
-  obtain ⟨N,hN⟩ := eventually_atTop.mp sample
-  filter_upwards [Ioo_mem_nhdsGT (mul_pos (mul_pos hc ht) (pow_pos ht N))] with r hr
-  let x := r/(c*t)
-  have xp : 0<x := div_pos hr.1 (mul_pos hc ht)
-  have xmax : x<t^N := (div_lt_iff₀ (mul_pos hc ht)).2 (by linarith [hr.2])
-  obtain ⟨n,lo,hi⟩ := exists_nat_pow_near_of_lt_one xp (xmax.le.trans (pow_le_one₀ ht.le ht1.le)) ht ht1
-  have index : N≤n := by
-    by_contra! less
-    have H := pow_le_pow_of_le_one ht.le ht1.le (show n+1≤N by omega)
-    exact (not_lt_of_ge H) (lo.trans xmax)
-  have high := (div_le_iff₀ (mul_pos hc ht)).1 hi
-  have low := (lt_div_iff₀ (mul_pos hc ht)).1 lo
-  intro z
-  have raw := hN n index z
-  rw [id] at raw
-  apply (mul_le_mul_left' (measure_mono (inter_subset_inter_right _ (closedBall_subset_closedBall ?_))) 2).trans
-    (raw.trans (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) ?_ hq)))
-  · rw [pow_succ]; linarith
-  · dsimp [t] at *; linarith
 
 /-- The factor 2 times the mass restricted by horizontal position is
 controlled by the square estimate after the Lipschitz shear. -/

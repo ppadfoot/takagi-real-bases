@@ -1,5 +1,6 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
 import Takagi.GoodScales
+import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.MeasureTheory.Integral.Indicator
@@ -8,7 +9,7 @@ import Mathlib.MeasureTheory.Integral.Indicator
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set MeasureTheory Filter
 open scoped Topology ENNReal
 

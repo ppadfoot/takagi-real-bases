@@ -1,10 +1,22 @@
+import Takagi.Prof.PLBasic
 import Takagi.PrefixGraphLaw
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.HeightBranch
+import Takagi.Prof.IntervalTrajectory
+import Takagi.Prof.FiniteBranchWord
+import Takagi.Prof.WordSampling
+import Takagi.Prof.WordDisintegration
+import Takagi.Prof.PastWindow
+import Takagi.Prof.PastWindowMass
+import Takagi.Prof.FiniteStateLaw
+import Takagi.Prof.FullPastLaw
+import Takagi.Prof.PastEndpoints
+import Takagi.Prof.ParentSampling
+import Takagi.Prof.LabelledSampling
 import Takagi.Prof.HeightEntropy
+import Takagi.Prof.StationaryCoding
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.Bounds
@@ -30,9 +42,27 @@ past at its terminal time. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal
+
+theorem prefixInputOrigin_wholePast (b : ℝ) (N : ℕ) :
+    Measurable[wholePast b N] (prefixInputOrigin b N) := by
+  have mo : Measurable[wholePast b N] (finiteObservation b N N) :=
+    Measurable.of_comap_le (show pastFiltration b N N ≤ wholePast b N from le_iSup _ _)
+  apply Finset.measurable_sum; intro i hi
+  let k : Fin N := ⟨i,Finset.mem_range.1 hi⟩
+  have md := (measurable_of_countable (f := ((↑) : ℤ → ℝ))).comp (((measurable_pi_apply k).comp mo.snd).fst)
+  have mc := unitRep_preserving.measurable.comp ((measurable_pi_apply i).comp mo.fst.snd)
+  have digit (z : IntervalSource) : ((finiteObservation b N N z).2 k).1=timeDigit b i z := by
+    simp [finiteObservation,trajectoryLabel,k]
+  have cut (z : IntervalSource) : unitRep ((finiteObservation b N N z).1.2 i)=timeCut b i z := by
+    simpa [finiteObservation,wordParameter] using futureDrivers_cut b 0 z i
+  have meas := (measurable_const (a := (b⁻¹)^(i+1))).mul (md.sub mc)
+  convert meas using 1
+  funext z
+  change _ * timeOffset b i z = _ * ((((finiteObservation b N N z).2 k).1 : ℝ) - unitRep ((finiteObservation b N N z).1.2 i))
+  rw [digit,cut]; rfl
 
 private theorem prefix_origin_succ (b : ℝ) (n : ℕ) (z : IntervalSource) :
     prefixInputOrigin b (n+1) z = prefixInputOrigin b n z + (b⁻¹)^(n+1)*timeOffset b n z := by
@@ -69,6 +99,9 @@ theorem prefix_height_pullback {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : 
     dsimp [d]; field_simp [bp.ne']
   rw [atZero,show torusHeight b lam (timePhase b 0 z) 0=0 by simp [torusHeight]] at E
   intro u; rw [H]; unfold prefixHeightOrigin; dsimp [d] at E; linarith
+
+def prefixGraphState (b : ℝ) (N : ℕ) (z : IntervalSource) : PrefixGraphState :=
+  (parentObservation b N z,prefixInputOrigin b N z)
 
 def prefixGraphPoint (b lam : ℝ) (N : ℕ) (p : PrefixGraphState × ℝ) : ℝ × ℝ :=
   let V := p.1.1.1.1

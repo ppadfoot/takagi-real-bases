@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.WindowSquare
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -19,7 +20,7 @@ all dependence on the individual choice made by each input. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set MeasureTheory Filter
 open scoped ENNReal
 

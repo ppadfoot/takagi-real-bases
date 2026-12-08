@@ -18,45 +18,6 @@ open scoped ENNReal Topology
 namespace Prof
 variable [PLProfile]
 
-/-! ### Past slopes -/
-
-/-- The slope of the negative-index part of the height. -/
-def pastSlope (q : ℝ) (V : ℤ → ℝ) : ℝ := ∑' k : ℕ, q^(k+1) * slope (V (Int.negSucc k))
-
-/-- The past slope at a circle-valued phase. -/
-def pastSlopeAt (q : ℝ) (W : PhaseSpace) : ℝ := pastSlope q (fun j => phaseLift (W j))
-
-theorem summable_pastSlope {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) (V : ℤ → ℝ) :
-    Summable (fun k : ℕ => q^(k+1) * slope (V (Int.negSucc k))) :=
-  ((summable_geometric_of_lt_one q0 q1).mul_left q).of_norm_bounded _ fun k => by
-    rw [norm_mul, Real.norm_of_nonneg (pow_nonneg q0 _), pow_succ, Real.norm_eq_abs]
-    calc q^k*q*|slope (V (Int.negSucc k))| ≤ q^k*q*1 :=
-          mul_le_mul_of_nonneg_left (abs_slope_le _) (by positivity)
-      _ = q * q^k := by ring
-
-theorem abs_pastSlope_le {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) (V : ℤ → ℝ) :
-    |pastSlope q V| ≤ q / (1 - q) := by
-  have S := summable_pastSlope q0 q1 V
-  have G : Summable (fun k : ℕ => q^(k+1)) := (summable_nat_add_iff 1).2 (summable_geometric_of_lt_one q0 q1)
-  rw [pastSlope, ← Real.norm_eq_abs]
-  refine (norm_tsum_le_tsum_norm S.norm).trans ((S.norm.tsum_le_tsum (fun k => ?_) G).trans_eq ?_)
-  · rw [norm_mul, Real.norm_of_nonneg (pow_nonneg q0 _)]
-    exact mul_le_of_le_one_right (pow_nonneg q0 _) (abs_slope_le _)
-  · rw [show (fun k : ℕ => q^(k+1)) = fun k => q * q^k by funext k; ring, tsum_mul_left,
-      tsum_geometric_of_lt_one q0 q1, div_eq_mul_inv]
-
-theorem measurable_pastSlope {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
-    Measurable (pastSlope q) := by
-  let f (j : ℕ) (U : ℤ → ℝ) := q^(j+1) * slope (U (Int.negSucc j))
-  apply measurable_of_tendsto_metrizable' (atTop : Filter (Finset ℕ)) (f := fun J U => ∑ j ∈ J, f j U)
-  · intro J; exact Finset.measurable_sum J (fun j _ => measurable_const.mul (measurable_slope.comp (measurable_pi_apply _)))
-  · apply tendsto_pi_nhds.2; intro U
-    exact (summable_pastSlope q0 q1 U).hasSum
-
-theorem measurable_pastSlopeAt {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) : Measurable (pastSlopeAt q) :=
-  (measurable_pastSlope q0 q1).comp
-    (measurable_pi_lambda _ fun j => measurePreserving_phaseLift.measurable.comp (measurable_pi_apply j))
-
 /-- Past perturbations change the height linearly on a common neighbourhood. -/
 theorem pastPert_height_on_piece {b lam : ℝ} (hb : 1<b) (hs : b⁻¹<lam) (h1 : lam<1)
     (V W : ℤ → ℝ) (fut : ∀ n : ℕ, W n = V n) (t : ℝ)

@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.IntervalHeightBound
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -12,7 +13,6 @@ import Takagi.Prof.StripMass
 import Takagi.Prof.WitnessGrid
 import Takagi.Prof.DyadicTransfer
 import Takagi.Prof.WindowSquare
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.StationaryWindows
 import Takagi.Prof.TransferExhaustion
 import Takagi.Prof.BallTransfer
@@ -26,7 +26,7 @@ The dimension gain survives normalization by its individual length. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory Metric
 open scoped ENNReal ProbabilityTheory Topology
 

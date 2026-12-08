@@ -1,5 +1,6 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
 import Takagi.Oscillation
+import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
 import Takagi.Cancellation
 
@@ -8,7 +9,7 @@ the choice of an observing window uniform over the entire phase space. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter Metric
 open scoped Topology
 

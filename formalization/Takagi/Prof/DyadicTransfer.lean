@@ -1,3 +1,4 @@
+import Takagi.Prof.PLBasic
 import Takagi.DyadicTransfer
 import Takagi.Prof.Series
 import Takagi.Prof.OrbitHarmonic
@@ -18,7 +19,7 @@ scale window. All mesh sizes and branch counts are computed from b and λ. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set MeasureTheory
 open scoped ENNReal
 

@@ -1,7 +1,7 @@
+import Takagi.Prof.PLBasic
 import Takagi.ErgodicHeightTransfer
 import Takagi.Prof.Series
 import Takagi.Prof.GoodScales
-import Takagi.Prof.ZeroPhaseLaw
 import Takagi.Prof.StationaryWindows
 import Takagi.Prof.Oscillation
 import Takagi.Prof.TransferWindows
@@ -27,7 +27,7 @@ external decomposition theorem for the phase shift. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 

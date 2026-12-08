@@ -1,5 +1,12 @@
-import Takagi.Prof.Basic
+import Takagi.Prof.PLBasic
 import Takagi.WitnessGrid
+import Takagi.Prof.Series
+import Takagi.Prof.OrbitHarmonic
+import Takagi.Prof.Oscillation
+import Takagi.Prof.Bounds
+import Takagi.Prof.Measure
+import Takagi.Prof.MeasureUpper
+import Takagi.Prof.MassDistribution
 import Takagi.Prof.TransferWindows
 import Takagi.Prof.StripMass
 
@@ -9,7 +16,7 @@ to the Lebesgue mass of inputs with enough good times. -/
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace Takagi.Prof
-variable [Profile]
+variable [PLProfile]
 open Set MeasureTheory
 open scoped ENNReal
 
