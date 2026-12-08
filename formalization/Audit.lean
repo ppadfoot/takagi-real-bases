@@ -248,3 +248,10 @@ run_cmd do
 #print axioms Takagi.complexConj_ergodic_height_one
 #print axioms Takagi.ergodic_height_one_of_unitSlow
 #print axioms Takagi.theoremA_of_unitSlow
+
+-- Theorem A without any hypothesis (unit slow case via the lifted CP limit)
+#print axioms Takagi.lifted_cp_entropy_ge_one_bit
+#print axioms Takagi.lifted_cp_column
+#print axioms Takagi.height_one_of_contracting_conjugate
+#print axioms Takagi.unitSlow_height_one
+#print axioms Takagi.theoremA

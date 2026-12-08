@@ -68,3 +68,11 @@ C4 (x,D)-column deficit: port ColumnWindows / ColumnHeightWindows / ColumnLimit 
 D  assembly: lifted_event_bound + h_marked_supported_slope_bound + full_direction_law
    (centre phase measure preserving) + mark_direction_eq_full + endgame
    h_height_one_at_supported_mark.
+
+## Status (final)
+All items are done. C2/C3: `lifted_cp_entropy_ge_one_bit` (LiftedMean). C4: the complex
+coordinate splits exactly on a prefix (`liftedD_split`: past pieces plus (λc)^N D at the
+terminal time), so the lifted point is `auxPoint` of a whole-past record and the terminal
+input (`aux_condDistrib`); coarse cost, fine row ball and the column deficit follow as in the
+planar case (LiftedColumns, HColumnWindows). D: `height_one_of_contracting_conjugate`,
+`unitSlow_height_one`, `theoremA` (UnitSlowCase).

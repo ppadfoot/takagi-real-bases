@@ -82,3 +82,4 @@ import Takagi.NonunitDirections
 import Takagi.NonunitHeightOne
 import Takagi.ComplexConjugateHeightOne
 import Takagi.AlgebraicTheoremA
+import Takagi.UnitSlowCase

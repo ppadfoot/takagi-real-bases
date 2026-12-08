@@ -8,7 +8,9 @@ and every interval of positive length, with no hypotheses.
 The Lean development reduces Theorem A to height dimension one for every
 ergodic stationary phase law (`height_lower_of_ergodic_laws`), and
 `theoremA_of_unitSlow` assembles Theorem A for every base and amplitude from
-the case analysis below. The only remaining hypothesis is `UnitSlowHeightOne`.
+the case analysis below. The last case `UnitSlowHeightOne` is now proved
+(`unitSlow_height_one`), and `theoremA` (UnitSlowCase.lean) states Theorem A
+with no hypotheses. Its axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Work items
 
@@ -25,6 +27,6 @@ the case analysis below. The only remaining hypothesis is `UnitSlowHeightOne`.
 | 9 | Planar conclusion of Lemma 3.1 without Wu | §3 | done (`height_one_of_slice_projection`, `height_one_of_supported_perturbations`) |
 | 10 | Contracting conjugate, fast case b λ \|c\| < 1, real and nonreal | §5.6, q > ρ | done (`realConj_graph`, `complexConj_ergodic_height_one`) |
 | 11 | \|P(0)\| ≥ 2: past perturbations | Lemmas 5.2–5.4 | done by sign-controlled past phases (`nonunit_graph`); the tent needs no largest-atom or point-mass argument |
-| 12 | Higher-dimensional Lemma 3.1 with fast coordinates | §3 | open |
-| 13 | Successive groups and the conjugate cases q = ρ, q < ρ at unit constant coefficient | Lemma 5.8 | open: hypothesis `UnitSlowHeightOne` |
-| 14 | Assembly of Theorem A | Cor. 5.14 | done modulo item 13 (`theoremA_of_unitSlow`) |
+| 12 | Higher-dimensional Lemma 3.1 with fast coordinates | §3 | done (`h_height_one_at_supported_mark`, `h_marked_supported_slope_bound`, `HColumnWindows.lean`) |
+| 13 | The conjugate cases q = ρ, q < ρ at unit constant coefficient | Lemma 5.8 | done through the lifted observation (X, Re D, Im D, Y): `lifted_cp_entropy_ge_one_bit`, `lifted_cp_column`, `lifted_event_bound`, `full_direction_law`, `height_one_of_contracting_conjugate` |
+| 14 | Assembly of Theorem A | Cor. 5.14 | done (`theoremA`) |
