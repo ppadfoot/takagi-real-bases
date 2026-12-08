@@ -400,6 +400,41 @@ theorem sparse_dimH_ge {R : ℝ} (hR : 1 ≤ R)
     _ ≤ ENNReal.ofReal (d - η) + ENNReal.ofReal (η : ℝ) := ENNReal.ofReal_add_le
     _ ≤ dimH Γ + η := by rw [ENNReal.ofReal_coe_nnreal]; gcongr
 
+omit H in
+/-- An order-connected set with nonempty interior contains a nondegenerate closed interval. -/
+theorem _root_.Set.OrdConnected.exists_Icc_subset {J : Set ℝ} (hJ : J.OrdConnected) (hi : (interior J).Nonempty) :
+    ∃ x0 L, 0 < L ∧ Icc x0 (x0 + L) ⊆ J := by
+  obtain ⟨x, hx⟩ := hi
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior x hx
+  refine ⟨x - ε / 2, ε, hε, fun y hy => interior_subset (hball ?_)⟩
+  rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+  constructor <;> linarith [hy.1, hy.2]
+
+omit H in
+theorem one_le_dimH_graph (f : ℝ → ℝ) {J : Set ℝ} (hi : (interior J).Nonempty) :
+    1 ≤ dimH ((fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J) := by
+  have hp : Complex.reCLM '' ((fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J) = J := by
+    rw [image_image]; exact image_id J
+  have h := Complex.reCLM.lipschitz.dimH_image_le ((fun x : ℝ => (⟨x, f x⟩ : ℂ)) '' J)
+  rwa [hp, Real.dimH_of_nonempty_interior hi, Module.finrank_self, Nat.cast_one] at h
+
+/-- **Dimension of sparse graphs** when `n_{k+1}/n_k → R`. -/
+theorem sparse_dimH_eq {R : ℝ} (hR : 1 ≤ R) (ratio : Tendsto (fun k => (n (k+1) : ℝ) / n k) atTop (𝓝 R))
+    {J : Set ℝ} (hJ : J.OrdConnected) (hi : (interior J).Nonempty) :
+    dimH ((fun x : ℝ => (⟨x, sparseSeries q b lam n w x⟩ : ℂ)) '' J) =
+      ENNReal.ofReal (sparseDim (-(Real.log lam / Real.log b)) R) := by
+  apply le_antisymm (sparse_dimH_le_of_ratio H.lip H.bdd H.hb H.hs H.h1 H.mono w hR ratio J)
+  obtain ⟨x0, L, hL, hsub⟩ := hJ.exists_Icc_subset hi
+  refine (H.sparse_dimH_ge w hR (fun δ hδ => ?_) hL).trans (dimH_mono (image_mono hsub))
+  exact ratio.eventually (ge_mem_nhds (by linarith))
+
+/-- **Dimension one** when `n_{k+1}/n_k → ∞`. -/
+theorem sparse_dimH_eq_one (ratio : Tendsto (fun k => (n (k+1) : ℝ) / n k) atTop atTop)
+    {J : Set ℝ} (hi : (interior J).Nonempty) :
+    dimH ((fun x : ℝ => (⟨x, sparseSeries q b lam n w x⟩ : ℂ)) '' J) = 1 :=
+  le_antisymm (sparse_dimH_le_one H.lip H.bdd H.hb H.hs H.h1 H.mono w ratio J)
+    (one_le_dimH_graph _ hi)
+
 end SparseLowerHyp
 
 end Takagi
