@@ -260,4 +260,65 @@ theorem cancelling_frequency {ψ : ℝ → ℝ} (hψ : Polygonal ψ) {n : ℕ} {
   · exact h
   · norm_num at h
 
+/-- **Cancellation needs a rational power of the base.** -/
+theorem cancelling_rational_power {ψ : ℝ → ℝ} (hψ : Polygonal ψ) (nonconst : ∃ x y, ψ x ≠ ψ y)
+    {b lam : ℝ} (hb : 1 < b) (hs : b⁻¹ < lam) (h1 : lam < 1) {θ : ℤ → ℝ} (cancel : Cancelling ψ b lam θ) :
+    ∃ h : ℕ, 0 < h ∧ ∃ q : ℚ, b ^ h = q := by
+  obtain ⟨n, a, c, m, csum, repr⟩ := hψ.bern_repr
+  by_contra none
+  push_neg at none
+  have b0 := zero_lt_one.trans hb
+  -- every coefficient vanishes
+  have A0 : ∀ k : ℤ, coefA a c k = 0 := by
+    intro k
+    by_cases hk : k = 0
+    · subst hk; exact coefA_zero a c
+    have H := cancelling_frequency hψ repr hb hs h1 cancel (D := k) (by exact_mod_cast hk)
+    have single : ∀ p : ℤ × ℤ, p ≠ (0, k) →
+        (if incFreq b p = k then ((lam ^ p.1 : ℝ) : ℂ) * coefA a c p.2 * cexp2 (p.2 * θ p.1) else 0) = 0 := by
+      intro p hp
+      split_ifs with h
+      · exfalso
+        obtain ⟨j, k'⟩ := p
+        simp only [incFreq] at h
+        have k'0 : k' ≠ 0 := by
+          rintro rfl; simp at h; exact hk (by exact_mod_cast h.symm)
+        by_cases hj : j = 0
+        · subst hj; simp at h; exact hp (by rw [show k' = k by exact_mod_cast h])
+        rcases lt_or_gt_of_ne hj with jn | jp
+        · -- b^(-j) = k'/k
+          obtain ⟨t, ht⟩ : ∃ t : ℕ, j = -(t:ℤ) := ⟨j.natAbs, by omega⟩
+          have t0 : 0 < t := by omega
+          refine none t t0 ((k':ℚ) / k) ?_
+          rw [ht, zpow_neg, zpow_natCast] at h
+          push_cast
+          field_simp
+          have : (k':ℝ) = k * b ^ t := by
+            field_simp at h; linarith [h]
+          rw [this]; ring
+        · obtain ⟨t, ht⟩ : ∃ t : ℕ, j = t := ⟨j.natAbs, by omega⟩
+          have t0 : 0 < t := by omega
+          refine none t t0 ((k:ℚ) / k') ?_
+          rw [ht, zpow_natCast] at h
+          push_cast
+          have k'R : (k':ℝ) ≠ 0 := by exact_mod_cast k'0
+          field_simp
+          linarith [h]
+      · rfl
+    rw [tsum_eq_single (0, k) single] at H
+    simp only [incFreq, zpow_zero, mul_one, if_pos rfl, Complex.ofReal_one, one_mul] at H
+    rcases mul_eq_zero.1 H with h | h
+    · exact h
+    · exfalso; have := norm_cexp2 (k * θ 0); rw [h, norm_zero] at this; norm_num at this
+  apply nonconst.elim
+  intro x hx
+  obtain ⟨y, hxy⟩ := hx
+  apply hxy
+  have const (z : ℝ) : ψ z = m := by
+    have H := profile_hasSum repr z
+    simp only [A0, zero_mul] at H
+    have := H.unique hasSum_zero
+    exact_mod_cast (sub_eq_zero.1 (by exact_mod_cast this))
+  rw [const x, const y]
+
 end Takagi
