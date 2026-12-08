@@ -110,6 +110,9 @@ theorem tentSlope_add_half (x : ℝ) : tentSlope (x+1/2) = -tentSlope x := by
   simp only [tentSlope,show 2*(x+1/2)=2*x+(1:ℤ) by push_cast; ring,Int.floor_add_intCast,
     zpow_add₀ (by norm_num : (-1:ℝ)≠0),zpow_one,mul_neg_one]
 
+theorem pastFlip_negSucc_eq (L : ℕ) (v : FlipAddress) (k : ℕ) :
+    pastFlip L v (Int.negSucc k) = if L ∣ k ∧ v (k/L) ≠ 0 then 1/2 else 0 := rfl
+
 /-- The slope perturbation of sparse past flips is a signed digit series. -/
 theorem pastFlip_slope_code {q : ℝ} (hq : 0<q) (h1 : q<1) {L : ℕ} (hL : 0<L)
     (V : ℤ → ℝ) (v : FlipAddress) :
@@ -125,12 +128,12 @@ theorem pastFlip_slope_code {q : ℝ} (hq : 0<q) (h1 : q<1) {L : ℕ} (hL : 0<L)
     intro k hk
     by_contra miss
     have no : ¬L∣k := fun ⟨j,h⟩ => miss ⟨j,by simpa only [Nat.mul_comm] using h.symm⟩
-    exact hk (by simp [D,f,pastFlip,no])
+    exact hk (by simp [D,f,pastFlip_negSucc_eq,no])
   have inj : Function.Injective (fun n : ℕ => n*L) := fun _ _ h => Nat.eq_of_mul_eq_mul_right hL h
   have id (n : ℕ) : D (n*L)=q*((q^L)^n*s n*digitSign (v n)-(q^L)^n*s n*digitSign 0) := by
     have div : n*L/L=n := Nat.mul_div_cancel _ hL
     have mul : q^(n*L+1)=q*(q^L)^n := by rw [pow_succ,←pow_mul,Nat.mul_comm]; ring
-    simp only [D,f,pastFlip,Nat.dvd_mul_left,div,true_and,mul]
+    simp only [D,f,pastFlip_negSucc_eq,Nat.dvd_mul_left,div,true_and,mul]
     by_cases zero : v n=0
     · simp [zero,digitSign,s]
     · simp only [if_pos zero,digitSign,if_neg zero,if_pos rfl,if_true,tentSlope_add_half,s]
