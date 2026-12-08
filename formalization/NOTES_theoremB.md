@@ -121,7 +121,19 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
       knots for stationary laws, `pastPert_derivative`.
     * Phase B done: `Prof/Transcendental` (`transcendental_ergodic_height_one`): sparse
       grid resampling, separated binary slope codes.
-    * Next: unit case (port of the conjugate/kink files with a chosen knot type and
-      `pidx`, the piece index `Σᵢ ⌊x - κᵢ⌋` replacing `⌊2x⌋`), then the nonunit case
-      (variance dichotomy; density of `⋃ Gₙ` via characters; slope moments with rare
-      bad depths, paper Lemma `slope-moments`, scalar case).
+    * Unit case done: `Prof/RealKinks`, `Prof/KinkJump`, `Prof/ComplexKinks`, `Prof/ComplexSlope`,
+      `Prof/KinkPlacement`, `Prof/ComplexPlacement` (knot types with jumps; unmatched kink lemma),
+      fast conjugate case `Prof/ComplexConjugateHeightOne` (`Prof.complexConj_ergodic_height_one`),
+      slow case via the profile-adapted coding (piece index `pidx`) in `Prof/UnitSlowCase`
+      (`Prof.height_one_of_contracting_conjugate`).
+    * Nonunit case `|P(0)| ≥ 2` — in progress:
+      * done: `BadDepthTree.lean` — Lemma D.2 (slope moments), restricted scalar case with rare bad
+        depths: `fourierMoments_restricted`. Proof by weights `θ^{#failures}` along a residue class
+        of depths (no pattern counting), weighted propagation `DTree.wpropagate`,
+        iteration `DTree.iterate_weighted`, `DTree.few_bad_bound`.
+      * next: digit-phase algebra (additivity and shifts of relation lifts, reduction of integer
+        choices to digits, invariance of the digit law under digit-phase translations), the variance
+        `v(T)` and its dichotomy (`v > 0` a.e. or `v = 0` a.e., by ergodicity), ergodic frequency of
+        bad depths, the case `v = 0` (invariance under `⋃ Gₙ`, density in `H` via characters and
+        `remote_frequency_eq_zero`, additivity ⇒ linear ⇒ zero ⇒ cancelling phase).
+    * Then: assembly `theoremB` (normalization of a polygonal profile to `PLProfile`, case dispatch).
