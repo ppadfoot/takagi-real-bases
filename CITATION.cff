@@ -6,6 +6,7 @@ authors:
     given-names: "Timofei"
     email: "yuzhakovtimofei@gmail.com"
 version: "1.1.0"
+doi: "10.5281/zenodo.24990650"
 date-released: "2026-12-07"
 url: "https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0"
 repository-code: "https://github.com/ppadfoot/takagi-real-bases"
@@ -24,6 +25,7 @@ preferred-citation:
       email: "yuzhakovtimofei@gmail.com"
   title: "Hausdorff dimension of Takagi graphs for real bases"
   version: "1.1.0"
+  doi: "10.5281/zenodo.24990650"
   year: 2026
   month: 12
   date-released: "2026-12-07"
