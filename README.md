@@ -4,7 +4,7 @@ Contact email: <yuzhakovtimofei@gmail.com>
 
 **Timofei Iuzhakov** · Preprint v1.1.0 · 7 December 2026
 
-[Archived preprint (DOI 10.5281/zenodo.24990650)](https://doi.org/10.5281/zenodo.24990650) · [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean formalization](formalization/README.md) · [BibTeX](CITATION.bib)
+[Zenodo preprint (DOI 10.5281/zenodo.24990650)](https://doi.org/10.5281/zenodo.24990650) · [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean formalization](formalization/README.md) · [BibTeX](CITATION.bib)
 
 ## The Takagi series and the dimension problem
 
@@ -72,6 +72,8 @@ The author used GPT (OpenAI) and Claude (Anthropic) to test conjectures, derive 
 
 ## How to cite this preprint
 
+Cite the archived version of the paper using its Zenodo DOI.
+
 Iuzhakov, Timofei (2026). *Hausdorff dimension of Takagi graphs for real bases* (preprint, version 1.1.0). Zenodo. [DOI 10.5281/zenodo.24990650](https://doi.org/10.5281/zenodo.24990650)
 
 [Download BibTeX](CITATION.bib) · [Citation metadata](CITATION.cff) · [GitHub release v1.1.0](https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0)
@@ -84,10 +86,10 @@ For LaTeX, paste this entry into your `.bib` file and use `\cite{iuzhakov2026tak
   title    = {Hausdorff dimension of {Takagi} graphs for real bases},
   year     = {2026},
   month    = dec,
-  date     = {2026-12-07},
-  note     = {Preprint, version 1.1.0},
+  date     = {2026-12-09},
+  note     = {Zenodo preprint, version 1.1.0},
   doi      = {10.5281/zenodo.24990650},
-  url      = {https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0},
+  url      = {https://doi.org/10.5281/zenodo.24990650},
   keywords = {Takagi function, Hausdorff dimension, non-integer bases,
               prescribed phases, exact-dimensional measures, polygonal profiles}
 }

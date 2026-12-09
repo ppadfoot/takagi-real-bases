@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the preprint using the preferred citation below."
+message: "Please cite the archived Zenodo preprint using the version DOI below."
 title: "Hausdorff dimension of Takagi graphs for real bases"
 authors:
   - family-names: "Iuzhakov"
@@ -7,8 +7,8 @@ authors:
     email: "yuzhakovtimofei@gmail.com"
 version: "1.1.0"
 doi: "10.5281/zenodo.24990650"
-date-released: "2026-12-07"
-url: "https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0"
+date-released: "2026-12-09"
+url: "https://doi.org/10.5281/zenodo.24990650"
 repository-code: "https://github.com/ppadfoot/takagi-real-bases"
 keywords:
   - Takagi function
@@ -28,6 +28,8 @@ preferred-citation:
   doi: "10.5281/zenodo.24990650"
   year: 2026
   month: 12
-  date-released: "2026-12-07"
-  url: "https://github.com/ppadfoot/takagi-real-bases/releases/tag/v1.1.0"
-  notes: "Preprint."
+  date-released: "2026-12-09"
+  url: "https://doi.org/10.5281/zenodo.24990650"
+  publisher:
+    name: "Zenodo"
+  notes: "Preprint, version 1.1.0."
