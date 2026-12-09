@@ -87,7 +87,7 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
   * `PhaseSpectrum.lean`: increasing knot / affine increment, Lipschitz one-sided
     sums of cancelling phases, shear invariance, `modPhase_series`, sequences
     `seqR`, `seqInf`, and **`phase_spectrum_of_exceptional`** (B3 done).
-* Part 5 (B1, general profiles) — in progress. Plan:
+* Part 5 (B1, general profiles) — done. Plan as carried out:
   * The Theorem A development hard-codes the tent (≈130 files mention tent-dependent
     definitions). Approach: generalized copies in `Takagi/Prof/` (namespace
     `Takagi.Prof`), with a class `Profile` (normalized: 1-periodic, 1-Lipschitz,
@@ -126,14 +126,29 @@ finitely many affine pieces per period, b > 1, b⁻¹ < λ < 1, D = 2 + log λ /
       fast conjugate case `Prof/ComplexConjugateHeightOne` (`Prof.complexConj_ergodic_height_one`),
       slow case via the profile-adapted coding (piece index `pidx`) in `Prof/UnitSlowCase`
       (`Prof.height_one_of_contracting_conjugate`).
-    * Nonunit case `|P(0)| ≥ 2` — in progress:
-      * done: `BadDepthTree.lean` — Lemma D.2 (slope moments), restricted scalar case with rare bad
+    * Nonunit case `|P(0)| ≥ 2` — done:
+      * `BadDepthTree.lean` — Lemma D.2 (slope moments), restricted scalar case with rare bad
         depths: `fourierMoments_restricted`. Proof by weights `θ^{#failures}` along a residue class
         of depths (no pattern counting), weighted propagation `DTree.wpropagate`,
         iteration `DTree.iterate_weighted`, `DTree.few_bad_bound`.
-      * next: digit-phase algebra (additivity and shifts of relation lifts, reduction of integer
-        choices to digits, invariance of the digit law under digit-phase translations), the variance
-        `v(T)` and its dichotomy (`v > 0` a.e. or `v = 0` a.e., by ergodicity), ergodic frequency of
-        bad depths, the case `v = 0` (invariance under `⋃ Gₙ`, density in `H` via characters and
-        `remote_frequency_eq_zero`, additivity ⇒ linear ⇒ zero ⇒ cancelling phase).
-    * Then: assembly `theoremB` (normalization of a polygonal profile to `PLProfile`, case dispatch).
+      * `DigitPhaseAlgebra.lean` — additivity and shifts of relation lifts, reduction of integer
+        choices to digits, invariance of the digit law under digit-phase translations
+        (`digitLaw_map_add`), backward shifts of digit phases.
+      * `RemoteDensity.lean` — characters of the orbit group, separation of closed subgroups,
+        density of the sums of shifted unit digit phases in the translations
+        (`translation_mem_closure_unitSum`).
+      * `Prof/NonunitCase.lean` — the variance `v(T)` of the past slope under digit phases and its
+        dichotomy (`slopeVar_dichotomy`, by ergodicity of the backward shift); `v > 0`: ergodic
+        frequency of bad depths and Fourier moments of the restricted slope law; `v = 0`: the height
+        is invariant under all translations, hence additive and sublinear, hence zero, against
+        `NoCancel` (`not_var_zero`); `Prof.nonunit_ergodic_height_one`.
+* Part 6 (assembly) — done:
+  * `PolygonalPL.lean` — `Polygonal.exists_PLProfile`: a nonconstant polygonal profile is a normalized
+    `PLProfile` after `ψ ↦ aψ + c` with `a > 0` (knots `fract(P i)`, measurable periodic right slope).
+  * `TheoremB.lean` — `Prof.ergodic_height_one_all` (dispatch over bases as in Theorem A),
+    `Prof.sharp_graph_all`, the bi-Lipschitz vertical map `vertAff` (Hausdorff dimension and exact
+    dimensionality are preserved), `polygonal_sharp` (B1) and the combined `theoremB`.
+  * All modules are imported by `Takagi.lean`; compiler helpers of a few computable definitions
+    (`Prof.ctent`, `sparseHead`, `jlin`, `rootX`, `rootY`, `pullEq`, `dotR`) were removed by marking
+    those definitions `noncomputable`, so that the kernel replay accepts every module.
+  * `theoremB` depends only on `propext`, `Classical.choice`, `Quot.sound`.
