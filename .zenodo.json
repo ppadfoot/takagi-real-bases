@@ -1,0 +1,43 @@
+{
+  "title": "Hausdorff dimension of Takagi graphs for real bases",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Iuzhakov, Timofei"
+    }
+  ],
+  "version": "1.1.0",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "description": "<p>Theorem A determines the Hausdorff dimension of the graph of the Takagi tent series at every real base <em>b</em> &gt; 1, for every amplitude 0 &lt; λ &lt; 1 and every prescribed sequence of phases. On every interval of positive length the dimension is max{1, 2 + log(λ)/log(<em>b</em>)}. On each bounded such interval the image of normalized length on the graph is exact dimensional with the same exponent. The frequencies are ordinary powers of <em>b</em>, including at non-integer bases.</p>\n<p>Theorem B determines which dimensions can occur when the tent is replaced by a fixed nonconstant continuous periodic piecewise linear profile with finitely many pieces per period. Write <em>D</em> = 2 + log(λ)/log(<em>b</em>) and assume <em>b</em>λ &gt; 1. If no two-sided phase sequence cancels all height increments, every phase gives dimension <em>D</em>. If cancellation occurs, some periodic phase witnesses it, and every dimension in [1, <em>D</em>] is attained even after any finite phase prefix has been prescribed. For the tent, the first Fourier harmonic rules out cancellation.</p>\n<p>The <a href=\"https://github.com/ppadfoot/takagi-real-bases/tree/973b37cc50adee51c51b7574fe686b971120229b/formalization\">Lean 4 formalization of Theorems A and B</a> includes the declarations <code>theoremA</code> and <code>theoremB</code>. To reproduce the verification using Lean 4.19.0 and the pinned mathlib revision, run <code>lake exe cache get</code> and <code>./verify.sh</code> from the <code>formalization</code> directory.</p>\n<p><a href=\"https://github.com/ppadfoot/takagi-real-bases\">GitHub repository</a> · <a href=\"https://ppadfoot.github.io/takagi-real-bases/\">Article and abstract</a> · <a href=\"https://doi.org/10.5281/zenodo.24395193\">Companion preprint on Weierstrass cosine graphs</a></p>\n<p>Размерность Хаусдорфа графика ряда Такаги найдена для каждого вещественного основания и любой заданной последовательности фаз. Для кусочно-линейных профилей описан весь спектр размерностей при изменении фаз.</p>",
+  "keywords": [
+    "Takagi function",
+    "Takagi–Landsberg functions",
+    "Hausdorff dimension",
+    "non-integer bases",
+    "prescribed phases",
+    "graph dimension",
+    "phase spectrum",
+    "exact dimensionality",
+    "piecewise linear profiles",
+    "Lean 4",
+    "formalized mathematics",
+    "interactive theorem proving",
+    "mathlib"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ppadfoot/takagi-real-bases",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.24395193",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
