@@ -38,6 +38,18 @@
       "relation": "references",
       "scheme": "doi",
       "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25134079",
+      "relation": "isCitedBy",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25130248",
+      "relation": "isCitedBy",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
     }
   ]
 }
