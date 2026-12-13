@@ -42,7 +42,7 @@ aside li{margin:.38rem 0}
 .thumbnail{background:var(--tint);padding:1rem}
 .thumbnail img{height:9rem}
 footer{padding:1.6rem 0 2.4rem;border-top:1px solid var(--ink);margin-top:2rem;font-size:.82rem}
-footer :first-child{margin-right:auto}
+footer :first-child,.mast :first-child{margin-right:auto}
 @media(max-width:700px){
  body{width:auto;padding:0 1.15rem;font-size:1.08rem}
  .paperhead,.row{grid-template-columns:minmax(0,1fr);gap:1.2rem}
