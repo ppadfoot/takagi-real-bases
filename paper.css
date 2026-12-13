@@ -52,3 +52,17 @@ footer :first-child{margin-right:auto}
  .prose{margin-top:1.7rem}
 }
 @media print{body{width:100%;font-size:11pt}nav,footer,.mast{display:none}.row,figure,.formula{break-inside:avoid}a{color:inherit}}
+
+article .paperhead{display:block;padding:1.55rem 0 0}
+article .paperhead h1{font-size:clamp(1.9rem,3.55vw,2.7rem);max-width:60rem}
+.paperhead .byline{margin:.65rem 0 .1rem}
+.paperhead .kicker{margin-bottom:.55rem}
+.abstract{max-width:57rem;overflow-wrap:anywhere}
+.abstract h2{font-size:1.43rem;margin:1.2rem 0 .4rem}
+.abstract p{font:1.075rem/1.49 Georgia,"Times New Roman",serif;margin:0 0 1.4rem}
+.prose figure{margin:1.5rem auto 1rem}
+@media(max-width:700px){
+ .mast{padding:.8rem 0}
+ article .paperhead{padding-top:1rem}
+ .abstract p{font-size:1rem;line-height:1.45}
+}
