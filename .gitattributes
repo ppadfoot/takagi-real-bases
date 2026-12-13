@@ -1,1 +1,7 @@
 *.lean linguist-language=Lean linguist-detectable
+
+# The static paper pages are documentation.
+index.html linguist-documentation
+paper.css linguist-documentation
+curve.svg linguist-documentation
+sitemap.xml linguist-documentation

@@ -2,9 +2,13 @@
 
 Contact email: <yuzhakovtimofei@gmail.com>
 
-**Timofei Iuzhakov** · Preprint v1.1.0 · 7 December 2026
+**Timofei Iuzhakov** · Preprint v1.1.0 · Manuscript dated 7 December 2026 · Archived 9 December 2026
 
-[Zenodo preprint (DOI 10.5281/zenodo.24990650)](https://doi.org/10.5281/zenodo.24990650) · [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean formalization](formalization/README.md) · [BibTeX](CITATION.bib)
+[Zenodo preprint (DOI 10.5281/zenodo.24990650)](https://doi.org/10.5281/zenodo.24990650) · [Read the paper (PDF)](iuzhakov-takagi-real-bases.pdf) · [Abstract](https://ppadfoot.github.io/takagi-real-bases/) · [LaTeX](iuzhakov-takagi-real-bases.tex) · [Lean formalization](formalization/README.md) · [BibTeX](CITATION.bib) · [All four papers on fractal geometry](https://ppadfoot.github.io/weierstrass-real-bases/papers/)
+
+## What is the Hausdorff dimension of the Takagi–Landsberg graph?
+
+At base 2 and zero phases, varying the amplitude gives the Takagi–Landsberg family. At amplitude 1/2 we recover the classical Takagi function, also called the blancmange curve. Theorem A allows every real base greater than one, including non-integer bases, and a different phase at each scale. Theorem B treats cancellation for general piecewise linear profiles.
 
 ## The Takagi series and the dimension problem
 
@@ -65,6 +69,12 @@ The dyadic zero-phase case was known. Yu, Selmi, Liang and Li explicitly ask for
 | Theorem B | Complete, for every nonconstant polygonal profile, every $b>1$ and every $1/b<\lambda<1$. The final statement [`theoremB`](formalization/Takagi/TheoremB.lean#L398) combines:<br>• the bounds 1 ≤ dim ≤ *D* for every phase ([`one_le_polyGraph_dim`](formalization/Takagi/PolygonalProfile.lean#L134), [`polyGraph_dim_le`](formalization/Takagi/PolygonalProfile.lean#L143));<br>• without a cancelling phase, dimension *D* for every prescribed phase and exact dimension *D* of the natural graph measure on bounded inputs ([`polygonal_sharp`](formalization/Takagi/TheoremB.lean#L310));<br>• a periodic cancelling phase whenever a cancelling phase exists ([`periodic_cancelling`](formalization/Takagi/JumpPaths.lean#L684));<br>• the whole spectrum [1, *D*] with prescribed finite prefixes when a cancelling phase exists ([`phase_spectrum_of_exceptional`](formalization/Takagi/PhaseSpectrum.lean#L450));<br>• the finite list of rational pairs (*R*, *L*) describing all exceptional (*b*, λ) ([`exceptional_pairs`](formalization/Takagi/ExceptionalPairs.lean#L305), with the effective bounds in [`exceptional_pairs_effective`](formalization/Takagi/ExceptionalPairs.lean#L253)).<br>The full-dimension half normalizes the profile to $a\psi+c$ and splits on the base as in Theorem A: transcendental $b$, non-unit constant coefficient $\lvert P(0)\rvert\ge 2$, and a unit constant coefficient with a fast or a slow conjugate. [Final theorem](formalization/Takagi/TheoremB.lean) · [Results by part](formalization/README.md#theorem-b) |
 
 Every push that changes the formalization rebuilds the project on GitHub. It also checks the axioms of every public theorem of the main build (Theorems A and B and the results they import) and replays its declarations in a fresh Lean kernel. [Reproduce the verification](formalization/README.md#reproduce-the-verification) · [Verification runs](https://github.com/ppadfoot/takagi-real-bases/actions/workflows/lean.yml) · [Companion preprint on Weierstrass cosine graphs](https://github.com/ppadfoot/weierstrass-real-bases)
+
+## Companion papers
+
+- [Hausdorff dimension of Weierstrass cosine graphs for real bases](https://ppadfoot.github.io/weierstrass-real-bases/) · [GitHub](https://github.com/ppadfoot/weierstrass-real-bases) · [DOI 10.5281/zenodo.24395193](https://doi.org/10.5281/zenodo.24395193)
+- [Hausdorff dimensions of complex Weierstrass curves and their graphs for real bases](https://ppadfoot.github.io/complex-weierstrass-real-bases/) · [GitHub](https://github.com/ppadfoot/complex-weierstrass-real-bases) · [DOI 10.5281/zenodo.25134079](https://doi.org/10.5281/zenodo.25134079)
+- [Hausdorff dimensions of the complex Riemann curve and its graphs](https://ppadfoot.github.io/riemann-curve-dimension/) · [GitHub](https://github.com/ppadfoot/riemann-curve-dimension) · [DOI 10.5281/zenodo.25130248](https://doi.org/10.5281/zenodo.25130248)
 
 ## Acknowledgement of assistance
 

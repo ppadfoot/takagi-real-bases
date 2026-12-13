@@ -1,0 +1,4 @@
+# Publish the paper, citation files and figures. The source projects stay on GitHub.
+exclude:
+  - formalization/
+  - README.md
